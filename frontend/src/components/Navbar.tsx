@@ -71,18 +71,23 @@ export function Navbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const isDashboard = pathname?.startsWith("/dashboard");
-  const isWriting = pathname?.startsWith("/writing");
+  const isTestTaking = Boolean(
+    pathname?.startsWith("/practice/writing/") ||
+      pathname?.startsWith("/practice/reading/") ||
+      pathname?.startsWith("/reading/")
+  );
+  const showExamTimer = isTestTaking;
   const [open, setOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(WRITING_EXAM_SECONDS);
-  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerRunning, setTimerRunning] = useState(isTestTaking);
 
   useEffect(() => {
-    if (!timerRunning) return;
+    if (!showExamTimer || !timerRunning) return;
     const id = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(id);
-  }, [timerRunning]);
+  }, [showExamTimer, timerRunning]);
 
   const timerMins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const timerSecs = String(secondsLeft % 60).padStart(2, "0");
@@ -175,7 +180,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex shrink-0">
-          {isWriting ? (
+          {showExamTimer ? (
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 shadow-2xs">
               <Clock className="h-3.5 w-3.5 text-forest" />
               <span className="font-serif text-sm font-bold tabular-nums text-ink">
@@ -184,16 +189,14 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setTimerRunning((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded-full bg-amber px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-amber-hover"
+                aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+                title={timerRunning ? "Pause" : "Continue"}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-amber text-white transition-colors hover:bg-amber-hover"
               >
                 {timerRunning ? (
-                  <>
-                    <Pause className="h-3 w-3" /> Pause
-                  </>
+                  <Pause className="h-3.5 w-3.5" />
                 ) : (
-                  <>
-                    <Play className="h-3 w-3 fill-white" /> Start
-                  </>
+                  <Play className="h-3.5 w-3.5 fill-white" />
                 )}
               </button>
               <button
@@ -202,10 +205,11 @@ export function Navbar() {
                   setTimerRunning(false);
                   setSecondsLeft(WRITING_EXAM_SECONDS);
                 }}
-                aria-label="Reset writing timer"
-                className="flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-cream-dark hover:text-ink"
+                aria-label="Reset exam timer"
+                title="Reset"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : isDashboard || user ? (
@@ -310,7 +314,41 @@ export function Navbar() {
               );
             })}
             <div className="mt-2 flex flex-col gap-2 pt-3 border-t border-border">
-              {isDashboard ? (
+              {showExamTimer ? (
+                <div className="inline-flex items-center justify-between gap-2 rounded-full border border-border bg-surface px-3.5 py-2">
+                  <span className="inline-flex items-center gap-1.5 font-serif text-sm font-bold tabular-nums text-ink">
+                    <Clock className="h-3.5 w-3.5 text-forest" />
+                    {timerMins}:{timerSecs}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setTimerRunning((prev) => !prev)}
+                      aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+                      title={timerRunning ? "Pause" : "Continue"}
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-amber text-white"
+                    >
+                      {timerRunning ? (
+                        <Pause className="h-3.5 w-3.5" />
+                      ) : (
+                        <Play className="h-3.5 w-3.5 fill-white" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTimerRunning(false);
+                        setSecondsLeft(WRITING_EXAM_SECONDS);
+                      }}
+                      aria-label="Reset exam timer"
+                      title="Reset"
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ) : isDashboard || user ? (
                 <button
                   type="button"
                   onClick={handleLogout}

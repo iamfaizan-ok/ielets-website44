@@ -8,6 +8,8 @@ import smtplib
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.db.models import F
@@ -27,6 +29,18 @@ def _mask_email(email: str) -> str:
     if not local or not domain:
         return email
     return f"{local[:3]}***@{domain}"
+
+
+def validate_balanced_password(password: str, user=None) -> None:
+    """Enforces uppercase + lowercase + digit/special alongside Django's configured validators."""
+    has_upper = any(c.isupper() for c in password)
+    has_lower = any(c.islower() for c in password)
+    has_digit_or_special = any(c.isdigit() or not c.isalnum() for c in password)
+    if not (has_upper and has_lower and has_digit_or_special):
+        raise DjangoValidationError(
+            "Password must include at least one uppercase letter, one lowercase letter, and one number or special character."
+        )
+    validate_password(password, user)
 
 
 def get_or_create_google_user(id_info: dict) -> User:
@@ -121,13 +135,17 @@ def refund_ai_credit(user_id: int, metadata: dict | None = None) -> None:
             log_user_activity(locked, UserActivityLog.Action.CREDIT_REFUNDED, None, metadata)
 
 
+class EmailNotConfiguredError(smtplib.SMTPException):
+    """Raised when Gmail SMTP credentials are missing on the server."""
+
+
 def issue_and_send_email_otp(email: str) -> None:
     """Generates a cryptographically secure 4-digit OTP, stores its hash, and emails it via SMTP."""
     if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
         not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
     ):
-        raise smtplib.SMTPAuthenticationError(
-            535, b"Gmail SMTP credentials (EMAIL_HOST_USER / EMAIL_HOST_PASSWORD) are not configured."
+        raise EmailNotConfiguredError(
+            "Gmail SMTP credentials (EMAIL_HOST_USER / EMAIL_HOST_PASSWORD) are not configured in Backend/.env."
         )
 
     code = f"{secrets.randbelow(9000) + 1000}"

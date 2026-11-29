@@ -1,5 +1,7 @@
 """Dual JWT authentication: Django SimpleJWT + Supabase Auth JWT (HS256/RS256)."""
 
+from functools import lru_cache
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 import jwt
@@ -9,6 +11,12 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
 User = get_user_model()
+
+
+@lru_cache(maxsize=4)
+def _get_jwk_client(jwks_uri: str) -> PyJWKClient:
+    """Caches PyJWKClient per JWKS URI so its in-memory key cache persists across requests."""
+    return PyJWKClient(jwks_uri, cache_keys=True, lifespan=300)
 
 
 class SupabaseOrSimpleJWTAuthentication(JWTAuthentication):
@@ -39,23 +47,36 @@ class SupabaseOrSimpleJWTAuthentication(JWTAuthentication):
         # 2. Fallback to Supabase JWT
         payload = self._decode_supabase_token(raw_token)
         sub = payload.get("sub")
-        email = payload.get("email")
+        email = (payload.get("email") or "").strip().lower()
         if not sub or not email:
             raise AuthenticationFailed("Supabase token missing subject or email.")
 
+        email_confirmed = bool(payload.get("email_confirmed_at"))
         user = User.objects.filter(supabase_uid=sub).first()
         if user is None:
-            user, created = User.objects.get_or_create(
-                email=email,
-                defaults={
-                    "username": email.split("@")[0][:120] + f"_{sub[:6]}",
-                    "supabase_uid": sub,
-                    "is_verified": bool(payload.get("email_confirmed_at")),
-                },
-            )
-            if not created and not user.supabase_uid:
-                user.supabase_uid = sub
-                user.save(update_fields=["supabase_uid"])
+            existing = User.objects.filter(email__iexact=email).first()
+            if existing is not None:
+                if existing.supabase_uid and existing.supabase_uid != sub:
+                    raise AuthenticationFailed("Email is already linked to another Supabase account.")
+                if not existing.supabase_uid:
+                    if not email_confirmed:
+                        raise AuthenticationFailed(
+                            "Supabase email must be confirmed before linking to an existing account."
+                        )
+                    existing.supabase_uid = sub
+                    update_fields = ["supabase_uid"]
+                    if not existing.is_verified:
+                        existing.is_verified = True
+                        update_fields.append("is_verified")
+                    existing.save(update_fields=update_fields)
+                user = existing
+            else:
+                user = User.objects.create(
+                    email=email,
+                    username=email.split("@")[0][:120] + f"_{sub[:6]}",
+                    supabase_uid=sub,
+                    is_verified=email_confirmed,
+                )
 
         if not user.is_active:
             raise AuthenticationFailed("User account is suspended.")
@@ -68,19 +89,23 @@ class SupabaseOrSimpleJWTAuthentication(JWTAuthentication):
         if not supabase_secret and not supabase_url:
             raise AuthenticationFailed("Invalid or expired authentication token.")
 
+        decode_kwargs: dict = {"audience": "authenticated"}
+        if supabase_url:
+            decode_kwargs["issuer"] = f"{supabase_url}/auth/v1"
+
         try:
             unverified_header = jwt.get_unverified_header(raw_token)
-            alg = unverified_header.get("alg", "HS256")
+            alg = unverified_header.get("alg")
             if alg == "RS256" and supabase_url:
-                jwks_client = PyJWKClient(f"{supabase_url}/auth/v1/.well-known/jwks.json")
+                jwks_client = _get_jwk_client(f"{supabase_url}/auth/v1/.well-known/jwks.json")
                 signing_key = jwks_client.get_signing_key_from_jwt(raw_token).key
                 return jwt.decode(
-                    raw_token, signing_key, algorithms=["RS256"], audience="authenticated"
+                    raw_token, signing_key, algorithms=["RS256"], **decode_kwargs
                 )
-            if not supabase_secret:
-                raise AuthenticationFailed("Invalid or expired authentication token.")
-            return jwt.decode(
-                raw_token, supabase_secret, algorithms=["HS256"], audience="authenticated"
-            )
+            if alg == "HS256" and supabase_secret:
+                return jwt.decode(
+                    raw_token, supabase_secret, algorithms=["HS256"], **decode_kwargs
+                )
+            raise AuthenticationFailed("Invalid or expired authentication token.")
         except jwt.PyJWTError as exc:
             raise AuthenticationFailed("Invalid Supabase token.") from exc

@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { READING_PASSAGES } from "@/data/reading";
+import type { ReadingTestItem } from "@/data/readingTests";
 import {
   fetchNextExam,
   submitObjectiveExam,
   type ExamPayload,
 } from "@/services/ieltsService";
+import { markTodayPracticed } from "./WritingTracker";
 
 function estimateBand(correct: number, total: number): string {
   const ratio = total > 0 ? correct / total : 0;
@@ -21,14 +24,16 @@ function estimateBand(correct: number, total: number): string {
 }
 
 export function ReadingPractice({
+  test,
   onComplete,
 }: {
+  test?: ReadingTestItem;
   onComplete?: (accuracy: number) => void;
 }) {
   const { user } = useAuth();
   const router = useRouter();
   const [liveExam, setLiveExam] = useState<ExamPayload | null>(null);
-  const [passageIdx, setPassageIdx] = useState(0);
+  const [passageIdx, setPassageIdx] = useState(test?.passageIndex ?? 0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -85,6 +90,7 @@ export function ReadingPractice({
         (answers[q.id] ?? "").trim().toLowerCase() === q.answer.toLowerCase()
     ).length;
     const pct = Math.round((correctCount / passage.questions.length) * 100);
+    markTodayPracticed("bandora_reading_tracker");
     onComplete?.(pct);
   }
 
@@ -95,15 +101,26 @@ export function ReadingPractice({
   return (
     <section
       id="reading-practice"
-      className="mx-auto max-w-6xl px-4 pb-10 sm:px-6"
+      className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-8"
     >
+      <div className="mb-5">
+        <Link
+          href={test ? "/reading" : "/dashboard"}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark hover:text-forest"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {test ? "Back to Reading Tests" : "Back to Dashboard"}
+        </Link>
+      </div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">
-            Interactive Practice
+            {test ? `${test.book} · ${test.category}` : "Interactive Practice"}
           </p>
           <h2 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Passage &amp; Answer Check
+            {test
+              ? `${test.book} Reading Test ${test.testNumber}`
+              : "Passage & Answer Check"}
           </h2>
         </div>
 

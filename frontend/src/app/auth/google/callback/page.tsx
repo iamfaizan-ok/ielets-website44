@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -11,8 +11,12 @@ export default function GoogleCallbackPage() {
   const { completeGoogleAuth } = useAuth();
   const router = useRouter();
   const [error, setError] = useState("");
+  const startedRef = useRef(false);
 
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code") ?? undefined;
     const state = params.get("state") ?? undefined;

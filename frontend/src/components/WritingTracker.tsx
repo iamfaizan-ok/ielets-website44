@@ -5,7 +5,7 @@ import { Flame } from "lucide-react";
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const WEEKS = ["W1", "W2", "W3", "W4"];
-const STORAGE_KEY = "bandora_writing_tracker";
+const DEFAULT_STORAGE_KEY = "bandora_writing_tracker";
 const EMPTY_JSON = "[]";
 
 let listeners: Array<() => void> = [];
@@ -17,23 +17,19 @@ function subscribe(cb: () => void) {
   };
 }
 
-function getSnapshot(): string {
-  return localStorage.getItem(STORAGE_KEY) ?? EMPTY_JSON;
-}
-
 function getServerSnapshot(): string {
   return EMPTY_JSON;
 }
 
-export function markTodayPracticed() {
+export function markTodayPracticed(storageKey: string = DEFAULT_STORAGE_KEY) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     const current: number[] = raw ? JSON.parse(raw) : [];
     const jsDay = new Date().getDay();
     const monBased = jsDay === 0 ? 6 : jsDay - 1;
     const todayIdx = 21 + monBased;
     if (!current.includes(todayIdx)) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...current, todayIdx]));
+      localStorage.setItem(storageKey, JSON.stringify([...current, todayIdx]));
       listeners.forEach((l) => l());
     }
   } catch {
@@ -41,8 +37,16 @@ export function markTodayPracticed() {
   }
 }
 
-export function WritingTracker() {
-  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function WritingTracker({
+  storageKey = DEFAULT_STORAGE_KEY,
+}: {
+  storageKey?: string;
+}) {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem(storageKey) ?? EMPTY_JSON,
+    getServerSnapshot
+  );
   let activeDays: number[] = [];
   try {
     activeDays = JSON.parse(raw);

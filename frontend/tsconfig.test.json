@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "outDir": ".test-dist",
+    "rootDir": "src",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true
+  },
+  "include": [
+    "src/__tests__/**/*.ts",
+    "src/services/testBankService.ts",
+    "src/lib/apiClient.ts",
+    "src/data/readingTests.ts",
+    "src/components/ReadingProgressSection.tsx",
+    "src/components/WritingProgressReport.tsx"
+  ]
+}

@@ -1,5 +1,7 @@
 """Exams API views: Redis-cached test delivery, anti-cheat defer, and R2 presigned uploads."""
 
+import random
+
 from django.core.cache import cache
 from django.db.models import OuterRef, Prefetch, Subquery
 from rest_framework import generics, serializers, status
@@ -62,13 +64,19 @@ class NextUnattemptedExamView(APIView):
             queryset=Question.objects.defer("correct_answer", "explanation"),
         )
 
-        selected = (
+        unattempted_ids = list(
             IELTSTest.objects.filter(module=module, is_active=True)
             .exclude(id__in=attempted_ids)
-            .prefetch_related(safe_questions)
-            .order_by("?")
-            .first()
+            .values_list("id", flat=True)
         )
+        selected = None
+        if unattempted_ids:
+            chosen_id = random.choice(unattempted_ids)
+            selected = (
+                IELTSTest.objects.filter(pk=chosen_id)
+                .prefetch_related(safe_questions)
+                .first()
+            )
         if not selected:
             latest_attempt = (
                 TestAttempt.objects.filter(user=request.user, test=OuterRef("pk"))

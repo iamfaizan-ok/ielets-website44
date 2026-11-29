@@ -1,10 +1,10 @@
 """Serializers for user registration, login, password reset, profile, and activity logs."""
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import UserActivityLog
+from .services import validate_balanced_password
 
 User = get_user_model()
 
@@ -32,7 +32,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value.strip().lower()
 
     def validate_password(self, value: str) -> str:
-        validate_password(value)
+        validate_balanced_password(value)
         return value
 
     def validate(self, attrs: dict) -> dict:

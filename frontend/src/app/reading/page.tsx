@@ -1,14 +1,17 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { RequireAuth } from "@/context/AuthContext";
 import { Navbar } from "@/components/Navbar";
-import { ReadingHero } from "@/components/ReadingHero";
-import { ReadingWorkspace } from "@/components/ReadingWorkspace";
+import { ReadingLibrary } from "@/components/ReadingLibrary";
+import { ReadingReport } from "@/components/ReadingReport";
+import { SkillLearningModule } from "@/components/SkillLearningModule";
 import { Footer } from "@/components/CtaFooter";
+import { READING_MODULE } from "@/data/learningModules";
 
 export const metadata: Metadata = {
-  title: "IELTS Reading — Practice & Performance | Bandora",
+  title: "IELTS Reading Tests — Books & Practice | Bandora",
   description:
-    "Practice IELTS Academic Reading passages with instant answers and Day/Week/Month performance tracking.",
+    "Choose a Cambridge IELTS book, pick an Academic or General Reading test, and track your reading accuracy.",
 };
 
 export default function ReadingPage() {
@@ -17,8 +20,16 @@ export default function ReadingPage() {
       <Navbar />
       <main className="flex-1">
         <RequireAuth>
-          <ReadingHero />
-          <ReadingWorkspace />
+          <Suspense fallback={null}>
+            <ReadingLibrary />
+          </Suspense>
+          <ReadingReport />
+          <SkillLearningModule
+            module={READING_MODULE}
+            eyebrowOverride="More Learn About Reading in IELTS"
+            titleOverride="Learn IELTS Reading from Top Teachers"
+            showCta={false}
+          />
         </RequireAuth>
       </main>
       <Footer />

@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Cambridge Academic Writing Test 1",
+    "duration_minutes": 60,
+    "task1_type": "line_chart",
+    "task1_prompt": "The line graph below shows the percentage of households using solar energy in four countries between 2010 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "task1_chart_data": {
+      "unit": "% of households",
+      "labels": ["2010", "2014", "2018", "2022"],
+      "series": [
+        {"name": "Germany", "values": [8, 16, 25, 34]},
+        {"name": "Australia", "values": [10, 21, 31, 42]},
+        {"name": "Japan", "values": [5, 11, 18, 26]},
+        {"name": "UK", "values": [3, 9, 15, 22]}
+      ]
+    },
+    "task1_sample_answer": "The line graph illustrates the proportion of households adopting solar power in Germany, Australia, Japan, and the UK from 2010 to 2022. Overall, solar uptake rose steadily across all four nations, with Australia consistently recording the highest share and the UK remaining the lowest throughout the period.\n\nIn 2010, Australia led slightly at 10%, followed closely by Germany at 8%, whereas Japan and the UK stood at just 5% and 3% respectively. Over the next eight years, growth accelerated markedly in Australia and Germany, reaching 31% and 25% by 2018.\n\nBy 2022, Australia remained the clear frontrunner at 42%, more than four times its 2010 figure. Germany climbed to 34%, while Japan and the UK reached 26% and 22% respectively, showing similar upward trajectories despite starting from a much smaller base.",
+    "task2_prompt": "Some people believe that governments should invest heavily in public libraries even though most books are available online. To what extent do you agree or disagree?",
+    "task2_sample_answer": "Although digital books and online journals have transformed how information is accessed, I strongly agree that governments should continue funding public libraries generously. Libraries provide far more than physical books: they guarantee equitable digital access and offer vital community study spaces.\n\nFirst, not every citizen can afford high-speed internet, e-readers, or subscription databases. Public libraries bridge this digital divide by offering free computers, academic resources, and quiet workspaces for students and job seekers from lower-income households.\n\nSecond, libraries act as inclusive civic hubs that support early literacy, language classes, and lifelong learning. Online platforms alone cannot replicate the structured environment or librarian guidance that helps learners navigate reliable sources.\n\nIn conclusion, while digital publishing reduces the need to store every volume in print, public libraries remain indispensable social infrastructure that warrants sustained public investment.",
+    "band_rubric_notes": {
+      "task_achievement": "Include a clear overview comparing overall trends and extremes without listing every number mechanically.",
+      "coherence_cohesion": "Use logical paragraphing and comparative linkers such as 'whereas', 'by contrast', and 'similarly'.",
+      "lexical_resource": "Vary trend verbs (climb, accelerate, overtake) and academic nouns (uptake, proportion, trajectory).",
+      "grammatical_range": "Combine complex sentences, participle clauses, and accurate past-tense reporting."
+    }
+  },
+  {
+    "title": "Cambridge General Writing Test 1",
+    "duration_minutes": 60,
+    "task1_type": "formal_letter",
+    "task1_prompt": "You recently attended a training course organized by your company, but you were dissatisfied with several aspects of it. Write a letter to your HR manager. In your letter: explain which course you attended, describe what problems you experienced, and suggest how future courses can be improved.",
+    "task1_chart_data": null,
+    "task1_sample_answer": "Dear Ms. Carter,\n\nI am writing to share my feedback regarding the two-day Project Management Workshop held on 14–15 May at the Northwood Conference Centre.\n\nWhile the trainer's theoretical knowledge was strong, several practical issues reduced the effectiveness of the sessions. Firstly, the seminar room was overcrowded and lacked functioning air conditioning, making it difficult to concentrate during the afternoon. Secondly, the printed workbooks arrived halfway through the second day, leaving participants without reference exercises for most of the workshop.\n\nTo improve future sessions, I recommend capping group sizes at fifteen participants, verifying room facilities a day in advance, and distributing digital handouts 48 hours beforehand.\n\nThank you for considering these suggestions. I would be happy to discuss them further.\n\nYours sincerely,\nFaizan Aslam",
+    "task2_prompt": "Many employees now work from home for part or all of the week. Do the advantages of remote work outweigh the disadvantages?",
+    "task2_sample_answer": "Remote and hybrid work arrangements have become commonplace across modern industries. In my view, the benefits of working from home—particularly reduced commuting stress and greater autonomy—clearly outweigh the drawbacks, provided organizations manage communication thoughtfully.\n\nThe primary advantage is time and wellbeing savings. Eliminating daily commutes frees up hours for rest, family, and exercise, which often boosts sustained productivity. Moreover, quiet home environments allow deep focus without open-office distractions.\n\nAdmittedly, full-time remote work can weaken spontaneous mentoring and blur boundaries between work and personal life. However, structured weekly team check-ins and optional co-working days largely resolve these issues without sacrificing flexibility.\n\nOverall, when supported by clear expectations, remote work delivers stronger employee satisfaction and measurable efficiency gains that outweigh its manageable downsides.",
+    "band_rubric_notes": {
+      "task_achievement": "Cover all three bullet points clearly with an appropriate formal salutation and sign-off.",
+      "coherence_cohesion": "Devote one clear paragraph to each bullet point in Task 1.",
+      "lexical_resource": "Use polite formal register ('regarding', 'recommend', 'effectiveness').",
+      "grammatical_range": "Balance modal suggestions and complex cause-effect clauses."
+    }
+  }
+]
+

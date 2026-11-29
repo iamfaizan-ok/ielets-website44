@@ -15,9 +15,9 @@ const PERIODS: { id: ReportPeriod; label: string }[] = [
 ];
 
 export function ReadingReport({
-  latestAccuracy,
+  latestAccuracy = null,
 }: {
-  latestAccuracy: number | null;
+  latestAccuracy?: number | null;
 }) {
   const [period, setPeriod] = useState<ReportPeriod>("day");
   const report = READING_REPORT_DATA[period];

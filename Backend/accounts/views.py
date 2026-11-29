@@ -11,7 +11,6 @@ from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.hashers import check_password
 from django.contrib.auth.models import update_last_login
-from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
@@ -29,7 +28,12 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from .models import EmailOTP, UserActivityLog, log_user_activity
 from .permissions import AuthIPRateThrottle
 from .serializers import RegisterSerializer, UserActivityLogSerializer, UserProfileSerializer
-from .services import get_or_create_google_user, issue_and_send_email_otp
+from .services import (
+    EmailNotConfiguredError,
+    get_or_create_google_user,
+    issue_and_send_email_otp,
+    validate_balanced_password,
+)
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -70,6 +74,7 @@ class GoogleCallbackSerializer(serializers.Serializer):
     code = serializers.CharField(required=False, allow_blank=True)
     state = serializers.CharField(required=False, allow_blank=True)
     error = serializers.CharField(required=False, allow_blank=True)
+    redirect_uri = serializers.CharField(required=False, allow_blank=True)
 
 
 class GoogleCredentialSerializer(serializers.Serializer):
@@ -79,14 +84,32 @@ class GoogleCredentialSerializer(serializers.Serializer):
 def _send_otp_or_503(email: str) -> Response | None:
     try:
         issue_and_send_email_otp(email)
+    except EmailNotConfiguredError as exc:
+        logger.warning("Gmail SMTP not configured for %s: %s", email, exc)
+        return Response(
+            {
+                "detail": (
+                    "Gmail SMTP is not configured on the server. "
+                    "Set EMAIL_HOST_USER and EMAIL_HOST_PASSWORD (16-char Google App Password) in Backend/.env."
+                )
+            },
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    except smtplib.SMTPAuthenticationError as exc:
+        logger.exception("Gmail SMTP authentication failed for %s: %s", email, exc)
+        return Response(
+            {
+                "detail": (
+                    "Gmail SMTP rejected the login. Check EMAIL_HOST_USER and your 16-char Google App Password in Backend/.env."
+                )
+            },
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
     except (smtplib.SMTPException, OSError) as exc:
         logger.exception("Gmail SMTP dispatch failed for %s: %s", email, exc)
         return Response(
             {
-                "detail": (
-                    "Unable to send verification email via Gmail SMTP. "
-                    "Verify EMAIL_HOST_USER and EMAIL_HOST_PASSWORD (16-char Google App Password) on the server."
-                )
+                "detail": "Unable to send verification email via Gmail SMTP right now. Please try again shortly."
             },
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
@@ -98,6 +121,15 @@ def _get_google_client_id() -> str:
         getattr(settings, "GOOGLE_CLIENT_ID", "")
         or getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", "")
     ).strip()
+
+
+def _resolve_google_redirect_uri(candidate: str | None) -> str:
+    """Allow dynamic redirect_uri only when its origin is in CORS_ALLOWED_ORIGINS."""
+    if candidate:
+        allowed_prefixes = tuple(f"{origin.rstrip('/')}/" for origin in settings.CORS_ALLOWED_ORIGINS)
+        if candidate.startswith(allowed_prefixes):
+            return candidate
+    return settings.GOOGLE_OAUTH_REDIRECT_URI
 
 
 def _finalize_google_login(user, request) -> Response:
@@ -141,7 +173,7 @@ class SignupView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             try:
-                validate_password(password, existing)
+                validate_balanced_password(password, existing)
             except DjangoValidationError as exc:
                 return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
             existing.first_name = str(request.data.get("first_name", existing.first_name))
@@ -365,7 +397,7 @@ class PasswordResetConfirmView(APIView):
             return Response({"detail": "Invalid reset request."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            validate_password(password, user)
+            validate_balanced_password(password, user)
         except DjangoValidationError as exc:
             return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -428,7 +460,7 @@ class GoogleAuthInitView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthIPRateThrottle]
 
-    def get(self, _request):
+    def get(self, request):
         client_id = _get_google_client_id()
         if not client_id:
             return Response(
@@ -441,6 +473,7 @@ class GoogleAuthInitView(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
+        redirect_uri = _resolve_google_redirect_uri(request.query_params.get("redirect_uri"))
         state = secrets.token_urlsafe(32)
         code_verifier = secrets.token_urlsafe(48)
         digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
@@ -449,7 +482,7 @@ class GoogleAuthInitView(APIView):
         cache.set(f"google_oauth_state:{state}", code_verifier, timeout=300)
         params = {
             "client_id": client_id,
-            "redirect_uri": settings.GOOGLE_OAUTH_REDIRECT_URI,
+            "redirect_uri": redirect_uri,
             "response_type": "code",
             "scope": "openid email profile",
             "state": state,
@@ -489,6 +522,7 @@ class GoogleAuthCallbackView(APIView):
         cache.delete(f"google_oauth_state:{state}")
 
         client_id = _get_google_client_id()
+        redirect_uri = _resolve_google_redirect_uri(serializer.validated_data.get("redirect_uri"))
         try:
             token_res = http_requests.post(
                 GOOGLE_TOKEN_URL,
@@ -496,7 +530,7 @@ class GoogleAuthCallbackView(APIView):
                     "code": code,
                     "client_id": client_id,
                     "client_secret": settings.GOOGLE_OAUTH_CLIENT_SECRET,
-                    "redirect_uri": settings.GOOGLE_OAUTH_REDIRECT_URI,
+                    "redirect_uri": redirect_uri,
                     "grant_type": "authorization_code",
                     "code_verifier": code_verifier,
                 },
@@ -505,10 +539,17 @@ class GoogleAuthCallbackView(APIView):
             token_data = token_res.json()
             raw_id_token = token_data.get("id_token")
             if not token_res.ok or not raw_id_token:
-                return Response(
-                    {"detail": "Failed to exchange Google authorization code."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                logger.warning(
+                    "Google token exchange failed (%s): %s",
+                    token_res.status_code,
+                    token_data.get("error_description") or token_data.get("error") or "unknown",
                 )
+                detail = (
+                    "GOOGLE_OAUTH_CLIENT_SECRET is missing in Backend/.env for redirect OAuth."
+                    if not settings.GOOGLE_OAUTH_CLIENT_SECRET
+                    else "Failed to exchange Google authorization code."
+                )
+                return Response({"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
 
             id_info = google_id_token.verify_oauth2_token(
                 raw_id_token,

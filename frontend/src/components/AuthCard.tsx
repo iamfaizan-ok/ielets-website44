@@ -1,16 +1,14 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GoogleLogin } from "@react-oauth/google";
-import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, X } from "lucide-react";
-import { consumeReturnUrl, peekReturnUrl, useAuth } from "@/context/AuthContext";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, X } from "lucide-react";
+import { consumeReturnUrl, useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/apiClient";
 import { BrandLogo } from "./Navbar";
 import { OtpModal } from "./OtpModal";
-
-const emptySubscribe = () => () => {};
 
 interface AuthCardProps {
   mode: "login" | "signup";
@@ -47,11 +45,6 @@ export function AuthCard({ mode }: AuthCardProps) {
   const isSignup = mode === "signup";
   const router = useRouter();
   const { login, register, resendOtp, startGoogleAuth, loginWithGoogleCredential } = useAuth();
-  const returnUrl = useSyncExternalStore(
-    emptySubscribe,
-    () => peekReturnUrl(),
-    () => null
-  );
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -152,16 +145,6 @@ export function AuthCard({ mode }: AuthCardProps) {
             ? "Start practicing IELTS with daily 15-minute goals."
             : "Log in to continue your IELTS preparation."}
         </p>
-
-        {returnUrl && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950">
-            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber" />
-            <span>
-              Create a free account to unlock full IELTS practice tests and
-              video lessons.
-            </span>
-          </div>
-        )}
 
         {GOOGLE_CLIENT_ID ? (
           <div className="mt-6 flex justify-center">

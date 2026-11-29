@@ -26,6 +26,10 @@ if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=False.")
 
 ALLOWED_HOSTS = _split_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+for _host_env in ("RAILWAY_PUBLIC_DOMAIN", "RENDER_EXTERNAL_HOSTNAME"):
+    _extra_host = os.getenv(_host_env, "").strip()
+    if _extra_host and _extra_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_extra_host)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -43,6 +47,7 @@ INSTALLED_APPS = [
     "accounts",
     "exams",
     "evaluations",
+    "tests_bank",
 ]
 
 MIDDLEWARE = [
@@ -145,7 +150,6 @@ CELERY_TASK_ALWAYS_EAGER = DEBUG and not bool(os.getenv("CELERY_BROKER_URL"))
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
@@ -195,12 +199,12 @@ SIMPLE_JWT = {
 # CORS & CSRF (strict frontend whitelist)
 CORS_ALLOWED_ORIGINS = _split_env(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:3000,http://localhost:3001,https://ielets-website44.vercel.app",
+    "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,https://ielets-website44.vercel.app",
 )
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = _split_env(
     "CSRF_TRUSTED_ORIGINS",
-    "http://localhost:3000,http://localhost:3001,https://ielets-website44.vercel.app",
+    "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,https://ielets-website44.vercel.app",
 )
 
 # Security Hardening
@@ -227,7 +231,8 @@ R2_PUBLIC_BASE_URL = os.getenv("R2_PUBLIC_BASE_URL", "")
 
 # AI Providers
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
 
 # Gmail SMTP Email Configuration (strict SMTP, no silent console fallback)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -237,9 +242,8 @@ EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 15
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").replace(" ", "").strip()
-DEFAULT_FROM_EMAIL = os.getenv(
-    "DEFAULT_FROM_EMAIL",
-    f"Bandora IELTS <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Bandora IELTS <noreply@bandora.local>",
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "").strip() or (
+    f"Bandora IELTS <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Bandora IELTS <noreply@bandora.local>"
 )
 
 # Google OAuth 2.0 (server-side verification; never expose secret to frontend)

@@ -1,0 +1,792 @@
+[
+  {
+    "title": "Cambridge Academic Writing Test 1",
+    "task1_type": "line_chart",
+    "task1_prompt": "The graph below shows the percentage of adults who owned a smartphone in four countries between 2008 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "line",
+      "title": "Smartphone ownership among adults, 2008-2020",
+      "x_axis_label": "Year",
+      "y_axis_label": "Percentage of adults",
+      "unit": "%",
+      "labels": ["2008", "2012", "2016", "2020"],
+      "datasets": [
+        { "label": "South Korea", "data": [10, 55, 78, 91] },
+        { "label": "Germany", "data": [8, 38, 62, 82] },
+        { "label": "Brazil", "data": [2, 18, 45, 70] },
+        { "label": "Nigeria", "data": [1, 6, 24, 47] }
+      ]
+    },
+    "task1_sample_answer": "The line graph compares the percentage of adults who owned a smartphone in four countries between 2008 and 2020.\n\nOverall, ownership rose substantially in every country over the twelve-year period, with South Korea remaining the clear leader throughout, while Nigeria consistently recorded the lowest figures despite a marked acceleration towards the end.\n\nIn 2008, South Korea already led with 10%, followed by Germany at 8%, whereas Brazil and Nigeria stood at only 2% and 1% respectively. By 2012, South Korea's figure had surged to 55%, and Germany's reached 38%, while Brazil climbed more modestly to 18%. Nigeria's growth remained negligible at 6%.\n\nBetween 2012 and 2020, the gap between the leading and trailing countries narrowed in relative terms. South Korea peaked at 91%, only 9 percentage points above Germany's 82%. Germany's progress was steady, with gains of 24 and 20 percentage points in the two subsequent four-year intervals. Brazil's ownership nearly quadrupled between 2012 and 2020, reaching 70%. Nigeria, starting from the lowest base, grew fourfold between 2012 and 2016 and then roughly doubled to 47% by 2020.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that children should start learning a foreign language at primary school rather than at secondary school.\n\nTo what extent do you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "It is often argued that children should begin studying a foreign language in primary school rather than waiting until they reach secondary education. I strongly agree with this view, as early exposure offers clear cognitive, linguistic and practical benefits.\n\nThe primary reason is that young children acquire languages far more naturally than adolescents or adults. Their brains are highly adaptable, which allows them to absorb pronunciation, intonation and basic grammar almost effortlessly through songs, games and everyday classroom interaction. By contrast, teenagers often feel self-conscious about making mistakes, and this anxiety can slow their progress considerably. A child who begins learning Spanish at seven, for instance, is likely to speak with a more authentic accent than someone who starts at fifteen. Consequently, the earlier exposure begins, the greater eventual proficiency tends to be.\n\nFurthermore, learning a second language at an early age has benefits that extend beyond communication. Research suggests that bilingual children tend to develop stronger problem-solving skills, better concentration and greater cultural awareness. These abilities also transfer to other subjects, including mathematics and science. In an increasingly globalised economy, these advantages translate into improved career prospects, since employers value multilingual graduates who can work across borders. Starting early also gives pupils the many years of practice needed to reach genuine fluency, which is rarely achieved through a few hours of weekly lessons in later schooling.\n\nAdmittedly, some critics worry that an additional subject may overload young pupils who are still mastering literacy and numeracy. However, well-designed programmes based on play rather than formal grammar drills can avoid this problem. Teachers can also use storytelling and music to keep lessons enjoyable and stress-free. In conclusion, I firmly believe that introducing foreign languages in primary school is a worthwhile investment that benefits both individuals and society.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Clear overview identifying South Korea as leader and Nigeria as lowest; selective, accurate data use; comparison of growth rates between periods.",
+      "task2_essay_type": "opinion",
+      "task2_notes": "Clear position stated in the introduction and maintained throughout; reasons developed with examples; concession paragraph handled with a rebuttal.",
+      "key_vocabulary": ["surged", "negligible", "narrowed in relative terms", "cognitive benefits", "multilingual graduates", "genuine fluency"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 2",
+    "task1_type": "bar_chart",
+    "task1_prompt": "The bar chart below shows the average number of hours men and women spent on unpaid household work each week in five countries.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "bar",
+      "title": "Average weekly hours of unpaid household work by gender",
+      "x_axis_label": "Country",
+      "y_axis_label": "Hours per week",
+      "unit": "hours",
+      "labels": ["Mexico", "Italy", "Japan", "Canada", "Sweden"],
+      "datasets": [
+        { "label": "Women", "data": [28, 26, 24, 20, 18] },
+        { "label": "Men", "data": [9, 8, 5, 13, 12] }
+      ]
+    },
+    "task1_sample_answer": "The bar chart illustrates the average number of hours men and women spent on unpaid household work each week in five countries.\n\nOverall, women devoted considerably more time to domestic tasks than men in every country, although the disparity was far narrower in Sweden and Canada than elsewhere.\n\nMexican women recorded the highest figure at 28 hours, closely followed by Italian women with 26 hours and Japanese women with 24. By contrast, men in these three countries spent only 9, 8 and 5 hours respectively, meaning that Japanese women worked nearly five times as long as their male counterparts.\n\nThe picture was quite different in Sweden, where women averaged 18 hours and men 12, a gap of just six hours. Canada showed a similar pattern, with women at 20 hours and men at 13. Notably, Swedish men contributed more than twice as many hours as their Japanese counterparts.\n\nIn summary, the data suggest that domestic responsibilities remained unevenly shared, particularly in Mexico, Italy and Japan, whereas Sweden and Canada displayed a considerably more balanced distribution of household labour.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that university students should choose subjects that will lead to well-paid jobs, while others think they should study subjects they find interesting.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "People hold divergent opinions about how undergraduates should select their degrees. While some insist that employability should be the main consideration, others argue that personal interest ought to guide the decision. Although both perspectives have merit, I believe that a balance between the two is the most sensible approach. Whether this trend is beneficial is therefore a matter of debate.\n\nThose who favour career-oriented subjects make a persuasive case. University education is expensive, and many graduates leave with substantial debt, so it is understandable that students want a degree that guarantees a stable income. Fields such as medicine, engineering and information technology are in constant demand, and their graduates often secure well-paid positions soon after finishing their studies. Parents, too, often encourage this pragmatic attitude because they fear that unemployment may follow an impractical choice. Choosing a practical subject can therefore provide financial security and reduce anxiety about the future.\n\nOn the other hand, there are strong arguments for following one's passion. Students who study subjects they genuinely enjoy tend to be more motivated, attend classes more regularly and achieve higher grades. Passion also sustains perseverance during demanding courses, when practical motives alone may fade. Furthermore, the job market evolves rapidly, and a profession that is lucrative today may be obsolete within a decade. Graduates in disciplines such as history or philosophy develop critical thinking and communication skills that remain valuable in many careers, including journalism, law and management.\n\nIn my view, students should not have to choose exclusively between profit and passion, because the two are rarely incompatible. Ideally, they should identify subjects that combine their interests with realistic employment opportunities, perhaps by pairing a practical major with an elective they love. In conclusion, while financial considerations are important, a degree chosen with genuine enthusiasm is more likely to lead to long-term success and satisfaction.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview contrasts the large gender gap in three countries with the narrow gap in two; highest and lowest figures reported with a meaningful ratio comparison.",
+      "task2_essay_type": "discussion_with_opinion",
+      "task2_notes": "Both views are given a full paragraph each, and a clear personal opinion is stated in the final paragraph rather than left implicit.",
+      "key_vocabulary": ["divergent opinions", "pragmatic attitude", "lucrative", "obsolete", "critical thinking", "mutually compatible"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 3",
+    "task1_type": "pie_chart",
+    "task1_prompt": "The pie charts below show the proportions of electricity generated from five different sources in one country in 1990 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "pie",
+      "title": "Sources of electricity generation",
+      "unit": "%",
+      "charts": [
+        {
+          "label": "1990",
+          "segments": [
+            { "label": "Coal", "value": 48 },
+            { "label": "Natural gas", "value": 20 },
+            { "label": "Nuclear", "value": 18 },
+            { "label": "Hydroelectric", "value": 10 },
+            { "label": "Wind and solar", "value": 4 }
+          ]
+        },
+        {
+          "label": "2020",
+          "segments": [
+            { "label": "Coal", "value": 15 },
+            { "label": "Natural gas", "value": 32 },
+            { "label": "Nuclear", "value": 14 },
+            { "label": "Hydroelectric", "value": 11 },
+            { "label": "Wind and solar", "value": 28 }
+          ]
+        }
+      ]
+    },
+    "task1_sample_answer": "The two pie charts compare the proportions of electricity generated from five sources in a particular country in 1990 and 2020.\n\nOverall, the country shifted decisively away from coal towards natural gas and wind and solar power, while nuclear and hydroelectric generation changed relatively little. The overall picture is one of diversification.\n\nIn 1990, coal dominated the energy mix, supplying 48% of electricity, far ahead of natural gas at 20% and nuclear power at 18%. Hydroelectricity contributed 10%, whereas wind and solar combined accounted for a mere 4%.\n\nBy 2020, however, coal's share had fallen to just 15%, a decline of 33 percentage points. Natural gas rose to 32% and became the leading source, while wind and solar surged sevenfold to 28%. Nuclear power slipped slightly to 14%, and hydroelectricity remained almost unchanged at 11%, so these two sources together supplied a quarter of electricity.\n\nTaken together, fossil fuels still accounted for 47% of generation in 2020, compared with 68% three decades earlier, which indicates a significant though incomplete transition towards cleaner sources.",
+    "task2_prompt": "Write about the following topic:\n\nIn many large cities, traffic congestion has become a serious problem.\n\nWhat problems does this cause, and what measures could be taken to reduce it?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Traffic congestion is now a daily reality in most major cities around the world. It creates a variety of economic, environmental and personal difficulties, but fortunately there are practical steps that governments can take to alleviate them. Addressing the issue therefore deserves urgent attention.\n\nOne of the most significant consequences is the loss of productivity. Commuters who spend hours stuck in queues arrive at work exhausted and late, while delivery companies incur higher fuel costs and delays, which are eventually passed on to consumers. In addition, idling engines emit large quantities of exhaust fumes, contributing to air pollution and respiratory illnesses such as asthma. Emergency services are also hindered, and delays to ambulances can have life-threatening consequences. On a personal level, long commutes increase stress and reduce the time available for family and leisure.\n\nTo tackle these problems, the most effective solution is to invest heavily in public transport. If metros, trams and buses are fast, reliable and affordable, many drivers will willingly leave their cars at home. Such investment may be costly initially, but it pays for itself through reduced congestion and healthier citizens. Cities such as Singapore have further discouraged private car use by imposing congestion charges on vehicles entering the centre, which both reduces traffic and generates revenue for transport improvements. Employers can also help by offering flexible hours or remote working, so that fewer people travel at peak times.\n\nAnother useful measure is to build safe cycling lanes and pedestrian zones, which encourage healthier and cleaner forms of transport for short journeys, thereby reducing reliance on cars. In conclusion, although congestion imposes heavy costs on the economy, the environment and individual wellbeing, a combination of improved public transport, road pricing and flexible working patterns can significantly reduce it.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview names the key trend (coal decline, gas and renewables growth); precise figures supported by calculated changes (33-point fall, sevenfold rise); closing sentence synthesises fossil-fuel share.",
+      "task2_essay_type": "problem_solution",
+      "task2_notes": "Problems and solutions each receive a full paragraph; solutions logically address the problems raised; a real-world example (Singapore) adds credibility.",
+      "key_vocabulary": ["diversification", "idling engines", "alleviate", "congestion charges", "peak times", "reliance on cars"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 4",
+    "task1_type": "table",
+    "task1_prompt": "The table below shows the number of international students enrolled in universities in five countries in 2005, 2012 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "table",
+      "title": "International students enrolled in universities (thousands)",
+      "unit": "thousands",
+      "columns": ["Country", "2005", "2012", "2020"],
+      "rows": [
+        ["United Kingdom", 300, 420, 550],
+        ["Australia", 150, 330, 440],
+        ["Canada", 60, 180, 530],
+        ["Germany", 190, 250, 320],
+        ["Japan", 120, 140, 280]
+      ]
+    },
+    "task1_sample_answer": "The table shows the number of international students, in thousands, enrolled in universities in five countries in 2005, 2012 and 2020.\n\nOverall, every country attracted more overseas students over the fifteen-year period, but Canada experienced by far the most dramatic expansion, while the United Kingdom remained the most popular destination throughout.\n\nIn 2005, the UK hosted 300,000 international students, double the figure for Australia (150,000) and five times that of Canada (60,000). Germany and Japan stood at 190,000 and 120,000 respectively.\n\nBy 2012, Australia had reached 330,000, whereas Canada's total had tripled to 180,000. The UK's figure climbed to 420,000, the highest of the five.\n\nThe most striking change occurred between 2012 and 2020, when Canada's enrolment nearly tripled again to 530,000, almost matching the UK's 550,000. Australia rose to 440,000, while Germany and Japan grew more gradually to 320,000 and 280,000 respectively. Japan, which began with the second smallest figure and more than doubled its intake to 280,000 by 2020. Germany's growth was the most modest, at roughly 70% over the period.",
+    "task2_prompt": "Write about the following topic:\n\nAn increasing number of employees now work from home rather than in an office.\n\nDo the advantages of this development outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Remote working has become increasingly common, particularly since advances in communication technology made it practical for many professions. Whether this trend is beneficial is therefore a matter of debate. In my opinion, the benefits of working from home generally outweigh the drawbacks, although the latter should not be ignored.\n\nThe most obvious advantage is flexibility. Employees who work from home save the time and money they would otherwise spend on commuting, and they can arrange their schedules around family responsibilities. This often leads to a better work-life balance and higher job satisfaction. Employers benefit as well, since they can reduce expenditure on office space and utilities, and numerous studies indicate that productivity frequently rises when staff are able to work in a quiet, comfortable environment of their choosing. Moreover, companies can recruit talent from distant regions rather than being limited to local candidates.\n\nNevertheless, remote work has genuine disadvantages. Some people feel isolated without daily contact with colleagues, and this loneliness can damage their mental health and motivation. Collaboration may also suffer, because spontaneous conversations that generate new ideas are harder to replicate through video calls. Younger employees living in small shared flats may lack a suitable workspace altogether. In addition, the boundary between professional and private life can blur, leading some employees to work longer hours than they would in an office and struggle to switch off.\n\nHowever, these problems can largely be solved. Companies can organise regular virtual meetings and occasional office days to maintain team spirit, while employees can set strict working hours. Training managers to evaluate results rather than hours worked would also build trust. In conclusion, since remote working saves time, cuts costs and improves flexibility, I believe its advantages outweigh its disadvantages, provided that employers support their staff properly.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview identifies Canada's rapid growth and UK's consistent lead; time-based paragraphing (2005, 2012, 2020) with accurate ratios and percentage growth comparisons.",
+      "task2_essay_type": "advantages_disadvantages",
+      "task2_notes": "A clear judgement (advantages outweigh) is stated in the introduction; disadvantages are acknowledged and then mitigated rather than ignored.",
+      "key_vocabulary": ["remote working", "work-life balance", "spontaneous conversations", "blur the boundary", "switch off", "team spirit"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 5",
+    "task1_type": "process",
+    "task1_prompt": "The diagram below shows the process used to recycle waste paper.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "process",
+      "title": "Recycling of waste paper",
+      "steps": [
+        { "step": 1, "label": "Collection", "description": "Used paper is collected from homes and offices." },
+        { "step": 2, "label": "Transport and sorting", "description": "Paper is taken to a recycling plant and sorted by quality and grade; plastic and metal items such as staples are removed by hand." },
+        { "step": 3, "label": "Shredding", "description": "Sorted paper is shredded into small pieces." },
+        { "step": 4, "label": "Pulping", "description": "Shredded paper is mixed with water in a large vessel to form a thick pulp." },
+        { "step": 5, "label": "Screening", "description": "Pulp passes through screens that filter out glue and ink particles." },
+        { "step": 6, "label": "Bleaching", "description": "Chemicals are added to brighten the fibres." },
+        { "step": 7, "label": "Pressing and drying", "description": "Mixture is sprayed onto a moving mesh, pressed between rollers and dried with heated cylinders." },
+        { "step": 8, "label": "Reeling and delivery", "description": "Finished sheets are wound onto large reels and delivered to customers." }
+      ]
+    },
+    "task1_sample_answer": "The diagram illustrates how waste paper is recycled into new paper in a process that consists of eight main stages.\n\nOverall, the procedure is linear, beginning with the collection of used paper and ending with the delivery of finished rolls to customers, and it relies heavily on water and chemical treatment in the middle stages.\n\nFirst, used paper is gathered from homes and offices and transported to a recycling plant, where it is sorted by quality and grade. Any plastic or metal items, such as staples, are removed by hand at this point. The sorted paper is then shredded and mixed with water in a large vessel to form a thick pulp.\n\nNext, the pulp is passed through screens that filter out glue and ink particles, after which it is bleached with chemicals to brighten the fibres. The cleaned mixture is subsequently sprayed onto a moving mesh, pressed between rollers to squeeze out moisture, and dried using heated cylinders. Finally, the resulting sheets are wound onto large reels and delivered to customers.",
+    "task2_prompt": "Write about the following topic:\n\nYoung people today spend a large amount of their free time on social media platforms.\n\nWhy do they do this? Is this a positive or negative development?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "It is undeniable that teenagers and young adults devote many hours each day to social networking sites. This trend is driven by several psychological and social factors, and in my view it is a mainly negative development, although it brings some benefits.\n\nThere are three main reasons why young people are so attracted to these platforms. Firstly, social media satisfies their need to belong, allowing them to stay in constant contact with friends and to share experiences instantly. Peer pressure also plays a role, since teenagers who are absent from popular platforms risk being excluded from conversations. Secondly, the platforms are deliberately designed to be addictive, using endless scrolling and notifications that reward users with a stream of likes and comments. Finally, social media offers a cheap and convenient form of entertainment, especially for those who lack access to organised leisure activities.\n\nTurning to its impact, I believe the negative effects outweigh the positives. Excessive screen time reduces the hours young people spend studying, exercising and talking face to face, which can harm both their academic results and their physical health. Sleep is another casualty, as many teenagers scroll late into the night and wake up tired. Constant comparison with the carefully edited lives of others also fuels anxiety, low self-esteem and, in severe cases, depression. Moreover, online bullying can follow victims home, making it difficult for them to escape.\n\nThat said, social media is not entirely harmful. It allows young people to discover new interests, join supportive communities and even build businesses. Parents and schools should therefore teach responsible usage. In conclusion, young people use social media primarily because it is social, addictive and convenient, and while it has some advantages, its overall effect on wellbeing is more negative than positive unless usage is moderated.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview states number of stages and the linear structure; passive voice used accurately; sequencing devices (first, next, subsequently, finally) vary naturally; no personal opinion.",
+      "task2_essay_type": "two_part_question",
+      "task2_notes": "Both questions answered fully: causes in paragraph two, evaluation in paragraph three, with a balanced concession before the conclusion.",
+      "key_vocabulary": ["peer pressure", "deliberately designed", "excessive screen time", "fuels anxiety", "low self-esteem", "responsible usage"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 6",
+    "task1_type": "map",
+    "task1_prompt": "The maps below show the coastal town of Marlow Bay in 1995 and in 2025.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "map",
+      "title": "Marlow Bay, 1995 and 2025",
+      "maps": [
+        {
+          "label": "1995",
+          "features": [
+            { "name": "Farmland", "location": "north", "description": "Large area of open farmland north of the village" },
+            { "name": "Fishing harbour", "location": "east", "description": "Small harbour on the eastern shore" },
+            { "name": "Campsite", "location": "west", "description": "Campsite beside the western beach" },
+            { "name": "Woodland", "location": "south", "description": "Woodland covering the southern area" },
+            { "name": "Village centre", "location": "centre", "description": "Small village centre on the only road" },
+            { "name": "Main road", "location": "centre", "description": "Single road running through the village centre" }
+          ]
+        },
+        {
+          "label": "2025",
+          "features": [
+            { "name": "Housing estate", "location": "north", "description": "Large housing estate replacing the farmland" },
+            { "name": "Marina", "location": "east", "description": "Harbour converted into a marina with cafés and shops" },
+            { "name": "Hotel", "location": "west", "description": "Hotel built on the former campsite site" },
+            { "name": "Promenade", "location": "along the beach", "description": "Pedestrian promenade along the beach" },
+            { "name": "Sports centre and car park", "location": "south", "description": "Part of the woodland cleared for a sports centre and car park" },
+            { "name": "Bypass", "location": "north of centre", "description": "New bypass road north of the village centre" },
+            { "name": "Railway station", "location": "north", "description": "Railway station beside the new housing" }
+          ]
+        }
+      ]
+    },
+    "task1_sample_answer": "The two maps show how the coastal town of Marlow Bay changed between 1995 and 2025.\n\nOverall, the town underwent significant development, with agricultural and recreational land giving way to housing and tourist facilities, while transport links were considerably improved.\n\nIn 1995, the north of the town consisted of farmland, and a small fishing harbour stood on the eastern shore. A campsite occupied the western beach, and woodland covered the southern area. The only road ran through the village centre.\n\nBy 2025, the farmland had been replaced by a large housing estate, and the harbour had been transformed into a marina surrounded by cafés and shops. The campsite had been demolished to make way for a hotel, while a promenade now runs along the length of the beach. Part of the woodland had been cleared to build a sports centre and a car park.\n\nIn terms of transport, a bypass has been constructed to the north of the centre, and a railway station has been added beside the new housing, whereas the village had previously depended on a single road.",
+    "task2_prompt": "Write about the following topic:\n\nSome people think that museums and art galleries should be free for everyone and paid for by the government.\n\nTo what extent do you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Museums and galleries preserve a nation's heritage, yet many of them charge entrance fees. I largely agree that they should be free and funded by public money, although I recognise that this system requires careful management and adequate funding.\n\nThe strongest argument in favour of free admission is that culture should be accessible to everyone, regardless of income. When tickets are expensive, low-income families, pensioners and students are often unable to visit, which deepens social inequality. Free entry, by contrast, enables children from all backgrounds to encounter art and history, stimulating curiosity and supporting formal education. Moreover, repeated visits become affordable, allowing people to explore collections at a relaxed pace rather than rushing to justify the price. The experience of the British Museum, which attracts millions of visitors each year without charging for general admission, shows that open access can coexist with international prestige.\n\nGovernment funding is also justified because museums serve the public good. They protect irreplaceable objects, support academic research and attract tourists who spend money in nearby hotels and restaurants. Since society as a whole benefits, it is fair that society as a whole contributes through taxation. Free access can also encourage local residents to develop lifelong habits of cultural participation. Relying on ticket sales, on the other hand, may push institutions to prioritise popular blockbuster exhibitions over important but less commercial collections.\n\nAdmittedly, critics argue that taxpayers who never visit museums should not subsidise those who do, and that free entry may lead to overcrowding. These concerns have some validity, but they can be addressed by timed tickets, voluntary donations and special charges for temporary exhibitions. In conclusion, I believe that publicly funded, free museums enrich society culturally, educationally and economically, and governments should therefore maintain them.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview summarises land-use change and transport improvement; features grouped by direction rather than listed randomly; accurate use of past perfect passive and present perfect for 2025 changes.",
+      "task2_essay_type": "opinion",
+      "task2_notes": "Partial agreement is signalled with 'largely agree' and supported by social, educational and economic arguments; opposing view is conceded and refuted.",
+      "key_vocabulary": ["heritage", "social inequality", "public good", "blockbuster exhibitions", "subsidise", "cultural participation"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 7",
+    "task1_type": "line_chart",
+    "task1_prompt": "The graph below shows the average number of daily commuters, in thousands, using four different modes of transport in one city between 2000 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "line",
+      "title": "Daily commuters by mode of transport, 2000-2020",
+      "x_axis_label": "Year",
+      "y_axis_label": "Commuters (thousands)",
+      "unit": "thousands",
+      "labels": ["2000", "2005", "2010", "2015", "2020"],
+      "datasets": [
+        { "label": "Car", "data": [520, 560, 540, 470, 380] },
+        { "label": "Train", "data": [200, 240, 310, 380, 420] },
+        { "label": "Bus", "data": [310, 290, 260, 230, 190] },
+        { "label": "Bicycle", "data": [20, 30, 60, 110, 170] }
+      ]
+    },
+    "task1_sample_answer": "The line graph shows changes in the average number of daily commuters, in thousands, using four modes of transport in one city between 2000 and 2020.\n\nOverall, car use remained the most popular option for most of the period before declining sharply, whereas train and bicycle commuting rose steadily and bus use fell.\n\nIn 2000, 520,000 people travelled by car, far more than by bus (310,000), train (200,000) or bicycle (20,000). Car use peaked at 560,000 in 2005 before falling to 470,000 in 2015 and 380,000 in 2020.\n\nTrain commuting grew consistently, more than doubling from 200,000 to 420,000, and overtook cars by 2020. Bicycle use, although starting from a very low base, increased more than eightfold to reach 170,000. In contrast, bus passengers declined every five years, dropping from 310,000 to just 190,000.\n\nBy 2020, the gap between train and car users had reversed completely: trains carried 40,000 more passengers than cars, compared with a deficit of 320,000 in 2000. Together, bus and car commuters numbered 570,000 in 2020, compared with 830,000 in 2000.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that the best way to reduce crime is to give longer prison sentences. Others, however, believe there are better alternative ways of reducing crime.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Crime remains a serious concern for communities everywhere, and opinions differ on how it should be tackled. Some people advocate harsher punishments, whereas others favour alternative strategies. While tougher sentences may deter some offenders, I believe that prevention and rehabilitation are ultimately more effective.\n\nSupporters of longer prison terms argue that severe punishment discourages potential criminals. If people know that robbery or drug trafficking will result in many years behind bars, they may think twice before offending. Some criminologists also point out that predictable and severe penalties send a clear moral message about unacceptable behaviour. In addition, imprisoning dangerous offenders for lengthy periods protects the public, since those individuals cannot commit further crimes while they are locked up. Victims and their families may also feel that justice has been served when offenders receive substantial sentences.\n\nHowever, evidence suggests that the severity of punishment is less important than the certainty of being caught. Many offenders act impulsively or do not expect to be arrested, so longer sentences have little influence on their behaviour. Furthermore, prisons can function as schools of crime, where first-time offenders mix with hardened criminals and often leave more dangerous than when they arrived. Alternative measures, such as education, job training and community policing, address the root causes of crime, including poverty and unemployment. Young people at risk, in particular, are more likely to be steered away from crime by mentoring and employment than by the distant threat of prison. Countries like Norway, which emphasise rehabilitation, have notably low rates of reoffending.\n\nIn conclusion, although longer sentences can protect society from dangerous individuals, they are not the most effective way to reduce crime overall. I believe governments should invest in social programmes, better policing and rehabilitation, reserving long prison terms for the most serious offences.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview captures car decline and train/bicycle growth; crossover point between train and car clearly described; final paragraph adds calculated comparisons rather than repeating data.",
+      "task2_essay_type": "discussion_with_opinion",
+      "task2_notes": "Both views are explained fairly; the writer's position is signalled in the introduction and confirmed in the conclusion; use of evidence (Norway) supports the argument.",
+      "key_vocabulary": ["deter", "hardened criminals", "root causes", "rehabilitation", "reoffending", "community policing"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 8",
+    "task1_type": "bar_chart",
+    "task1_prompt": "The bar chart below shows the percentage of adults in six age groups who read a book for pleasure at least once a month in 2005 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "bar",
+      "title": "Adults reading a book for pleasure at least monthly, by age group",
+      "x_axis_label": "Age group",
+      "y_axis_label": "Percentage of adults",
+      "unit": "%",
+      "labels": ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"],
+      "datasets": [
+        { "label": "2005", "data": [62, 55, 52, 50, 58, 64] },
+        { "label": "2020", "data": [48, 45, 50, 53, 61, 72] }
+      ]
+    },
+    "task1_sample_answer": "The bar chart compares the percentage of adults in six age groups who read a book for pleasure at least once a month in 2005 and 2020.\n\nOverall, reading declined among adults under 45 but rose among those aged 45 and over, so the gap between the youngest and oldest groups widened considerably.\n\nIn 2005, readership was highest among those aged 65 and over (64%) and 18 to 24 year-olds (62%), and lowest among 45 to 54 year-olds at 50%. Over the following fifteen years, the proportion of the youngest group fell by 14 percentage points to 48%, while the 25 to 34 category dropped from 55% to 45%.\n\nBy contrast, the older groups became more committed readers. The figure for 65 and over rose from 64% to 72%, the highest in 2020, and the 55 to 64 group increased from 58% to 61%. The 45 to 54 group edged up from 50% to 53%, while the 35 to 44 group remained almost stable at around 50%.\n\nIn 2020, the 18 to 24 and 25 to 34 groups were therefore the two least frequent readers.",
+    "task2_prompt": "Write about the following topic:\n\nObesity among children is increasing in many countries.\n\nWhat are the causes of this problem, and what measures can be taken to solve it?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Childhood obesity has risen sharply over recent decades and now affects millions of young people worldwide. If left unchecked, the condition leads to serious illnesses such as diabetes in later life. This essay will examine the main causes, namely poor diet and inactivity, before suggesting some practical solutions.\n\nThe first cause is the widespread availability of cheap, calorie-rich food. Fast food, sugary drinks and packaged snacks are heavily advertised to children, and busy parents often find them more convenient than preparing fresh meals. Moreover, long working hours leave many parents with little time to supervise what their children eat. As a result, many youngsters consume far more calories than they need. The second cause is a decline in physical activity. Children now spend much of their leisure time playing video games or watching screens instead of playing outdoors, and many schools have reduced the hours devoted to physical education.\n\nSeveral measures could tackle these causes. Governments can restrict the advertising of unhealthy products during children's television programmes and introduce taxes on sugary drinks, as Mexico and the United Kingdom have done, making healthier choices relatively cheaper. Clear food labelling would further help families to make informed decisions at the supermarket. Schools also have a vital role to play by serving nutritious lunches, teaching pupils about nutrition and guaranteeing at least an hour of exercise every day.\n\nParents, meanwhile, must set a good example by cooking balanced meals at home, limiting screen time and encouraging family activities such as cycling or swimming. Local authorities can support this by building safe parks and sports facilities in residential areas. In conclusion, childhood obesity results mainly from unhealthy eating and sedentary lifestyles, and it can be reduced through coordinated action by governments, schools and families.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview contrasts younger and older groups and notes the widening gap; comparisons made between years for each group; figures selected rather than all reported with equal weight.",
+      "task2_essay_type": "causes_and_solutions",
+      "task2_notes": "Causes and solutions are separated cleanly and each solution addresses a stated cause; a roles-based structure (government, schools, parents) gives the solutions depth.",
+      "key_vocabulary": ["calorie-rich", "sedentary lifestyles", "sugary drinks tax", "physical education", "coordinated action", "informed decisions"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 9",
+    "task1_type": "process",
+    "task1_prompt": "The diagram below shows how olive oil is produced.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "process",
+      "title": "Production of olive oil",
+      "steps": [
+        { "step": 1, "label": "Harvesting", "description": "Ripe olives are picked from trees by hand or with mechanical shakers." },
+        { "step": 2, "label": "Washing", "description": "Olives are washed to remove dust; leaves and twigs are separated from the fruit." },
+        { "step": 3, "label": "Crushing", "description": "Clean olives are crushed by steel hammers or stone wheels to produce a thick paste." },
+        { "step": 4, "label": "Mixing", "description": "The paste is slowly stirred in a mixing machine for about thirty minutes so that tiny oil droplets combine." },
+        { "step": 5, "label": "Centrifuging", "description": "A centrifuge separates the mixture into oil, water and solid waste." },
+        { "step": 6, "label": "Filtering", "description": "The oil is filtered to remove remaining particles." },
+        { "step": 7, "label": "Storage", "description": "Oil is kept in stainless steel tanks." },
+        { "step": 8, "label": "Bottling", "description": "Oil is bottled and labelled for sale." }
+      ]
+    },
+    "task1_sample_answer": "The diagram illustrates the stages involved in producing olive oil, from the picking of the fruit to the bottling of the final product.\n\nOverall, there are eight sequential steps, most of which are mechanical, and the process yields oil as the main product, together with water and solid waste as by-products.\n\nTo begin, ripe olives are harvested from the trees, either by hand or using mechanical shakers. They are then washed to remove dust, and leaves and twigs are separated from the fruit. Next, the clean olives are crushed by large steel hammers or stone wheels to create a thick paste.\n\nThe paste is slowly stirred in a mixing machine for around thirty minutes so that tiny droplets of oil combine. It is subsequently spun in a centrifuge, which divides the mixture into oil, water and solid waste. The oil is filtered to eliminate any remaining particles, kept in stainless steel tanks, and finally bottled and labelled for sale. The entire sequence therefore converts raw fruit into a ready-to-sell liquid using mainly physical rather than chemical methods.",
+    "task2_prompt": "Write about the following topic:\n\nMore and more tourists are visiting remote natural areas such as rainforests and polar regions.\n\nDo the advantages of this trend outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Travel to remote wilderness areas has grown rapidly as improved transport and rising incomes make distant destinations accessible. Although this trend brings economic benefits to local communities, I believe the environmental and cultural disadvantages are more significant.\n\nThe principal advantage is financial. Remote regions often have few industries, and tourism creates jobs for guides, hoteliers and craftspeople, giving residents an alternative to destructive activities like logging. Small-scale ecotourism lodges, for example, can provide stable incomes without large-scale construction. Revenue from entrance fees can also fund conservation work, such as ranger patrols that deter poaching. Visitors, in turn, gain a deeper appreciation of nature and may become advocates for its protection when they return home.\n\nNevertheless, the drawbacks are considerable. Fragile ecosystems are easily damaged by trampling, litter and noise, and wildlife may abandon breeding grounds when disturbed by crowds. Even well-intentioned visitors introduce invasive seeds and diseases on their boots and clothing, which can devastate native species. Flights and cruise ships carrying tourists to these areas also produce substantial carbon emissions, ironically accelerating the climate change that threatens polar ice and rainforests. Search-and-rescue operations in such areas are also costly and dangerous for local teams. Indigenous communities, meanwhile, can find their traditions commercialised and their land prices inflated, while most profits flow to international tour operators rather than local people.\n\nIn my opinion, these harms outweigh the benefits unless visitor numbers are strictly controlled. Authorities should introduce permits, daily caps and high fees, and ensure that revenue stays within local communities. Tour companies should also be required to meet strict environmental standards, and travellers should choose operators that do. In conclusion, while remote tourism can support conservation and employment, it risks destroying the very places that attract visitors, so it must be carefully limited.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview states total number of stages and notes by-products; a mix of passive structures and time connectors; process described without inserting opinion or unnecessary detail.",
+      "task2_essay_type": "advantages_disadvantages",
+      "task2_notes": "Takes the less common position that disadvantages outweigh advantages, supported by environmental, cultural and economic points; conclusion offers regulation as a practical response.",
+      "key_vocabulary": ["fragile ecosystems", "invasive species", "carbon emissions", "ecotourism", "visitor caps", "commercialised"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 10",
+    "task1_type": "table",
+    "task1_prompt": "The table below shows the percentage of household income spent on six categories in four countries.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "table",
+      "title": "Share of household income by spending category (%)",
+      "unit": "%",
+      "columns": ["Category", "Germany", "Japan", "Mexico", "Kenya"],
+      "rows": [
+        ["Food", 14, 22, 28, 46],
+        ["Housing", 33, 27, 21, 18],
+        ["Transport", 14, 10, 16, 10],
+        ["Leisure", 11, 9, 7, 3],
+        ["Education", 3, 8, 6, 9],
+        ["Other", 25, 24, 22, 14]
+      ]
+    },
+    "task1_sample_answer": "The table compares how households in four countries divided their income between six categories of spending.\n\nOverall, food accounted for the largest share of income in Kenya and Mexico, while housing dominated in Germany and Japan, and leisure and education generally attracted only small proportions.\n\nKenyan households spent 46% of their income on food, more than three times the German figure of 14%, and Mexicans allocated 28%. By contrast, Germans devoted a third of their income (33%) to housing, compared with only 18% in Kenya and 21% in Mexico.\n\nTransport costs were fairly similar, ranging from 10% in Japan and Kenya to 16% in Mexico, although Germany spent 14%. Leisure followed a clear pattern: Germans spent 11% on recreation, Japanese 9%, Mexicans 7% and Kenyans just 3%. Education showed the opposite trend in some respects, with Kenya (9%) and Japan (8%) spending more than Germany (3%).\n\nThe miscellaneous category ranged from 14% in Kenya to 25% in Germany. In general, countries with lower food expenditure tended to spend more on leisure.",
+    "task2_prompt": "Write about the following topic:\n\nIn many countries, more people are choosing to live in cities rather than in rural areas.\n\nWhy is this happening? Is this a positive or negative development?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Urbanisation is one of the defining trends of the modern world, with over half of the global population now living in cities. This shift is mainly driven by economic opportunity, and I believe it is more positive than negative, provided that cities are well planned.\n\nThe main reason for this migration is the search for employment. Rural economies, which depend largely on agriculture, offer limited and often seasonal work, whereas cities concentrate factories, offices and service industries that provide higher and more stable wages. Cities also offer better access to education, healthcare and entertainment, which attracts young people and families alike. Furthermore, many young people believe that urban life offers greater personal freedom and a wider social circle. In addition, mechanisation has reduced the number of workers required on farms, pushing many villagers to seek livelihoods elsewhere.\n\nIn my view, this trend is largely beneficial. Dense cities allow services such as public transport, hospitals and schools to be delivered efficiently, and per capita energy consumption is often lower than in scattered rural settlements. Cities also foster innovation, as talented people from diverse backgrounds meet and exchange ideas. Finally, concentrating populations in cities leaves more countryside available for farming, forests and wildlife. Rising incomes among urban migrants frequently allow them to send money to relatives in the countryside, supporting rural families as well.\n\nAdmittedly, rapid urbanisation can create serious problems, including overcrowding, expensive housing, pollution and the growth of slums. Meanwhile, villages may lose their young workers and suffer economic decline. However, these difficulties can be reduced through affordable housing, investment in public transport and the development of rural industries. In conclusion, people move to cities primarily for work and services, and with sensible planning this development can benefit both urban and rural societies.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview identifies the food-versus-housing split between countries; categories compared across countries rather than described country by country; trend noted between food and leisure.",
+      "task2_essay_type": "two_part_question",
+      "task2_notes": "Causes (jobs, services, mechanisation) and evaluation (benefits then drawbacks) are clearly separated; the conclusion links both parts of the question.",
+      "key_vocabulary": ["urbanisation", "seasonal work", "mechanisation", "per capita", "foster innovation", "slums"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 11",
+    "task1_type": "line_chart",
+    "task1_prompt": "The graph below shows the percentage of households with broadband internet access in urban, suburban and rural areas of one country between 2000 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "line",
+      "title": "Households with broadband internet access, 2000-2020",
+      "x_axis_label": "Year",
+      "y_axis_label": "Percentage of households",
+      "unit": "%",
+      "labels": ["2000", "2005", "2010", "2015", "2020"],
+      "datasets": [
+        { "label": "Urban", "data": [12, 40, 68, 85, 94] },
+        { "label": "Suburban", "data": [8, 31, 59, 79, 90] },
+        { "label": "Rural", "data": [2, 14, 35, 58, 77] }
+      ]
+    },
+    "task1_sample_answer": "The line graph compares the percentage of households with broadband internet access in urban, suburban and rural areas between 2000 and 2020.\n\nOverall, access rose dramatically in all three types of area, with urban households consistently ahead, although rural areas narrowed the gap considerably in the final decade.\n\nIn 2000, only 12% of urban households were connected, compared with 8% of suburban and a mere 2% of rural ones. Over the next decade, the urban and suburban figures climbed steeply to 68% and 59% respectively, while the rural figure reached only 35%, so the difference between urban and rural areas peaked at 33 percentage points in 2010.\n\nFrom 2010 onwards, rural growth was the fastest. The proportion of rural homes with broadband increased by 42 points to 77% in 2020, whereas the urban figure rose by 26 points to 94%. Suburban access followed a similar path to urban, finishing at 90%. By the end of the period, the gap between urban and rural areas had shrunk to 17 points, and nearly all urban and suburban households were online.",
+    "task2_prompt": "Write about the following topic:\n\nSome people think that schools should teach practical life skills, such as cooking and managing money, rather than focusing only on academic subjects.\n\nTo what extent do you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Traditionally, schools have concentrated on academic disciplines such as mathematics, science and literature. However, a growing number of people argue that practical skills like cooking and budgeting deserve a place in the curriculum. I strongly agree with this view, although these skills should supplement rather than replace academic study.\n\nThe most compelling reason is that young people often leave school unprepared for independent adult life. Many graduates cannot prepare a nutritious meal, compare loan offers or understand how taxes work, and this ignorance frequently leads to poor diets and avoidable debt. A lesson on budgeting, for example, could show teenagers how credit card interest accumulates, helping them to avoid financial difficulties later. Similarly, basic cookery classes encourage healthier eating habits at a time when diet-related illnesses are rising in many countries.\n\nMoreover, practical lessons can improve motivation. Students who struggle with abstract theory may discover talents in hands-on activities, and this success can raise their self-esteem and engagement across all subjects. Employers, too, value young people who can solve everyday problems, manage their time and work in teams, which are all skills developed through practical projects.\n\nCritics might claim that the school day is already overcrowded and that parents should be responsible for teaching these skills. While this is partly true, not all children have parents with the time or knowledge to do so, and schools offer a fairer way of ensuring that every child gains the same foundation. Timetables could be adjusted by reducing repetitive content in some subjects rather than extending the school day.\n\nIn conclusion, teaching life skills equips pupils for the real world, improves engagement and promotes equality of opportunity. I therefore believe that schools should include them alongside traditional academic subjects.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview highlights universal growth and the narrowing urban-rural gap; the 2010 peak gap is identified and calculated; growth in points is compared across areas.",
+      "task2_essay_type": "opinion",
+      "task2_notes": "Clear position with a qualification ('supplement rather than replace'); concrete examples support each reason; counter-argument is rebutted with a practical solution.",
+      "key_vocabulary": ["practical life skills", "avoidable debt", "hands-on activities", "self-esteem", "equality of opportunity", "supplement rather than replace"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 12",
+    "task1_type": "bar_chart",
+    "task1_prompt": "The bar chart below shows the percentage of employees in six industries who worked remotely at least one day per week in 2019 and 2023.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "bar",
+      "title": "Employees working remotely at least one day per week, by industry",
+      "x_axis_label": "Industry",
+      "y_axis_label": "Percentage of employees",
+      "unit": "%",
+      "labels": ["Information technology", "Finance", "Education", "Healthcare", "Manufacturing", "Retail"],
+      "datasets": [
+        { "label": "2019", "data": [35, 22, 12, 5, 3, 4] },
+        { "label": "2023", "data": [78, 65, 30, 14, 9, 11] }
+      ]
+    },
+    "task1_sample_answer": "The bar chart compares the percentage of employees in six industries who worked remotely at least one day per week in 2019 and 2023.\n\nOverall, remote working became more common in every industry, but the increase was far greater in information technology and finance than in sectors requiring physical presence, such as healthcare, manufacturing and retail.\n\nInformation technology recorded the highest figures in both years, rising from 35% to 78%, an increase of 43 percentage points. Finance followed a similar pattern, climbing from 22% to 65%, so that by 2023 roughly two-thirds of finance employees worked from home at least once weekly. Education showed a more moderate rise from 12% to 30%.\n\nBy contrast, the remaining three industries stayed at low levels. Healthcare increased from 5% to 14%, while manufacturing and retail rose from 3% to 9% and from 4% to 11% respectively. Although these sectors more than doubled their rates, none exceeded 14% in 2023.\n\nIn short, the gap between the most and least remote-friendly industries widened from 32 points in 2019 to 69 points in 2023.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that governments should spend money on space exploration. Others think that this money should be used to solve problems on Earth.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Some people believe that governments should fund space exploration, while others argue that the money would be better spent solving problems on Earth. Both positions have merit, but I believe that a modest level of investment in space research is justified as long as essential services are not neglected.\n\nCritics of space programmes make a reasonable point. Billions are spent on rockets and probes while millions of people lack clean water, adequate healthcare or decent housing. From this perspective, it seems morally questionable to fund missions to distant planets before basic human needs have been met. Moreover, the benefits of such missions are often uncertain and take decades to materialise, whereas investment in hospitals or schools produces immediate improvements to people's lives.\n\nOn the other hand, supporters note that space research has generated many practical benefits. Satellite technology underpins weather forecasting, global navigation and telecommunications, and it also helps scientists monitor deforestation, rising sea levels and other environmental changes. In addition, ambitious projects inspire young people to study science and engineering, creating a skilled workforce that benefits the wider economy.\n\nIn my opinion, the choice should not be viewed as an either-or decision. Space programmes account for a very small share of most national budgets, and cutting them would free up little money for social causes. A sensible approach is to prioritise urgent domestic needs, such as healthcare and education, while maintaining targeted investment in space projects with clear practical benefits, such as climate-monitoring satellites.\n\nIn conclusion, although poverty and disease demand urgent attention, space exploration produces valuable technologies and knowledge. Governments should therefore balance both priorities rather than abandon one.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview separates high-growth knowledge industries from low-growth physical-presence sectors; the widening gap is quantified in the final paragraph; data grouped logically rather than listed in order.",
+      "task2_essay_type": "discussion_with_opinion",
+      "task2_notes": "Each view is given a balanced paragraph; the writer's opinion is a clear middle position justified with budget proportions and practical examples.",
+      "key_vocabulary": ["morally questionable", "materialise", "underpins", "either-or decision", "targeted investment", "domestic needs"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 13",
+    "task1_type": "pie_chart",
+    "task1_prompt": "The pie charts below show how household water was used for five purposes in one city in 2000 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "pie",
+      "title": "Household water use by purpose",
+      "unit": "%",
+      "charts": [
+        {
+          "label": "2000",
+          "segments": [
+            { "label": "Toilet flushing", "value": 30 },
+            { "label": "Bathing", "value": 28 },
+            { "label": "Laundry", "value": 18 },
+            { "label": "Gardening", "value": 14 },
+            { "label": "Cooking and drinking", "value": 10 }
+          ]
+        },
+        {
+          "label": "2020",
+          "segments": [
+            { "label": "Bathing", "value": 34 },
+            { "label": "Toilet flushing", "value": 22 },
+            { "label": "Laundry", "value": 17 },
+            { "label": "Gardening", "value": 7 },
+            { "label": "Cooking and drinking", "value": 20 }
+          ]
+        }
+      ]
+    },
+    "task1_sample_answer": "The pie charts compare how household water was used for five purposes in one city in 2000 and 2020.\n\nOverall, the shares devoted to toilet flushing and gardening fell noticeably, whereas bathing and cooking and drinking accounted for larger proportions by 2020, and bathing replaced toilet flushing as the biggest category.\n\nIn 2000, toilet flushing used the most water at 30%, narrowly ahead of bathing at 28%. Laundry made up 18%, gardening 14%, and cooking and drinking only 10%.\n\nTwenty years later, the picture had altered considerably. Bathing rose by six percentage points to 34%, becoming the leading use, while toilet flushing dropped to 22%, a fall of eight points. The share used for cooking and drinking doubled to 20%, and the proportion consumed by gardening was halved from 14% to 7%. Laundry changed very little, slipping from 18% to 17%.\n\nTaken together, bathing and cooking and drinking made up 54% of consumption in 2020, compared with 38% in 2000.",
+    "task2_prompt": "Write about the following topic:\n\nIn many large cities, house prices and rents have risen so much that ordinary workers cannot afford to live there.\n\nWhat problems does this cause, and what measures could be taken to solve them?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "In many major cities, property prices and rents have risen far faster than wages, leaving ordinary workers unable to afford a home near their workplace. This trend creates serious social and economic problems, but governments can take effective steps to address it.\n\nThe most immediate problem is financial stress. Households that spend more than half of their income on rent have little left for food, healthcare or savings, and many fall into debt. Furthermore, essential workers such as nurses, teachers and bus drivers are forced to live far from the city centre or to leave altogether, which causes staff shortages in key services. Long commutes from distant suburbs also increase traffic and pollution while reducing family time. In the longer term, cities risk becoming divided communities in which only wealthy residents can live near the best schools and jobs.\n\nThere are several ways to tackle this issue. First, governments should build more affordable housing, either directly or by offering tax incentives to developers who include low-cost homes in their projects. Simplifying planning regulations would also speed up construction and increase supply. Second, caps on annual rent increases can protect tenants from sudden rises, although they need to be designed carefully to avoid discouraging landlords from maintaining their properties. Third, higher taxes on empty second homes and purchases by foreign investors could reduce speculation. Finally, decentralising jobs and improving public transport would make cheaper towns outside the centre more attractive places to live, thereby easing pressure on the city.\n\nIn conclusion, unaffordable housing damages household finances, weakens public services and threatens social cohesion. A combination of greater housing supply, tenant protection and balanced regional development can make cities accessible to all income groups.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview identifies the change in the leading category and the direction of change for each purpose; exact comparisons (doubled, halved) are accurate; combined figures add analytical value.",
+      "task2_essay_type": "problem_solution",
+      "task2_notes": "Problems are developed from individual to community level; solutions are specific and linked to the problems; limitations of rent caps are acknowledged.",
+      "key_vocabulary": ["financial stress", "essential workers", "tax incentives", "speculation", "decentralising", "social cohesion"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 14",
+    "task1_type": "table",
+    "task1_prompt": "The table below shows the number of visitors to five national parks in 2000, 2010 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "table",
+      "title": "Visitors to five national parks (thousands)",
+      "unit": "thousands",
+      "columns": ["National park", "2000", "2010", "2020"],
+      "rows": [
+        ["Redwood Ridge", 420, 510, 640],
+        ["Lake Harmon", 300, 280, 250],
+        ["Cedar Valley", 150, 260, 480],
+        ["Stone Canyon", 520, 560, 590],
+        ["Pine Hollow", 90, 110, 100]
+      ]
+    },
+    "task1_sample_answer": "The table shows the number of visitors, in thousands, to five national parks in 2000, 2010 and 2020.\n\nOverall, total visits rose over the two decades, from 1,480,000 to 2,060,000, but the trends varied considerably between parks, with Cedar Valley growing fastest and Lake Harmon the only park to lose visitors steadily.\n\nIn 2000, Stone Canyon was the most visited park with 520,000 visitors, followed by Redwood Ridge on 420,000. Lake Harmon attracted 300,000, while Cedar Valley and Pine Hollow received only 150,000 and 90,000 respectively.\n\nRedwood Ridge grew consistently and, with 640,000 visitors in 2020, overtook Stone Canyon, whose figure had increased more modestly to 590,000. The most dramatic change occurred at Cedar Valley, where numbers more than tripled to 480,000. By contrast, Lake Harmon's visitors fell from 300,000 to 250,000, and Pine Hollow remained the least popular throughout, peaking at 110,000 in 2010 before slipping to 100,000.\n\nAs a result, the gap between the most and least visited parks widened from 430,000 in 2000 to 540,000 in 2020.",
+    "task2_prompt": "Write about the following topic:\n\nNowadays many people choose to buy goods online rather than in physical shops.\n\nDo the advantages of this development outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Online shopping has grown rapidly as smartphones and fast delivery services have made it easy to buy almost anything from home. In my view, the benefits of this development outweigh its drawbacks, although certain concerns deserve attention.\n\nThe main advantage is convenience. Shoppers can browse thousands of products at any hour, compare prices within seconds and have their purchases delivered to their door, saving the time and cost of travelling to crowded shopping centres. This is especially valuable for elderly people, those with disabilities, and residents of remote areas who have limited access to shops. Online platforms also tend to offer lower prices because sellers avoid the expense of renting premises, and customer reviews help buyers to make informed decisions. For small businesses, an online store provides access to national or even international customers without major investment.\n\nNevertheless, there are genuine disadvantages. High street shops are closing in many towns, which results in job losses and empty town centres that lose their community character. Buyers cannot touch, try on or test products, so goods are frequently returned, creating additional packaging waste and delivery emissions. Moreover, online fraud, data theft and fake reviews are increasingly common, and some consumers may be tempted into impulsive spending because purchasing requires only a few clicks.\n\nHowever, many of these problems can be reduced. Governments can tighten consumer protection and data security laws, while traditional retailers can survive by combining physical stores with online services or by offering personal advice and experiences that the internet cannot replicate.\n\nIn conclusion, online shopping saves time, widens choice and lowers prices, and since its risks can be managed through regulation and responsible behaviour, I believe its advantages are greater than its disadvantages.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview gives total growth and picks out the fastest-growing and declining parks; the overtaking of Stone Canyon by Redwood Ridge is noted; closing gap calculation adds insight.",
+      "task2_essay_type": "advantages_disadvantages",
+      "task2_notes": "Position stated in the introduction; benefits for different groups are developed; each disadvantage group is followed by a realistic mitigation.",
+      "key_vocabulary": ["convenience", "high street", "impulsive spending", "consumer protection", "delivery emissions", "informed decisions"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 15",
+    "task1_type": "process",
+    "task1_prompt": "The diagram below shows how a hydroelectric power station generates electricity.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "process",
+      "title": "Generation of hydroelectric power",
+      "steps": [
+        { "step": 1, "label": "Dam and reservoir", "description": "A dam is built across a river, creating a reservoir in which water is stored at a high level." },
+        { "step": 2, "label": "Intake gates", "description": "Gates are opened and water flows into the intake." },
+        { "step": 3, "label": "Penstock", "description": "Water travels steeply downhill through a large steel pipe called a penstock." },
+        { "step": 4, "label": "Turbine", "description": "Fast-moving water strikes the blades of a turbine and makes it spin." },
+        { "step": 5, "label": "Generator", "description": "A shaft connects the turbine to a generator, which produces electricity as it rotates." },
+        { "step": 6, "label": "Transformer", "description": "A transformer increases the voltage of the electricity." },
+        { "step": 7, "label": "Transmission lines", "description": "High-voltage cables carry electricity to homes and factories." },
+        { "step": 8, "label": "Outlet", "description": "Water leaves through an outlet channel and rejoins the river downstream." }
+      ]
+    },
+    "task1_sample_answer": "The diagram illustrates how a hydroelectric power station generates electricity and delivers it to consumers.\n\nOverall, the process consists of eight stages, and it relies on the force of falling water rather than on fuel, with the water being returned to the river at the end.\n\nFirst, a dam is built across a river, creating a large reservoir in which water is stored at a high level. When electricity is required, the intake gates are opened and water flows into a steel pipe known as the penstock, which carries it steeply downhill.\n\nAt the bottom of the pipe, the fast-moving water strikes the blades of a turbine and makes it spin. The turbine is connected by a shaft to a generator, and the rotation of this generator produces electricity. A transformer then increases the voltage so that the power can be transmitted efficiently along high-voltage cables to homes and factories. Meanwhile, the water leaves the power station through an outlet channel and rejoins the river downstream. Because no fuel is burned at any point in the process, the electricity is produced without direct emissions.",
+    "task2_prompt": "Write about the following topic:\n\nPeople in most countries are now living longer than they did in the past.\n\nWhat do you think are the reasons for this? What problems might an ageing population cause for society?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "People in most countries now live considerably longer than their grandparents did. This essay will explain the main reasons for this change and discuss the problems that an ageing population may create.\n\nThe primary reason for rising life expectancy is progress in medicine. Vaccines, antibiotics and modern surgery have drastically reduced deaths from infectious diseases, and early screening for illnesses such as cancer allows treatment before conditions become fatal. Improved living conditions have also played a major role. Clean drinking water, better sanitation, more nutritious food and safer workplaces mean that fewer people die young.\n\nHowever, an ageing population poses significant challenges. The most obvious is the financial burden on governments. As the proportion of retired people grows, fewer taxpayers must support more pensioners, which may force states to raise taxes or reduce pensions. Healthcare systems also come under pressure because older people require more frequent and more expensive treatment, including long-term care for conditions such as dementia. Furthermore, businesses may struggle to find enough young, skilled workers, which could slow economic growth.\n\nNevertheless, these difficulties are manageable. Governments can raise the retirement age gradually, encourage private pension saving and invest in preventive healthcare that keeps older people independent for longer. Older citizens, many of whom are healthy and experienced, could also contribute through part-time work or volunteering.\n\nIn conclusion, longer lives are the result of medical advances and better living standards, and although they put pressure on public finances and healthcare, careful planning can allow societies to benefit from the experience of their senior citizens.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview states the number of stages and the key feature (no fuel, water returned to river); passive voice and sequencing language used accurately; no unsupported detail.",
+      "task2_essay_type": "two_part_question",
+      "task2_notes": "Both questions are answered in separate, well-developed paragraphs; a brief solutions paragraph shows balance without drifting from the question.",
+      "key_vocabulary": ["life expectancy", "infectious diseases", "sanitation", "financial burden", "preventive healthcare", "long-term care"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 16",
+    "task1_type": "map",
+    "task1_prompt": "The maps below show a university campus in 2000 and in 2024.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "map",
+      "title": "University campus, 2000 and 2024",
+      "maps": [
+        {
+          "label": "2000",
+          "features": [
+            { "name": "Entrance road", "location": "south", "description": "Single entrance road leading into the campus from the south" },
+            { "name": "Cafeteria", "location": "south", "description": "Small cafeteria beside the entrance" },
+            { "name": "Car park", "location": "centre", "description": "Large car park in the middle of the site" },
+            { "name": "Library", "location": "north", "description": "Library at the northern end of the campus" },
+            { "name": "Sports field", "location": "west", "description": "Open sports field on the western side" },
+            { "name": "Student housing", "location": "east", "description": "One block of student housing on the eastern side" }
+          ]
+        },
+        {
+          "label": "2024",
+          "features": [
+            { "name": "Bus stop and cycle lane", "location": "south", "description": "Bus stop and cycle lane installed at the entrance" },
+            { "name": "Student centre", "location": "south", "description": "Larger student centre with food court replacing the cafeteria" },
+            { "name": "Science building and garden", "location": "centre", "description": "Car park removed; science building and landscaped garden built in its place" },
+            { "name": "Extended library", "location": "north", "description": "Library extended" },
+            { "name": "Sports hall and tennis courts", "location": "west", "description": "Sports field converted into a sports hall with tennis courts" },
+            { "name": "Student housing", "location": "east", "description": "Two additional residential blocks added to the original housing" }
+          ]
+        }
+      ]
+    },
+    "task1_sample_answer": "The two maps show how a university campus changed between 2000 and 2024.\n\nOverall, the campus became more modern and more pedestrian-friendly, with open land and car parking giving way to teaching, residential and social facilities.\n\nIn 2000, the entrance road in the south led to a small cafeteria and, beyond it, a large car park in the centre of the site. The library stood in the north, a sports field occupied the west, and a single block of student housing was located in the east.\n\nBy 2024, the car park had been removed and replaced by a science building and a landscaped garden. The cafeteria had been demolished, and a larger student centre containing a food court now stands in its place. The library has been extended, while the sports field was converted into a sports hall with tennis courts. In the east, two further residential blocks have been added to the original housing, increasing accommodation capacity. Finally, a bus stop and a cycle lane have been installed at the entrance, so visitors now arrive mainly by public transport instead of by car.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that animals should not be kept in zoos.\n\nTo what extent do you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Zoos have been popular attractions for centuries, but many people now question whether it is acceptable to keep wild animals in captivity. I partly agree with this view: zoos that merely exhibit animals for entertainment cannot be justified, although well-run institutions with a genuine conservation purpose still have a role to play.\n\nThe strongest argument against zoos is animal welfare. Even in the best enclosures, animals such as elephants, polar bears and big cats are confined to spaces that are tiny compared with their natural territories, and this frequently causes stress, repetitive behaviour and shortened lifespans. Furthermore, the claim that zoos educate the public is weak, because most visitors spend only a few minutes at each enclosure, and watching a bored animal pace behind glass teaches little about its natural behaviour.\n\nNevertheless, a blanket ban would be unwise. Many modern zoos run breeding programmes for endangered species, and some animals, such as the Arabian oryx, have been returned to the wild thanks to these efforts. Zoos also finance field research and conservation projects in countries where funding is scarce, and they can rescue injured or orphaned animals that would otherwise die. Without such facilities, some species might disappear altogether before their natural habitats can be restored.\n\nThe sensible solution is stricter regulation rather than abolition. Governments should close zoos that fail to meet high standards of space and care, prohibit the capture of animals from the wild, and require institutions to prove that their activities contribute directly to conservation. Wildlife sanctuaries and large safari parks, where animals roam more freely, would be preferable alternatives.\n\nIn conclusion, keeping animals purely for entertainment is hard to defend, but zoos that protect endangered species and operate to high welfare standards deserve to continue.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview summarises the shift from parking and open land to buildings and sustainable transport; features are compared by location; accurate use of present perfect and past perfect passive.",
+      "task2_essay_type": "opinion",
+      "task2_notes": "Partial agreement is clearly signposted; the argument moves from welfare to conservation to a regulatory solution; a specific example (Arabian oryx) supports the counter-argument.",
+      "key_vocabulary": ["captivity", "animal welfare", "repetitive behaviour", "breeding programmes", "blanket ban", "abolition"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 17",
+    "task1_type": "line_chart",
+    "task1_prompt": "The graph below shows the annual consumption of beef, chicken and fish, in kilograms per person, in one country between 1980 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "line",
+      "title": "Annual consumption of three foods per person, 1980-2020",
+      "x_axis_label": "Year",
+      "y_axis_label": "Kilograms per person",
+      "unit": "kg",
+      "labels": ["1980", "1990", "2000", "2010", "2020"],
+      "datasets": [
+        { "label": "Beef", "data": [28, 25, 22, 18, 15] },
+        { "label": "Chicken", "data": [12, 18, 26, 34, 40] },
+        { "label": "Fish", "data": [14, 15, 17, 16, 19] }
+      ]
+    },
+    "task1_sample_answer": "The line graph shows the annual consumption of beef, chicken and fish, in kilograms per person, in one country between 1980 and 2020.\n\nOverall, chicken consumption grew strongly and became the most popular food, whereas beef declined steadily and fish remained relatively stable at a lower level.\n\nIn 1980, beef was the most consumed at 28 kg, more than double the figure for chicken (12 kg) and well above fish (14 kg). Over the next decade, beef fell to 25 kg, while chicken rose to 18 kg and moved ahead of fish, which edged up to 15 kg.\n\nChicken overtook beef between 1990 and 2000, reaching 26 kg against 22 kg for beef. This upward trend continued, and chicken peaked at 40 kg in 2020, more than three times its 1980 level. Beef meanwhile dropped to 15 kg, roughly half its initial value. Fish fluctuated slightly, rising to 17 kg in 2000 and dipping to 16 kg in 2010 before finishing at 19 kg.\n\nIn total, per-person consumption of the three foods increased from 54 kg to 74 kg over the period.",
+    "task2_prompt": "Write about the following topic:\n\nSome people say that the best way to tackle environmental problems is to raise the price of fuel. Others believe that other measures would be more effective.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Environmental problems such as air pollution and climate change are widely considered to be among the greatest challenges of our time. Some people argue that raising the price of fuel is the most effective remedy, while others believe different measures would work better. I believe that higher fuel prices can play a part, but they must be combined with other policies.\n\nSupporters of higher fuel prices argue that people respond to financial incentives. If petrol and diesel become more expensive, drivers may choose to use public transport, share journeys or buy smaller, more efficient vehicles. Higher fuel taxes also generate revenue that governments can invest in green infrastructure. Sweden's carbon tax, for example, has helped to cut emissions without damaging the economy, which shows that such policies can be effective.\n\nHowever, critics point out that fuel taxes hit poorer households and rural residents hardest, since they often have no alternative to driving to work. Protests against fuel price increases in several countries have shown how unpopular such measures can be. Moreover, if there are no affordable substitutes, higher prices simply make life more expensive rather than changing behaviour. Alternative approaches may therefore be more productive. Governments can subsidise electric vehicles and renewable energy, set strict emission standards for factories and cars, and invest in reliable and affordable railways and buses. Education campaigns can also persuade people to reduce waste and energy consumption voluntarily.\n\nIn my opinion, pricing and regulation work best together. Higher fuel costs make polluting less attractive, while investment in cleaner alternatives ensures that people have realistic choices. Measures such as rebates for low-income families can soften the financial impact. In conclusion, raising fuel prices alone is not a complete solution, but as part of a broader strategy it can encourage environmentally responsible behaviour.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview captures the three main trends; the crossover between beef and chicken is located precisely; totals provide a useful closing comparison.",
+      "task2_essay_type": "discussion_with_opinion",
+      "task2_notes": "Each view is fairly presented with evidence; the writer argues that pricing and regulation work together, which gives a nuanced, well-supported opinion.",
+      "key_vocabulary": ["financial incentives", "carbon tax", "green infrastructure", "emission standards", "subsidise", "rebates"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 18",
+    "task1_type": "bar_chart",
+    "task1_prompt": "The bar chart below shows the average number of hours per day that teenagers in three countries spent on four leisure activities.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "bar",
+      "title": "Average daily hours spent on leisure activities by teenagers",
+      "x_axis_label": "Leisure activity",
+      "y_axis_label": "Hours per day",
+      "unit": "hours",
+      "labels": ["Watching TV", "Social media", "Playing sport", "Reading"],
+      "datasets": [
+        { "label": "United Kingdom", "data": [2.1, 2.8, 1.0, 0.6] },
+        { "label": "Brazil", "data": [2.6, 3.1, 0.9, 0.4] },
+        { "label": "Japan", "data": [1.7, 1.9, 0.7, 0.8] }
+      ]
+    },
+    "task1_sample_answer": "The bar chart compares the average number of hours per day that teenagers in three countries spent on four leisure activities.\n\nOverall, social media was the most time-consuming activity in all three countries, followed by television, whereas sport and reading attracted much less attention.\n\nBrazilian teenagers spent the longest on social media at 3.1 hours daily, slightly more than their British counterparts (2.8 hours) and considerably more than Japanese teenagers (1.9 hours). Television showed a similar pattern, with Brazil at 2.6 hours, the UK at 2.1 and Japan at 1.7.\n\nTime spent on sport and reading was far lower. British teenagers devoted one hour to sport, slightly more than Brazilians (0.9) and the Japanese (0.7). Reading was the least popular activity in the UK and Brazil, at 0.6 and 0.4 hours respectively, but in Japan it narrowly exceeded sport at 0.8 hours, the highest reading figure of the three countries.\n\nIn total, Brazilian teenagers spent 7.0 hours on these activities, compared with 6.5 in the UK and 5.1 in Japan.",
+    "task2_prompt": "Write about the following topic:\n\nPlastic waste is polluting the world's oceans and harming wildlife.\n\nWhat are the causes of this problem, and what can be done to solve it?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Plastic waste is accumulating in oceans at an alarming rate, harming marine life and entering the human food chain. This essay will examine the causes of the problem and suggest some practical solutions.\n\nThe main cause is the huge volume of disposable plastic produced and discarded each year. Single-use items such as bags, bottles and food packaging are cheap and convenient, so consumers use them once and throw them away. Because plastic degrades extremely slowly, much of it ends up in rivers and is carried to the sea. In many developing countries, inadequate waste collection and recycling systems worsen the situation, as rubbish is dumped in open areas or waterways.\n\nSeveral measures could reduce the problem. Governments should ban or tax the most harmful single-use items, as many countries have already done with plastic bags, which has led to a dramatic fall in their use. Producers could be required to pay for the collection and recycling of their packaging, giving them a financial incentive to design products that are reusable or biodegradable. Deposit-return schemes for bottles have also proved effective in countries such as Germany, where most bottles are returned for refilling or recycling.\n\nAt the same time, wealthier nations should help poorer countries to build waste management infrastructure, since improved collection prevents rubbish from reaching rivers in the first place. Individuals can contribute by carrying reusable bags and bottles, avoiding over-packaged goods and taking part in beach clean-ups.\n\nIn conclusion, ocean plastic pollution arises from excessive disposable packaging and weak waste management, and it can be tackled through stronger regulation, producer responsibility, international support and responsible consumer behaviour.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview identifies the activity ranking common to all three countries; comparisons are made across countries within each activity; Japan's exception on reading is noted; totals are accurate.",
+      "task2_essay_type": "causes_and_solutions",
+      "task2_notes": "Causes and solutions are separated cleanly; solutions operate at government, producer, international and individual levels; examples (plastic bag bans, deposit-return) add credibility.",
+      "key_vocabulary": ["single-use items", "degrades slowly", "deposit-return schemes", "producer responsibility", "waste management infrastructure", "biodegradable"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 19",
+    "task1_type": "table",
+    "task1_prompt": "The table below shows average weekly working hours, paid holiday entitlement and average retirement age in five countries.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "table",
+      "title": "Working conditions in five countries",
+      "unit": "mixed",
+      "columns": ["Country", "Average weekly working hours", "Paid holiday days per year", "Average retirement age"],
+      "rows": [
+        ["Netherlands", 31, 28, 66],
+        ["Germany", 34, 30, 65],
+        ["Japan", 37, 18, 65],
+        ["United States", 38, 10, 66],
+        ["South Korea", 40, 15, 62]
+      ]
+    },
+    "task1_sample_answer": "The table compares average weekly working hours, annual paid holiday and retirement age in five countries.\n\nOverall, countries where employees worked fewer hours generally offered longer paid holidays, while retirement ages varied relatively little.\n\nThe Netherlands had the shortest working week at 31 hours and the second-longest holiday entitlement at 28 days. Germany offered the most paid leave, with 30 days, and had a 34-hour week. By contrast, employees in South Korea worked the longest hours, 40 per week, yet received only 15 days of paid holiday. The United States showed the least generous provision, with only 10 days off despite a 38-hour week, while Japan had 18 days and a 37-hour week.\n\nRetirement ages were much more similar. Americans and the Dutch retired at 66, the Germans and the Japanese at 65, and South Koreans earliest, at 62. Thus, the gap between the highest and lowest retirement age was only four years, whereas working hours differed by nine per week and paid holiday by 20 days.",
+    "task2_prompt": "Write about the following topic:\n\nIn many countries, more people are continuing to work beyond the traditional retirement age.\n\nDo the advantages of this development outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "In many countries, people are working well beyond the traditional retirement age, either by choice or because governments are raising the age at which pensions begin. In my opinion, the advantages of this trend outweigh the disadvantages, provided that older workers are treated fairly.\n\nOne clear benefit is economic. Populations are ageing, and a shrinking proportion of young workers cannot easily support a growing number of retirees. When older people continue to earn and pay taxes, the pressure on pension systems is reduced and the economy retains valuable skills. Individuals also benefit financially, since extra years of income and savings help them to maintain a comfortable standard of living in later life. Employers also gain from the experience, reliability and mentoring ability of senior colleagues, who can pass knowledge to younger staff.\n\nOn the other hand, there are drawbacks. Those with physically demanding jobs, such as builders or nurses, may find it difficult or even dangerous to continue into their late sixties. Older employees may also occupy positions that younger people need, making it harder for graduates to find jobs and progress in their careers. Furthermore, workers who are forced to postpone retirement may resent losing time to enjoy leisure, travel or their grandchildren.\n\nNevertheless, these problems can be managed. Flexible arrangements, such as part-time work, phased retirement and lighter duties, would allow older people to remain active without exhaustion, while those in strenuous occupations could be offered earlier retirement or retraining. Anti-age-discrimination laws should ensure that experience is valued rather than overlooked.\n\nIn conclusion, longer working lives support the economy and the wellbeing of older people, and with sensible flexibility, the benefits clearly exceed the costs.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview links shorter hours with longer holidays and notes similar retirement ages; countries are grouped by notable features; range calculations (9 hours, 20 days, 4 years) add analysis.",
+      "task2_essay_type": "advantages_disadvantages",
+      "task2_notes": "Clear judgement with a qualifying condition; economic, personal and workplace benefits are developed; disadvantages are balanced by practical policy responses.",
+      "key_vocabulary": ["retirement age", "pension systems", "phased retirement", "physically demanding", "strenuous occupations", "age discrimination"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 20",
+    "task1_type": "pie_chart",
+    "task1_prompt": "The pie charts below show how a city council divided its annual budget between five areas of spending in 2000 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "pie",
+      "title": "City council spending by area",
+      "unit": "%",
+      "charts": [
+        {
+          "label": "2000",
+          "segments": [
+            { "label": "Education", "value": 30 },
+            { "label": "Healthcare", "value": 25 },
+            { "label": "Transport", "value": 20 },
+            { "label": "Housing", "value": 15 },
+            { "label": "Parks and recreation", "value": 10 }
+          ]
+        },
+        {
+          "label": "2020",
+          "segments": [
+            { "label": "Healthcare", "value": 34 },
+            { "label": "Education", "value": 26 },
+            { "label": "Transport", "value": 18 },
+            { "label": "Housing", "value": 14 },
+            { "label": "Parks and recreation", "value": 8 }
+          ]
+        }
+      ]
+    },
+    "task1_sample_answer": "The pie charts show how a city council divided its annual budget between five areas of spending in 2000 and 2020.\n\nOverall, healthcare gained the most importance, becoming the largest item of expenditure, while education, transport and parks all received smaller proportions.\n\nIn 2000, education was the biggest area at 30%, followed closely by healthcare at 25% and transport at 20%. Housing accounted for 15% and parks and recreation for the remaining 10%.\n\nBy 2020, healthcare spending had risen by nine percentage points to 34%, overtaking education, which fell to 26%. Transport remained the third-largest category throughout, although its share declined from 20% to 18%. Parks and recreation also dropped, from 10% to 8%, while housing remained almost constant, edging down by one point to 14%.\n\nIt is noteworthy that healthcare and education together took 60% of the budget in 2020, compared with 55% twenty years earlier, so the main change was a shift in priority between these two areas, with the other three categories each losing a small share.",
+    "task2_prompt": "Write about the following topic:\n\nMany young people are strongly influenced by celebrities such as film stars, singers and sports personalities.\n\nWhy do you think this is the case? Is this a positive or negative development?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Many teenagers and young adults copy the clothes, opinions and lifestyles of famous musicians, actors and sports stars. This tendency has several explanations, and I believe its effects are mixed, though more negative than positive.\n\nThere are a few reasons why young people are so strongly affected by celebrities. Adolescence is a period when people are searching for an identity and want to fit in with their peers, so they adopt the styles and attitudes of those they admire. In addition, social media gives them constant, personal access to celebrities' daily lives, which makes these figures seem like friends rather than distant stars. Advertisers reinforce the effect by hiring famous faces to promote products, associating them with success and glamour.\n\nIn some cases the influence is beneficial. Sports stars can inspire young people to take up exercise, and celebrities who speak openly about mental health or charity work may encourage empathy and reduce stigma.\n\nNevertheless, I think the harm is greater. Celebrities' lives are usually heavily edited and unrealistic, and constant comparison with them can lower young people's self-esteem and damage their body image, as is often reported in connection with cosmetic surgery and extreme diets. Others come to believe that fame and wealth are the only measures of success, and so neglect their education in the hope of becoming instant stars. Furthermore, advertising campaigns featuring celebrities can pressure young people into buying expensive products they cannot afford, leading to debt and disappointment.\n\nIn conclusion, young people follow celebrities because of their need for identity, the reach of social media and powerful marketing. Although positive role models exist, the pressure to imitate unrealistic lifestyles makes the overall influence more harmful. Parents and schools should therefore teach critical thinking about media images.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview identifies the healthcare-education swap as the key change; precise percentage-point changes are given; closing sentence combines categories to add insight.",
+      "task2_essay_type": "two_part_question",
+      "task2_notes": "Causes are explained in a dedicated paragraph; the evaluation acknowledges benefits before arguing that harms are greater; the conclusion recommends a practical response.",
+      "key_vocabulary": ["search for an identity", "fit in with peers", "reduce stigma", "body image", "unrealistic lifestyles", "role models"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 21",
+    "task1_type": "process",
+    "task1_prompt": "The diagram below shows how cement is manufactured.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "process",
+      "title": "Manufacture of cement",
+      "steps": [
+        { "step": 1, "label": "Quarrying", "description": "Limestone and clay are extracted from a quarry and transported to a crusher." },
+        { "step": 2, "label": "Crushing", "description": "The raw materials are broken into small pieces by a crusher." },
+        { "step": 3, "label": "Grinding and mixing", "description": "The pieces are ground in a mill and mixed in a precise ratio to form a fine powder called raw meal." },
+        { "step": 4, "label": "Heating in a kiln", "description": "Raw meal is heated in a rotating kiln at approximately 1,450 degrees Celsius, producing hard lumps called clinker." },
+        { "step": 5, "label": "Cooling", "description": "Hot clinker is cooled by blasts of air." },
+        { "step": 6, "label": "Final grinding", "description": "Cooled clinker is combined with a small quantity of gypsum and ground into a very fine powder." },
+        { "step": 7, "label": "Storage and delivery", "description": "The cement is stored in silos, packed into bags or loaded into bulk lorries, and delivered to construction sites." }
+      ]
+    },
+    "task1_sample_answer": "The diagram illustrates how cement is manufactured, from the extraction of raw materials to the packaging of the finished product.\n\nOverall, the process comprises seven stages, and it combines mechanical crushing with intense heat treatment, with the final product being a fine grey powder ready for sale.\n\nTo begin, limestone and clay are extracted from a quarry and transported to a crusher, where they are broken into small pieces. These fragments are then ground in a mill and mixed together in a precise ratio to form a fine powder known as raw meal. Next, the raw meal is heated in a rotating kiln at approximately 1,450 degrees Celsius, which causes a chemical reaction that produces hard, marble-sized lumps called clinker.\n\nThe hot clinker is subsequently cooled by blasts of air, after which it is combined with a small quantity of gypsum and ground once more into a very fine powder. This powder is finally stored in silos and packed into bags, or loaded into bulk lorries, for delivery to construction sites. Notably, the kiln is the only stage at which a chemical change occurs; every other step is purely physical.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that advertising aimed at young children should be banned.\n\nTo what extent do you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Children today are exposed to a constant stream of commercial messages on television, the internet and social media. Some people believe that advertising aimed at young children should be banned altogether. I largely agree with this view, because children lack the maturity to evaluate such messages critically and the consequences for their health and family finances can be serious.\n\nThe main argument for a ban is that young children cannot distinguish between information and persuasion. Research suggests that, before the age of around eight, many children believe advertisements are simply entertaining or truthful, which makes them an easy target for marketers. This vulnerability is exploited most obviously by food companies, whose colourful campaigns for sugary cereals, fast food and soft drinks encourage unhealthy preferences at an early age. Given the rise in childhood obesity in many countries, it is hard to argue that such marketing is harmless. Sweden, which prohibits television advertising aimed at children under twelve, shows that such a ban is workable in practice.\n\nA second concern is the pressure that advertising places on families. Children who see attractive toys and gadgets repeatedly often pester their parents to buy them, which creates conflict at home and pushes less wealthy families to spend beyond their means. Furthermore, advertising can foster materialistic values, leading children to judge themselves and their friends by what they own.\n\nAdmittedly, opponents argue that parents, rather than the state, should decide what their children watch, and that advertising revenue funds children's programmes. These points have some force, but parents cannot supervise every online video, and broadcasters could be supported by public funding instead. In conclusion, I believe that a ban on advertising directed at young children would protect their health, reduce family pressure and allow them to grow up less influenced by commercial interests.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview states the number of stages and the key feature (the kiln as the only chemical stage); precise sequencing with passive voice; figures such as temperature included accurately; no opinion.",
+      "task2_essay_type": "opinion",
+      "task2_notes": "Clear position stated in the introduction ('largely agree'); health and family-finance arguments are developed; counter-arguments are acknowledged and rebutted; real-world example (Sweden) supports feasibility.",
+      "key_vocabulary": ["commercial messages", "distinguish between information and persuasion", "easy target", "materialistic values", "workable in practice", "public funding"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 22",
+    "task1_type": "map",
+    "task1_prompt": "The maps below show the island of Palm Cay before and after it was developed as a tourist destination.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "map",
+      "title": "Palm Cay island before and after development",
+      "maps": [
+        {
+          "label": "Before development",
+          "features": [
+            { "name": "Dense forest", "location": "north", "description": "Dense forest covering the north of the island, including the northern coast" },
+            { "name": "Footpath", "location": "centre", "description": "Footpath running through the centre of the island" },
+            { "name": "Fishing village", "location": "south", "description": "Small fishing village in the south" },
+            { "name": "Wooden jetty", "location": "east", "description": "Small wooden jetty on the east coast" },
+            { "name": "Beach", "location": "west", "description": "Unused sandy beach on the west coast" }
+          ]
+        },
+        {
+          "label": "After development",
+          "features": [
+            { "name": "Golf course", "location": "north", "description": "Part of the forest cleared to create a golf course; trees on the northern coast preserved" },
+            { "name": "Surfaced road", "location": "centre", "description": "Surfaced road replacing the footpath and connecting the village with the new facilities" },
+            { "name": "Visitor centre", "location": "centre", "description": "Visitor centre built in the middle of the island beside the new road" },
+            { "name": "Fishing village", "location": "south", "description": "Village in the same location, now with several souvenir shops" },
+            { "name": "Pier", "location": "east", "description": "Jetty extended into a larger pier for ferries" },
+            { "name": "Hotel complex", "location": "west", "description": "Hotel complex built beside the western beach" },
+            { "name": "Beachside restaurant", "location": "west", "description": "Restaurant built on the western beach" }
+          ]
+        }
+      ]
+    },
+    "task1_sample_answer": "The two maps illustrate the changes that took place on Palm Cay island before and after its development as a tourist destination.\n\nOverall, the island was transformed from a largely undeveloped, natural area into a leisure resort, with new accommodation and transport facilities appearing, while the fishing village remained in its original location.\n\nOriginally, dense forest covered the north of the island, and a footpath ran through the centre, linking the small fishing village in the south with a wooden jetty on the east coast. The beach in the west was unused.\n\nAfter development, a hotel complex and a beachside restaurant have been built beside the western beach. The footpath has been replaced by a surfaced road, which connects the village with the new facilities, and the jetty has been extended into a larger pier capable of accommodating ferries. In the north, part of the forest has been cleared to create a golf course, although the remaining trees on the northern coast have been preserved. A visitor centre has also been constructed in the middle of the island, beside the new road. Meanwhile, the village itself has stayed put, but now includes several souvenir shops.",
+    "task2_prompt": "Write about the following topic:\n\nSome people believe that old buildings should be preserved because they are part of a city's heritage. Others think they should be demolished to make way for modern developments.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Cities around the world face a recurring dilemma over what to do with their ageing buildings. While some people want to protect them as part of the national heritage, others prefer to replace them with modern developments. Although both positions have merit, I believe that historic buildings of genuine value should be preserved, while ordinary structures can be redeveloped.\n\nThose who favour preservation point out that old buildings give a city its character and a sense of continuity. Walking through a street of centuries-old houses connects residents to their history, and once such a building is demolished, it can never be recreated. Historic districts also attract large numbers of tourists, and the money they spend on accommodation, food and guided tours supports local jobs. Cities such as Prague and Kyoto owe much of their international appeal to their carefully protected old quarters.\n\nOn the other hand, supporters of redevelopment make practical arguments. Many old buildings are expensive to maintain, poorly insulated and unsuitable for modern needs, and they may not meet current safety standards. In rapidly growing cities, where land is scarce, replacing a run-down building with apartments or offices can provide badly needed housing and employment. Preserving every old structure may therefore hinder economic growth and push property prices even higher.\n\nIn my view, the decision should depend on the building's historical and architectural significance. Landmarks such as cathedrals, palaces and distinctive examples of a period's architecture deserve strict protection, as they are irreplaceable. Ordinary buildings without special value, however, should not be allowed to obstruct progress. A sensible compromise is to retain historic facades while modernising the interiors, so that old structures can serve new purposes such as hotels, galleries or offices.\n\nIn conclusion, cities should protect their most significant heritage while permitting flexible redevelopment elsewhere, thereby combining cultural identity with economic vitality.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview contrasts natural undeveloped land with a leisure resort; features grouped by area; correct use of past simple for the original map and present perfect passive for the changes.",
+      "task2_essay_type": "discussion_with_opinion",
+      "task2_notes": "Each view receives a fully developed paragraph with examples; the writer's opinion is a clear compromise (protect significant landmarks, redevelop ordinary buildings) stated in the introduction and conclusion.",
+      "key_vocabulary": ["recurring dilemma", "sense of continuity", "run-down", "hinder economic growth", "irreplaceable", "flexible redevelopment"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 23",
+    "task1_type": "bar_chart",
+    "task1_prompt": "The bar chart below shows the number of passengers, in millions, handled by five airports in 2012 and 2022.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "bar",
+      "title": "Annual passengers handled by five airports",
+      "x_axis_label": "Airport",
+      "y_axis_label": "Passengers (millions)",
+      "unit": "millions",
+      "labels": ["Hartfield", "Linden", "Oakmoor", "Brandt", "Sunvale"],
+      "datasets": [
+        { "label": "2012", "data": [42, 35, 20, 28, 12] },
+        { "label": "2022", "data": [58, 29, 37, 31, 9] }
+      ]
+    },
+    "task1_sample_answer": "The bar chart compares the number of passengers, in millions, handled by five airports in 2012 and 2022.\n\nOverall, passenger numbers increased at three of the five airports, with Oakmoor recording the most dramatic growth, while Linden and Sunvale both lost traffic. Hartfield was the busiest airport in both years.\n\nHartfield handled 42 million passengers in 2012, well ahead of Linden with 35 million, and its figure rose by 16 million to 58 million a decade later, which was 21 million more than the next busiest airport, Oakmoor. Oakmoor itself had been one of the smaller airports in 2012, with 20 million passengers, but its total climbed by 85% to 37 million, overtaking Linden and Brandt.\n\nBy contrast, Linden's traffic fell from 35 million to 29 million, dropping it from second to fourth place, while Sunvale, the smallest airport in both years, declined from 12 million to 9 million. Brandt remained relatively stable, edging up from 28 million to 31 million.\n\nIn total, the five airports served 164 million passengers in 2022, up from 137 million in 2012, an increase of around 20%.",
+    "task2_prompt": "Write about the following topic:\n\nIn many countries, a growing number of employees suffer from high levels of stress at work.\n\nWhat problems does this cause for individuals and for employers, and what can be done to reduce it?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Work-related stress has become one of the most common health complaints in modern societies, as heavy workloads, job insecurity and constant connectivity put employees under pressure. This essay will outline the problems that stress creates for both workers and employers, before proposing some practical solutions.\n\nFor individuals, prolonged stress can lead to anxiety, depression, insomnia and physical illnesses such as heart disease. It also damages relationships, since exhausted employees often have little energy or patience left for family and friends. Employers suffer too. Stressed staff make more mistakes, take more sick leave and are more likely to resign, which forces companies to spend heavily on recruitment and training. In addition, low morale spreads quickly through a team, reducing creativity and productivity across the whole organisation.\n\nEmployers have the greatest power to tackle the problem. They can ensure that workloads are realistic, set clear expectations and discourage staff from answering emails outside working hours, as some French and German companies have already done. Offering flexible schedules, regular breaks and access to confidential counselling would also help employees to manage pressure before it becomes a crisis. Managers, meanwhile, should be trained to recognise early signs of burnout and to respond with support rather than criticism.\n\nGovernments and individuals also have a role to play. Legislation limiting excessive working hours and protecting the right to disconnect would safeguard workers who cannot negotiate with their employers. Individuals, for their part, can protect their wellbeing by exercising regularly, getting enough sleep and learning to set boundaries between work and private life.\n\nIn conclusion, workplace stress harms the health of employees and the performance of companies alike, but a combination of better management practices, supportive laws and sensible personal habits can significantly reduce it.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview identifies Oakmoor's growth, the decline at Linden and Sunvale, and Hartfield's constant lead; ranking changes are described; calculated comparisons (85% growth, 21 million gap, 20% total increase) add analysis.",
+      "task2_essay_type": "problem_solution",
+      "task2_notes": "Problems are separated into individual and employer impacts; solutions are tiered by employers, governments and individuals; each solution links back to a stated problem.",
+      "key_vocabulary": ["prolonged stress", "sick leave", "low morale", "burnout", "right to disconnect", "set boundaries"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 24",
+    "task1_type": "line_chart",
+    "task1_prompt": "The graph below shows the percentage of the population aged 65 and over in three countries between 1960 and 2020, together with projections for 2040.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "line",
+      "title": "Population aged 65 and over, 1960-2040 (2040 projected)",
+      "x_axis_label": "Year",
+      "y_axis_label": "Percentage of population",
+      "unit": "%",
+      "labels": ["1960", "1980", "2000", "2020", "2040"],
+      "datasets": [
+        { "label": "Japan", "data": [6, 9, 19, 29, 35] },
+        { "label": "Italy", "data": [9, 13, 18, 23, 33] },
+        { "label": "Brazil", "data": [3, 4, 6, 10, 20] }
+      ]
+    },
+    "task1_sample_answer": "The line graph shows the proportion of the population aged 65 and over in Japan, Italy and Brazil between 1960 and 2020, together with projections for 2040.\n\nOverall, the share of older people rises in all three countries, with Japan overtaking Italy around the turn of the century to become the most aged society, while Brazil, starting from the lowest base, is forecast to see its figure double between 2020 and 2040.\n\nIn 1960, Italy had the highest proportion of senior citizens at 9%, compared with 6% in Japan and just 3% in Brazil. Japan's growth was far steeper: its figure tripled to 19% by 2000, edging past Italy's 18%, and reached 29% in 2020, a rise of ten percentage points in only two decades.\n\nBrazil's proportion stayed very low for most of the period, increasing from 3% to just 10% over sixty years. However, the projections suggest a sharp acceleration, with 20% of Brazilians expected to be aged 65 or over by 2040.\n\nBy 2040, Japan is predicted to reach 35% and Italy 33%, narrowing the range between the three countries from 19 points in 2020 to 15.",
+    "task2_prompt": "Write about the following topic:\n\nIn many countries, an increasing number of people are choosing to live alone.\n\nWhy is this happening? Is this a positive or negative development?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Living alone, once unusual, has become increasingly common in cities across the world. This trend is driven mainly by economic and social change, and I believe it is a largely positive development, although it brings certain risks that should not be ignored.\n\nSeveral factors explain why more people live by themselves. Rising incomes, particularly among women, mean that more individuals can afford their own homes and no longer depend on a partner or relatives for financial security. Attitudes have changed as well: people now marry later, if at all, and divorce is widely accepted, so many adults spend long periods of their lives as singles. In addition, young professionals often move to distant cities for work, where they have no family nearby to share a home with. Finally, an ageing population means that many widowed pensioners continue to live in their own homes.\n\nI consider this trend mostly positive because it reflects greater independence and choice. People who live alone can organise their time and space as they wish, which often helps them to concentrate on their careers, hobbies and personal development. Many also report that solitude, when chosen, is relaxing rather than lonely.\n\nNevertheless, there are genuine drawbacks. Loneliness and social isolation are linked to depression and poorer physical health, particularly among the elderly who have no relatives nearby. Living alone is also more expensive per person and uses more land and energy than shared housing, which adds to environmental pressure and housing shortages.\n\nThese problems can be reduced through community centres, neighbourhood activities and well-designed shared housing schemes that allow residents to enjoy privacy without isolation. In conclusion, people live alone mainly because they are wealthier, more independent and more mobile, and provided that society supports those at risk of loneliness, this development is more positive than negative.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview captures the universal rise, Japan overtaking Italy, and Brazil's projected doubling; appropriate future and projection language for 2040; closing comparison of ranges (19 to 15 points) adds insight.",
+      "task2_essay_type": "two_part_question",
+      "task2_notes": "Causes are explained in one well-organised paragraph; the evaluation clearly states a position, balances benefits and risks, and ends with a practical response.",
+      "key_vocabulary": ["social isolation", "financial security", "personal development", "solitude", "shared housing schemes", "increasingly common"]
+    }
+  },
+  {
+    "title": "Cambridge Academic Writing Test 25",
+    "task1_type": "table",
+    "task1_prompt": "The table below shows the percentage of household waste that was recycled in five cities in 2005, 2015 and 2023.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "task1_chart_data": {
+      "chart_type": "table",
+      "title": "Household waste recycled (%)",
+      "unit": "%",
+      "columns": ["City", "2005", "2015", "2023"],
+      "rows": [
+        ["Aldmouth", 18, 35, 52],
+        ["Brenton", 40, 48, 55],
+        ["Corvale", 5, 22, 47],
+        ["Dunmere", 25, 27, 28],
+        ["Eastport", 30, 44, 41]
+      ]
+    },
+    "task1_sample_answer": "The table shows the percentage of household waste that was recycled in five cities in 2005, 2015 and 2023.\n\nOverall, recycling rates rose in every city, with Corvale showing by far the largest improvement, whereas Dunmere's rate barely changed throughout the period.\n\nIn 2005, Brenton led with 40%, followed by Eastport (30%) and Dunmere (25%), while Aldmouth and Corvale lagged behind at 18% and 5% respectively. Over the next decade, Aldmouth's figure almost doubled to 35%, and Corvale's rose more than fourfold to 22%, though it remained the lowest of the five.\n\nBy 2023, Brenton still topped the table at 55%, closely followed by Aldmouth at 52% and Corvale at 47%, which had increased by 42 percentage points since 2005. Eastport peaked at 44% in 2015 before slipping to 41%, the only city to record a decline in the latest period. Dunmere stayed within a narrow band of 25% to 28%, and by 2023 had dropped from third place to last.\n\nTaken together, the gap between the best and worst performers narrowed from 35 percentage points in 2005 to 27 in 2023.",
+    "task2_prompt": "Write about the following topic:\n\nMachines and artificial intelligence are increasingly performing tasks that were once done by human workers.\n\nDo the advantages of this development outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "task2_sample_answer": "Automation and artificial intelligence now perform tasks ranging from assembling cars to analysing medical scans. Although this development raises legitimate concerns about employment, I believe that its advantages outweigh the disadvantages, provided that governments manage the transition carefully.\n\nThe most significant advantage is greater efficiency and accuracy. Machines can work continuously without tiredness, and they rarely make the errors that result from fatigue or distraction. In factories, robots increase output and reduce costs, which makes goods cheaper for consumers. In healthcare, algorithms can help doctors detect diseases such as cancer at an earlier stage, saving lives. Machines also take over dangerous and monotonous jobs, such as handling toxic chemicals or sorting parcels, freeing people to do more rewarding work that requires creativity and empathy.\n\nNevertheless, the disadvantages are real. The foremost fear is unemployment, since workers in sectors such as manufacturing, transport and customer service may find their jobs replaced by machines. Those affected are often middle-aged employees who find it hard to retrain, so inequality could widen between people with advanced technical skills and those without. Heavy dependence on technology also creates vulnerabilities, because system failures or cyber attacks could disrupt essential services.\n\nHowever, history suggests that technological change creates as many opportunities as it removes. The industrial revolution eliminated many manual occupations but produced entirely new industries, and today automation is generating demand for programmers, data analysts and robot technicians. The key is preparation. Governments should fund retraining programmes, update school curricula to emphasise digital and creative skills, and provide financial support for workers who lose their jobs during the transition.\n\nIn conclusion, although automation threatens some jobs and increases certain risks, its benefits in productivity, safety and healthcare are substantial, and with proper planning, society can share these benefits fairly.",
+    "band_rubric_notes": {
+      "target_band": 8.5,
+      "task1_notes": "Overview notes the universal rise, Corvale's dramatic improvement and Dunmere's stagnation; ranking changes (Dunmere third to last) are tracked; closing calculation shows the narrowing gap.",
+      "task2_essay_type": "advantages_disadvantages",
+      "task2_notes": "Position is stated with a condition in the introduction; advantages and disadvantages each receive a developed paragraph; a historical parallel and concrete policy measures strengthen the final judgement.",
+      "key_vocabulary": ["automation", "monotonous jobs", "legitimate concerns", "widen inequality", "retraining programmes", "manage the transition"]
+    }
+  }
+]

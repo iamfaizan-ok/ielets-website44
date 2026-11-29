@@ -1,5 +1,8 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api";
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api"
+)
+  .trim()
+  .replace(/\/+$/, "");
 
 const ACCESS_KEY = "bandora_access_token";
 const REFRESH_KEY = "bandora_refresh_token";
@@ -84,10 +87,29 @@ export async function apiFetch<T>(
     if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
   }
 
-  let res = await fetch(`${API_BASE_URL}${path}`, {
-    ...rest,
-    headers: reqHeaders,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      ...rest,
+      headers: reqHeaders,
+    });
+  } catch {
+    const isDeployedBrowser =
+      typeof window !== "undefined" &&
+      !["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const isLocalApi =
+      API_BASE_URL.includes("127.0.0.1") || API_BASE_URL.includes("localhost");
+    if (isDeployedBrowser && isLocalApi) {
+      throw new ApiError(
+        503,
+        "Backend API is still pointing to localhost. Set NEXT_PUBLIC_API_BASE_URL in Vercel Environment Variables to your live Django API URL and redeploy."
+      );
+    }
+    throw new ApiError(
+      503,
+      "Unable to reach the Bandora API server. Please check that the backend is online."
+    );
+  }
 
   if (res.status === 401 && auth) {
     const newAccess = await silentRefresh();

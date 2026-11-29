@@ -155,12 +155,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const startGoogleAuth = useCallback(async () => {
-    const res = await apiFetch<{ auth_url: string }>("/accounts/google/url/", {
-      auth: false,
-    });
-    window.location.assign(res.auth_url);
+  const getGoogleRedirectUri = useCallback(() => {
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
+            /\/+$/,
+            ""
+          );
+    return `${origin}/auth/google/callback`;
   }, []);
+
+  const startGoogleAuth = useCallback(async () => {
+    const redirectUri = getGoogleRedirectUri();
+    const res = await apiFetch<{ auth_url: string }>(
+      `/accounts/google/url/?redirect_uri=${encodeURIComponent(redirectUri)}`,
+      { auth: false }
+    );
+    window.location.assign(res.auth_url);
+  }, [getGoogleRedirectUri]);
 
   const loginWithGoogleCredential = useCallback(async (credential: string) => {
     const res = await apiFetch<{
@@ -185,12 +198,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }>("/accounts/google/callback/", {
         method: "POST",
         auth: false,
-        body: JSON.stringify(params),
+        body: JSON.stringify({
+          ...params,
+          redirect_uri: getGoogleRedirectUri(),
+        }),
       });
       setTokens(res.access, res.refresh);
       setUser(res.user);
     },
-    []
+    [getGoogleRedirectUri]
   );
 
   const requestPasswordReset = useCallback(async (email: string) => {
