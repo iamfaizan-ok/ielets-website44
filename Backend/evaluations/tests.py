@@ -477,3 +477,69 @@ class AIServiceGuardTests(APITestCase):
             mock_client.models.generate_content.call_args.kwargs["model"],
             "gemini-2.5-flash",
         )
+
+    def test_explain_answer_requires_completed_attempt_for_test(self):
+        from rest_framework.test import APIClient
+
+        user = User.objects.create_user(
+            username="explain_probe",
+            email="explain_probe@example.com",
+            password="StrongPass123!",
+        )
+        test = IELTSTest.objects.create(
+            module=IELTSTest.Module.READING,
+            title="Explain Guard Test",
+            duration_minutes=60,
+            content={"text": "Sample passage."},
+        )
+        question = Question.objects.create(
+            test=test,
+            order=1,
+            question_type=Question.QuestionType.TFNG,
+            prompt="Sample prompt.",
+            options=["TRUE", "FALSE", "NOT GIVEN"],
+            correct_answer="TRUE",
+            explanation="Stated directly.",
+        )
+        client = APIClient()
+        client.force_authenticate(user=user)
+        res = client.post(
+            reverse("evaluations:explain-answer"),
+            {"question_id": question.id, "user_answer": "FALSE"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_speaking_submit_rejects_path_traversal_and_non_audio_keys(self):
+        from rest_framework.test import APIClient
+
+        user = User.objects.create_user(
+            username="audio_sec",
+            email="audio_sec@example.com",
+            password="StrongPass123!",
+        )
+        test = IELTSTest.objects.create(
+            module=IELTSTest.Module.SPEAKING,
+            title="Speaking Security Test",
+            duration_minutes=15,
+            content={"part1": "Talk about home."},
+        )
+        client = APIClient()
+        client.force_authenticate(user=user)
+        for bad_key in (
+            f"speaking/{user.id}/../other/evil.webm",
+            f"speaking/{user.id}/shell.exe",
+            f"speaking/{user.id}/plain.txt",
+        ):
+            res = client.post(
+                reverse("evaluations:submit-speaking"),
+                {"test_id": test.id, "speaking_audio_key": bad_key, "mime_type": "audio/webm"},
+                format="json",
+            )
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_validate_audio_bytes_rejects_html_payload(self):
+        from exams.services import validate_audio_bytes
+
+        with self.assertRaises(ValueError):
+            validate_audio_bytes(b"<html><script>alert(1)</script></html>", "audio/webm")

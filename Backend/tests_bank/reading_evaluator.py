@@ -1,6 +1,5 @@
 """Deterministic IELTS Reading grading (Academic & General) + optional Gemini mistake review."""
 
-from datetime import timedelta
 from decimal import Decimal
 import json
 import logging
@@ -14,7 +13,12 @@ from pydantic import BaseModel, Field
 
 from config.gemini import build_gemini_client
 
-from .ai_evaluator import DAILY_AI_LIMIT, GEMINI_TIMEOUT_MS
+from .ai_evaluator import (
+    DAILY_AI_LIMIT,
+    GEMINI_TIMEOUT_MS,
+    has_exceeded_daily_ai_quota,
+    strip_xml_delimiter_tags,
+)
 from .models import ReadingSubmission, ReadingTest, WritingSubmission
 
 logger = logging.getLogger(__name__)
@@ -164,21 +168,6 @@ class ReadingAIReviewSchema(BaseModel):
     study_tips: list[str] = Field(default_factory=list)
 
 
-def _user_daily_ai_count(user) -> int:
-    since = timezone.now() - timedelta(hours=24)
-    writing_cnt = WritingSubmission.objects.filter(
-        user=user,
-        ai_status=WritingSubmission.AIStatus.COMPLETED,
-        ai_evaluated_at__gte=since,
-    ).count()
-    reading_cnt = ReadingSubmission.objects.filter(
-        user=user,
-        ai_status=WritingSubmission.AIStatus.COMPLETED,
-        ai_evaluated_at__gte=since,
-    ).count()
-    return writing_cnt + reading_cnt
-
-
 def run_reading_ai_review(submission: ReadingSubmission) -> tuple[str, dict | None, str | None]:
     """On-demand Gemini mistake review for missed Reading questions with 5/24h quota."""
     if (
@@ -187,7 +176,7 @@ def run_reading_ai_review(submission: ReadingSubmission) -> tuple[str, dict | No
     ):
         return submission.ai_status, submission.ai_feedback, None
 
-    if _user_daily_ai_count(submission.user) >= DAILY_AI_LIMIT:
+    if has_exceeded_daily_ai_quota(submission.user):
         submission.ai_status = WritingSubmission.AIStatus.RATE_LIMITED
         submission.save(update_fields=["ai_status"])
         return (
@@ -208,11 +197,9 @@ def run_reading_ai_review(submission: ReadingSubmission) -> tuple[str, dict | No
     wrong_items = [
         r for r in (submission.question_results or []) if not r.get("is_correct")
     ][:10]
-    safe_wrong_json = re.sub(
-        r"</?user_reading_answers>",
-        "",
+    safe_wrong_json = strip_xml_delimiter_tags(
         json.dumps(wrong_items, ensure_ascii=False),
-        flags=re.IGNORECASE,
+        "user_reading_answers",
     )
     passages_excerpt = [
         {

@@ -19,7 +19,7 @@ from accounts.permissions import (
 )
 from accounts.services import verify_and_deduct_ai_credit
 from exams.models import IELTSTest, Question
-from exams.services import validate_exam_timer
+from exams.services import is_valid_user_audio_key, validate_exam_timer
 
 from .models import TestAttempt
 from .serializers import (
@@ -129,6 +129,16 @@ class ExplainAnswerView(APIView):
             Question.objects.select_related("test"),
             pk=serializer.validated_data["question_id"],
         )
+        has_completed = TestAttempt.objects.filter(
+            user=request.user,
+            test=question.test,
+            status=TestAttempt.Status.COMPLETED,
+        ).exists()
+        if not has_completed:
+            return Response(
+                {"detail": "Complete this test before requesting AI answer explanations."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         explanation = explain_answer_with_ai(
             question.prompt,
             question.correct_answer,
@@ -207,8 +217,7 @@ class SubmitSpeakingView(APIView):
         serializer.is_valid(raise_exception=True)
 
         audio_key = serializer.validated_data["speaking_audio_key"]
-        expected_prefix = f"speaking/{request.user.id}/"
-        if not audio_key.startswith(expected_prefix):
+        if not is_valid_user_audio_key(request.user.id, audio_key):
             return Response(
                 {"detail": "Invalid audio object key for current user."},
                 status=status.HTTP_403_FORBIDDEN,

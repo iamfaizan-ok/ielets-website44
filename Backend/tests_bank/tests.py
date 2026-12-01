@@ -396,3 +396,92 @@ class ReadingBankAndGradingTests(APITestCase):
         self.assertEqual(hist_res.status_code, status.HTTP_200_OK)
         self.assertEqual(hist_res.data["total_completed"], 1)
         self.assertEqual(hist_res.data["average_overall_band"], 5.5)
+
+    def test_writing_submit_rejects_excessive_time_spent_seconds(self):
+        category = TestCategory.objects.create(
+            name="Time Guard",
+            slug="time-guard",
+            module_scope=TestCategory.ModuleScope.ACADEMIC,
+            style_prompt_guide="Formal",
+        )
+        test = WritingTest.objects.create(
+            category=category,
+            test_number=1,
+            title="Time Guard Test 1",
+            slug="time-guard-writing-1",
+            task1_type=WritingTest.Task1Type.LINE_CHART,
+            task1_prompt="Describe chart",
+            task2_prompt="Discuss topic",
+        )
+        user = User.objects.create_user(
+            username="timeguard",
+            email="timeguard@example.com",
+            password="StrongPassword123!",
+            is_verified=True,
+        )
+        self.client.force_authenticate(user)
+        res = self.client.post(
+            reverse("tests_bank:writing-submit", args=[test.slug]),
+            {
+                "task1_response": " ".join(["word"] * 155),
+                "task2_response": " ".join(["word"] * 255),
+                "time_spent_seconds": 99999,
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_server_timer_enforces_deadline_and_security_events_logged(self):
+        import time as py_time
+        from django.core.cache import cache
+
+        cache.clear()
+        category = TestCategory.objects.create(
+            name="Timer Bank",
+            slug="timer-bank",
+            module_scope=TestCategory.ModuleScope.ACADEMIC,
+            style_prompt_guide="Formal",
+        )
+        test = WritingTest.objects.create(
+            category=category,
+            test_number=1,
+            title="Timer Bank Test 1",
+            slug="timer-bank-writing-1",
+            duration_minutes=60,
+            task1_type=WritingTest.Task1Type.LINE_CHART,
+            task1_prompt="Describe chart",
+            task2_prompt="Discuss topic",
+        )
+        user = User.objects.create_user(
+            username="timerstudent",
+            email="timerstudent@example.com",
+            password="StrongPassword123!",
+            is_verified=True,
+        )
+        self.client.force_authenticate(user)
+
+        # Fetching detail starts server timer
+        detail_res = self.client.get(reverse("tests_bank:writing-detail", args=[test.slug]))
+        self.assertEqual(detail_res.status_code, status.HTTP_200_OK)
+
+        # Log an anti-cheat warning event
+        warn_res = self.client.post(
+            reverse("tests_bank:security-event"),
+            {"test_slug": test.slug, "module": "writing", "event_type": "tab_switch"},
+            format="json",
+        )
+        self.assertEqual(warn_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(warn_res.data["warning_count"], 1)
+
+        # Simulate expired server timer (> 60m + 120s grace)
+        cache.set(f"bank_timer:writing:{user.id}:{test.id}", py_time.time() - 4000, timeout=3600)
+        expired_res = self.client.post(
+            reverse("tests_bank:writing-submit", args=[test.slug]),
+            {
+                "task1_response": " ".join(["word"] * 155),
+                "task2_response": " ".join(["word"] * 255),
+                "time_spent_seconds": 100,
+            },
+            format="json",
+        )
+        self.assertEqual(expired_res.status_code, status.HTTP_400_BAD_REQUEST)

@@ -6,6 +6,8 @@ export const API_BASE_URL = (
 
 const ACCESS_KEY = "bandora_access_token";
 const REFRESH_KEY = "bandora_refresh_token";
+const USER_CACHE_KEY = "bandora_user";
+let refreshInFlight: Promise<string | null> | null = null;
 
 export class ApiError extends Error {
   status: number;
@@ -20,6 +22,25 @@ export function getAccessToken(): string | null {
   return localStorage.getItem(ACCESS_KEY);
 }
 
+export function getCachedUser<T>(): T | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedUser(user: unknown) {
+  if (typeof window === "undefined") return;
+  if (user === null || user === undefined) {
+    localStorage.removeItem(USER_CACHE_KEY);
+    return;
+  }
+  localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+}
+
 export function setTokens(access: string, refresh?: string) {
   if (typeof window === "undefined") return;
   localStorage.setItem(ACCESS_KEY, access);
@@ -30,7 +51,7 @@ export function clearTokens() {
   if (typeof window === "undefined") return;
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
-  localStorage.removeItem("bandora_user");
+  localStorage.removeItem(USER_CACHE_KEY);
 }
 
 export function getRefreshToken(): string | null {
@@ -38,28 +59,36 @@ export function getRefreshToken(): string | null {
   return localStorage.getItem(REFRESH_KEY);
 }
 
-async function silentRefresh(): Promise<string | null> {
-  const refresh = getRefreshToken();
-  if (!refresh) return null;
+function silentRefresh(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight;
 
-  const res = await fetch(`${API_BASE_URL}/accounts/token/refresh/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh }),
+  refreshInFlight = (async () => {
+    const refresh = getRefreshToken();
+    if (!refresh) return null;
+
+    const res = await fetch(`${API_BASE_URL}/accounts/token/refresh/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh }),
+    });
+
+    if (!res.ok) {
+      clearTokens();
+      return null;
+    }
+
+    const data = (await res.json()) as { access?: string; refresh?: string };
+    if (!data.access) {
+      clearTokens();
+      return null;
+    }
+    setTokens(data.access, data.refresh);
+    return data.access;
+  })().finally(() => {
+    refreshInFlight = null;
   });
 
-  if (!res.ok) {
-    clearTokens();
-    return null;
-  }
-
-  const data = (await res.json()) as { access?: string; refresh?: string };
-  if (!data.access) {
-    clearTokens();
-    return null;
-  }
-  setTokens(data.access, data.refresh);
-  return data.access;
+  return refreshInFlight;
 }
 
 function formatErrorMessage(status: number, rawDetail?: string): string {

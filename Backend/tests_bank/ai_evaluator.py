@@ -85,6 +85,34 @@ def compute_submission_hash(test_id: int, task1_text: str, task2_text: str) -> s
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def strip_xml_delimiter_tags(text: str, tag_pattern: str) -> str:
+    """Strips XML delimiter tag breakouts from untrusted user text."""
+    return re.sub(rf"</?{tag_pattern}>", "", text or "", flags=re.IGNORECASE).strip()
+
+
+def has_exceeded_daily_ai_quota(user) -> bool:
+    """Returns True when `user` has reached DAILY_AI_LIMIT across Writing + Reading in the last 24h."""
+    from .models import ReadingSubmission
+
+    window_start = timezone.now() - timedelta(hours=24)
+    recent_writing_count = (
+        WritingSubmission.objects.filter(
+            user=user,
+            ai_status=WritingSubmission.AIStatus.COMPLETED,
+            ai_evaluated_at__gte=window_start,
+        )
+        .values("submission_hash")
+        .distinct()
+        .count()
+    )
+    recent_reading_count = ReadingSubmission.objects.filter(
+        user=user,
+        ai_status=WritingSubmission.AIStatus.COMPLETED,
+        ai_evaluated_at__gte=window_start,
+    ).count()
+    return (recent_writing_count + recent_reading_count) >= DAILY_AI_LIMIT
+
+
 def run_writing_ai_evaluation(submission: WritingSubmission) -> tuple[str, dict | None, str | None]:
     """
     Evaluates a WritingSubmission via Gemini with hash caching, 5/24h rate limit,
@@ -117,25 +145,7 @@ def run_writing_ai_evaluation(submission: WritingSubmission) -> tuple[str, dict 
         return submission.ai_status, submission.ai_feedback, None
 
     # 2. Abuse protection: max 5 fresh AI evaluations per user per 24 hours (Writing + Reading)
-    from .models import ReadingSubmission
-
-    window_start = timezone.now() - timedelta(hours=24)
-    recent_writing_count = (
-        WritingSubmission.objects.filter(
-            user=submission.user,
-            ai_status=WritingSubmission.AIStatus.COMPLETED,
-            ai_evaluated_at__gte=window_start,
-        )
-        .values("submission_hash")
-        .distinct()
-        .count()
-    )
-    recent_reading_count = ReadingSubmission.objects.filter(
-        user=submission.user,
-        ai_status=WritingSubmission.AIStatus.COMPLETED,
-        ai_evaluated_at__gte=window_start,
-    ).count()
-    if (recent_writing_count + recent_reading_count) >= DAILY_AI_LIMIT:
+    if has_exceeded_daily_ai_quota(submission.user):
         submission.ai_status = WritingSubmission.AIStatus.RATE_LIMITED
         submission.save(update_fields=["submission_hash", "ai_status"])
         return (
@@ -177,8 +187,8 @@ def run_writing_ai_evaluation(submission: WritingSubmission) -> tuple[str, dict 
         "task2_prompt": test.task2_prompt,
         "band_rubric_notes": test.band_rubric_notes,
     }
-    safe_t1 = re.sub(r"</?user_task[12]_submission>", "", submission.task1_response or "", flags=re.IGNORECASE).strip()
-    safe_t2 = re.sub(r"</?user_task[12]_submission>", "", submission.task2_response or "", flags=re.IGNORECASE).strip()
+    safe_t1 = strip_xml_delimiter_tags(submission.task1_response, r"user_task[12]_submission")
+    safe_t2 = strip_xml_delimiter_tags(submission.task2_response, r"user_task[12]_submission")
     user_content = (
         f"Exam Reference Context:\n{json.dumps(prompt_context, ensure_ascii=False)}\n\n"
         f"<user_task1_submission>\n{safe_t1}\n</user_task1_submission>\n\n"

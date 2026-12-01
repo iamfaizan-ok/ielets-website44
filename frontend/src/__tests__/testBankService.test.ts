@@ -205,6 +205,62 @@ describe("testBankService", () => {
     assert.equal(getReadingBandDescriptor(6.5), "Competent – Good User");
     assert.equal(getReadingBandDescriptor(3.0), "Developing User");
   });
+
+  it("deduplicates concurrent 401 token refresh calls into a single refresh request", async () => {
+    const g = globalThis as unknown as { window?: unknown; localStorage?: Storage };
+    const prevWindow = g.window;
+    const prevStorage = g.localStorage;
+    const store = new Map<string, string>([
+      ["bandora_access_token", "expired-access"],
+      ["bandora_refresh_token", "valid-refresh"],
+    ]);
+    g.window = { location: { hostname: "localhost" } };
+    g.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+      clear: () => store.clear(),
+      key: () => null,
+      length: 0,
+    };
+
+    try {
+      let refreshCount = 0;
+      globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+        const target = String(url);
+        if (target.endsWith("/accounts/token/refresh/")) {
+          refreshCount += 1;
+          await new Promise((r) => setTimeout(r, 15));
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ access: "fresh-access", refresh: "fresh-refresh" }),
+          } as Response;
+        }
+        const headers = new Headers(init?.headers);
+        if (headers.get("Authorization") === "Bearer expired-access") {
+          return { ok: false, status: 401, json: async () => ({ detail: "expired" }) } as Response;
+        }
+        return { ok: true, status: 200, json: async () => ({ ok: true }) } as Response;
+      }) as typeof fetch;
+
+      const [a, b] = await Promise.all([
+        fetchMyWritingSubmissions(),
+        fetchMyReadingSubmissions(),
+      ]);
+      assert.ok(a && b);
+      assert.equal(refreshCount, 1);
+    } finally {
+      if (prevWindow === undefined) delete g.window;
+      else g.window = prevWindow;
+      if (prevStorage === undefined) delete g.localStorage;
+      else g.localStorage = prevStorage;
+    }
+  });
 });
 
 function expectNonEmpty(value: string) {

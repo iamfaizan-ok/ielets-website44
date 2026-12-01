@@ -1,14 +1,18 @@
 """API views for TestCategory, ReadingTest, WritingTest, random-test selection, and submission."""
 
 import random
+import time
 
+from django.core.cache import cache
 from django.db.models import Count, F, Max, Q
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from accounts.models import UserActivityLog, log_user_activity
 
 from .models import ReadingSubmission, ReadingTest, TestCategory, WritingSubmission, WritingTest
 from .reading_evaluator import grade_reading_submission, run_reading_ai_review
@@ -28,6 +32,15 @@ class TestCategoryListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     pagination_class = None
     serializer_class = TestCategorySerializer
+
+    def list(self, request, *args, **kwargs):
+        cache_key = "tests_bank:categories_v1"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return Response(cached, status=status.HTTP_200_OK)
+        response = super().list(request, *args, **kwargs)
+        cache.set(cache_key, response.data, timeout=60)
+        return response
 
     def get_queryset(self):
         return (
@@ -81,7 +94,7 @@ def _get_cooldown_test_ids(
         qs = qs.filter(category_id=category_id)
     seen: list[int] = []
     seen_set: set[int] = set()
-    for test_id in qs.values_list(test_field, flat=True):
+    for test_id in qs.values_list(test_field, flat=True)[:200]:
         if test_id not in seen_set:
             seen_set.add(test_id)
             seen.append(test_id)
@@ -136,6 +149,37 @@ class ReadingTestListView(generics.ListAPIView):
         return response
 
 
+BANK_TIMER_GRACE_SECONDS = 120
+MAX_EXAM_WARNINGS = 5
+
+
+def _bank_timer_key(kind: str, user_id: int, test_id: int) -> str:
+    return f"bank_timer:{kind}:{user_id}:{test_id}"
+
+
+def _start_bank_timer(kind: str, user_id: int, test_id: int, duration_minutes: int) -> None:
+    cache.add(
+        _bank_timer_key(kind, user_id, test_id),
+        time.time(),
+        timeout=max(1, duration_minutes) * 60 + BANK_TIMER_GRACE_SECONDS + 86400,
+    )
+
+
+def _validate_and_clear_bank_timer(
+    kind: str, user_id: int, test_id: int, duration_minutes: int, client_seconds: int
+) -> tuple[bool, int]:
+    key = _bank_timer_key(kind, user_id, test_id)
+    started_at = cache.get(key)
+    if started_at is None:
+        return True, client_seconds
+    elapsed = int(max(0, time.time() - float(started_at)))
+    budget = max(1, duration_minutes) * 60
+    if elapsed > budget + BANK_TIMER_GRACE_SECONDS:
+        return False, elapsed
+    cache.delete(key)
+    return True, min(elapsed, budget)
+
+
 class ReadingTestDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = ReadingTestDetailSerializer
@@ -145,6 +189,12 @@ class ReadingTestDetailView(generics.RetrieveAPIView):
         return ReadingTest.objects.select_related("category").prefetch_related(
             "passages"
         ).filter(is_published=True)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        _start_bank_timer("reading", request.user.id, instance.id, instance.duration_minutes)
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
 
 class ReadingRandomTestView(APIView):
@@ -179,6 +229,7 @@ class ReadingRandomTestView(APIView):
                 ).order_by("last_seen", "test_number")[:10]
             )
         chosen = random.choice(eligible)
+        _start_bank_timer("reading", request.user.id, chosen.id, chosen.duration_minutes)
         return Response(ReadingTestDetailSerializer(chosen).data, status=status.HTTP_200_OK)
 
 
@@ -197,7 +248,18 @@ class ReadingSubmitView(APIView):
         serializer.is_valid(raise_exception=True)
 
         answers = serializer.validated_data["answers"]
-        time_spent = serializer.validated_data["time_spent_seconds"]
+        ok_timer, time_spent = _validate_and_clear_bank_timer(
+            "reading",
+            request.user.id,
+            reading_test.id,
+            reading_test.duration_minutes,
+            serializer.validated_data["time_spent_seconds"],
+        )
+        if not ok_timer:
+            return Response(
+                {"detail": "Exam time limit exceeded (including 2-minute grace buffer)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         graded = grade_reading_submission(reading_test, answers)
 
         submission = ReadingSubmission.objects.create(
@@ -265,6 +327,7 @@ class ReadingMySubmissionsView(APIView):
         rows = list(
             ReadingSubmission.objects.filter(user=request.user)
             .select_related("reading_test", "category")
+            .defer("answers", "question_results")
             .order_by("-created_at", "-id")
         )
         cooldown_ids = _get_cooldown_test_ids(
@@ -345,6 +408,12 @@ class WritingTestDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         return WritingTest.objects.select_related("category").filter(is_published=True)
 
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        _start_bank_timer("writing", request.user.id, instance.id, instance.duration_minutes)
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
 
 class WritingRandomTestView(APIView):
     """Picks a random WritingTest in a category while excluding the user's recent 25 submissions."""
@@ -379,6 +448,7 @@ class WritingRandomTestView(APIView):
             )
 
         chosen = random.choice(eligible)
+        _start_bank_timer("writing", request.user.id, chosen.id, chosen.duration_minutes)
         return Response(WritingTestPromptSerializer(chosen).data, status=status.HTTP_200_OK)
 
 
@@ -400,7 +470,18 @@ class WritingSubmitView(APIView):
         t2_text = serializer.validated_data["task2_response"]
         t1_words = len(t1_text.split())
         t2_words = len(t2_text.split())
-        time_spent = serializer.validated_data["time_spent_seconds"]
+        ok_timer, time_spent = _validate_and_clear_bank_timer(
+            "writing",
+            request.user.id,
+            writing_test.id,
+            writing_test.duration_minutes,
+            serializer.validated_data["time_spent_seconds"],
+        )
+        if not ok_timer:
+            return Response(
+                {"detail": "Exam time limit exceeded (including 2-minute grace buffer)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         submission = WritingSubmission.objects.create(
             user=request.user,
@@ -484,6 +565,7 @@ class WritingMySubmissionsView(APIView):
         rows = list(
             WritingSubmission.objects.filter(user=request.user)
             .select_related("writing_test", "category")
+            .defer("task1_response", "task2_response")
             .order_by("-created_at", "-id")
         )
         cooldown_ids = _get_cooldown_writing_test_ids(request.user, limit=25)
@@ -561,4 +643,44 @@ class WritingMySubmissionsView(APIView):
                 "submissions": submissions,
             },
             status=status.HTTP_200_OK,
+        )
+
+
+class SecurityEventSerializer(serializers.Serializer):
+    test_slug = serializers.SlugField(max_length=255)
+    module = serializers.ChoiceField(choices=["reading", "writing"])
+    event_type = serializers.ChoiceField(
+        choices=["tab_switch", "window_blur", "fullscreen_exit", "copy_attempt"]
+    )
+
+
+class SecurityEventView(APIView):
+    """Logs browser anti-cheat warning events per user/test without blocking on a single event."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = SecurityEventSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        slug = serializer.validated_data["test_slug"]
+        module = serializer.validated_data["module"]
+        event_type = serializer.validated_data["event_type"]
+
+        model = ReadingTest if module == "reading" else WritingTest
+        if not model.objects.filter(slug=slug, is_published=True).exists():
+            return Response({"detail": "Test not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        warn_key = f"bank_warnings:{module}:{request.user.id}:{slug}"
+        cache.add(warn_key, 0, timeout=14400)
+        count = cache.incr(warn_key)
+
+        log_user_activity(
+            request.user,
+            UserActivityLog.Action.EXAM_WARNING,
+            request,
+            {"test_slug": slug, "module": module, "event_type": event_type, "warning_count": count},
+        )
+        return Response(
+            {"warning_count": count, "max_warnings": MAX_EXAM_WARNINGS},
+            status=status.HTTP_201_CREATED,
         )

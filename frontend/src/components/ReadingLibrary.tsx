@@ -9,6 +9,7 @@ import {
   fetchReadingTests,
   type ReadingHistoryResponse,
 } from "@/services/testBankService";
+import { getAccessToken } from "@/lib/apiClient";
 import { TestBankLibrary } from "./TestBankLibrary";
 
 export function ReadingLibrary() {
@@ -17,6 +18,7 @@ export function ReadingLibrary() {
   const [history, setHistory] = useState<ReadingHistoryResponse | null>(null);
 
   useEffect(() => {
+    if (!getAccessToken()) return;
     let active = true;
     fetchMyReadingSubmissions()
       .then((res) => {

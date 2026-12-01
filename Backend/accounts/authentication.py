@@ -40,6 +40,11 @@ class SupabaseOrSimpleJWTAuthentication(JWTAuthentication):
             user = self.get_user(validated_token)
             if not user.is_active:
                 raise AuthenticationFailed("User account is suspended.")
+            token_sid = validated_token.get("sid")
+            if user.active_session_id and token_sid != user.active_session_id:
+                raise AuthenticationFailed(
+                    "Session invalidated because your account signed in on another device or was reset."
+                )
             return user, validated_token
         except (InvalidToken, TokenError):
             pass
@@ -56,6 +61,8 @@ class SupabaseOrSimpleJWTAuthentication(JWTAuthentication):
         if user is None:
             existing = User.objects.filter(email__iexact=email).first()
             if existing is not None:
+                if not existing.is_active:
+                    raise AuthenticationFailed("User account is suspended.")
                 if existing.supabase_uid and existing.supabase_uid != sub:
                     raise AuthenticationFailed("Email is already linked to another Supabase account.")
                 if not existing.supabase_uid:

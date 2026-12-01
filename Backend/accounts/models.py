@@ -26,6 +26,9 @@ class User(AbstractUser):
     daily_ai_reset_date = models.DateField(null=True, blank=True)
     target_band = models.DecimalField(max_digits=2, decimal_places=1, default=7.5)
     is_verified = models.BooleanField(default=False)
+    active_session_id = models.CharField(
+        max_length=64, blank=True, default="", db_index=True
+    )
 
     def has_active_pro(self) -> bool:
         if self.plan_tier != self.PlanTier.PRO:
@@ -54,6 +57,8 @@ class UserActivityLog(models.Model):
         CREDIT_REFUNDED = "CREDIT_REFUNDED", "AI Credit Refunded"
         AI_EVAL_FAILED = "AI_EVAL_FAILED", "AI Evaluation Failed"
         PLAN_UPGRADED = "PLAN_UPGRADED", "Plan Upgraded"
+        EXAM_WARNING = "EXAM_WARNING", "Exam Warning"
+        SESSION_RESET = "SESSION_RESET", "Session Reset"
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="activity_logs", db_index=True

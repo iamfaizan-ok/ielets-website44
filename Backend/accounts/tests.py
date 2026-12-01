@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 import jwt
 from rest_framework.exceptions import AuthenticationFailed
-from rest_framework.test import APIRequestFactory
+from rest_framework.test import APIClient, APIRequestFactory
 
 from .authentication import SupabaseOrSimpleJWTAuthentication, _get_jwk_client
 
@@ -203,3 +203,111 @@ class SupabaseJWTAuthenticationTests(TestCase):
         )
         with self.assertRaises(AuthenticationFailed):
             self._authenticate_token(token)
+
+
+class LoginPerformanceContractTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="fastlogin",
+            email="fastlogin@example.com",
+            password="StrongPassword123!",
+            is_verified=True,
+        )
+
+    def test_login_returns_user_profile_to_avoid_second_roundtrip(self):
+        res = self.client.post(
+            "/api/accounts/login/",
+            {"email": "fastlogin@example.com", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("access", res.data)
+        self.assertIn("refresh", res.data)
+        self.assertIn("user", res.data)
+        self.assertEqual(res.data["user"]["email"], "fastlogin@example.com")
+
+    @override_settings(SUPABASE_URL=SUPABASE_TEST_URL, SUPABASE_JWT_SECRET=SUPABASE_TEST_SECRET)
+    def test_suspended_user_is_not_mutated_before_rejection(self):
+        suspended = User.objects.create_user(
+            username="susp_nomutate",
+            email="susp_nomutate@example.com",
+            password="StrongPassword123!",
+            is_active=False,
+            is_verified=False,
+        )
+        token = _make_hs256_token(sub="supa-new-uid", email="susp_nomutate@example.com")
+        auth = SupabaseOrSimpleJWTAuthentication()
+        req = APIRequestFactory().get("/api/accounts/me/", HTTP_AUTHORIZATION=f"Bearer {token}")
+        with self.assertRaises(AuthenticationFailed):
+            auth.authenticate(req)
+        suspended.refresh_from_db()
+        self.assertIsNone(suspended.supabase_uid)
+        self.assertFalse(suspended.is_verified)
+
+    def test_token_refresh_endpoint_has_auth_rate_throttle(self):
+        from .views import ThrottledTokenRefreshView
+        from .permissions import AuthIPRateThrottle
+
+        self.assertIn(AuthIPRateThrottle, ThrottledTokenRefreshView.throttle_classes)
+
+    def test_single_active_session_invalidates_previous_device_token(self):
+        login1 = self.client.post(
+            "/api/accounts/login/",
+            {"email": "fastlogin@example.com", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login1.status_code, 200)
+        token1 = login1.data["access"]
+        refresh1 = login1.data["refresh"]
+
+        login2 = self.client.post(
+            "/api/accounts/login/",
+            {"email": "fastlogin@example.com", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login2.status_code, 200)
+        token2 = login2.data["access"]
+
+        # Device 2 works
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token2}")
+        self.assertEqual(self.client.get("/api/accounts/me/").status_code, 200)
+
+        # Device 1 access & refresh are invalidated
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token1}")
+        self.assertEqual(self.client.get("/api/accounts/me/").status_code, 401)
+        self.client.credentials()
+        ref_res = self.client.post("/api/accounts/token/refresh/", {"refresh": refresh1}, format="json")
+        self.assertEqual(ref_res.status_code, 401)
+
+    def test_admin_can_reset_user_active_session_and_non_admin_blocked(self):
+        login = self.client.post(
+            "/api/accounts/login/",
+            {"email": "fastlogin@example.com", "password": "StrongPassword123!"},
+            format="json",
+        )
+        token = login.data["access"]
+
+        # Non-admin user blocked
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(
+            self.client.post(f"/api/accounts/admin/reset-session/{self.user.id}/").status_code,
+            403,
+        )
+
+        # Staff admin can reset session
+        admin = User.objects.create_user(
+            username="secadmin",
+            email="secadmin@example.com",
+            password="StrongPassword123!",
+            is_staff=True,
+            is_verified=True,
+        )
+        self.client.force_authenticate(user=admin)
+        reset_res = self.client.post(f"/api/accounts/admin/reset-session/{self.user.id}/")
+        self.assertEqual(reset_res.status_code, 200)
+
+        # Original student token is now rejected
+        self.client.force_authenticate(user=None)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(self.client.get("/api/accounts/me/").status_code, 401)

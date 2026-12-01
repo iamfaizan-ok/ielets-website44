@@ -208,6 +208,7 @@ export function ReadingProgressSection({
           <button
             type="button"
             disabled={aiLoading}
+            aria-busy={aiLoading}
             onClick={onRequestAI}
             className="inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-forest-dark disabled:opacity-95"
           >

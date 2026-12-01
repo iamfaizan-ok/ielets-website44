@@ -6,10 +6,11 @@ import logging
 import secrets
 import smtplib
 from urllib.parse import urlencode
+import uuid
 
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model
-from django.contrib.auth.hashers import check_password
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import update_last_login
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -17,8 +18,9 @@ from django.utils import timezone
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 import requests as http_requests
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, serializers, status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
@@ -132,12 +134,22 @@ def _resolve_google_redirect_uri(candidate: str | None) -> str:
     return settings.GOOGLE_OAUTH_REDIRECT_URI
 
 
+def _issue_single_session_tokens(user) -> RefreshToken:
+    """Rotates the user's single active session ID and embeds it into the JWT pair."""
+    session_id = uuid.uuid4().hex
+    user.active_session_id = session_id
+    user.save(update_fields=["active_session_id"])
+    refresh = RefreshToken.for_user(user)
+    refresh["sid"] = session_id
+    return refresh
+
+
 def _finalize_google_login(user, request) -> Response:
     if not user.is_active:
         return Response({"detail": "Account is disabled."}, status=status.HTTP_403_FORBIDDEN)
     update_last_login(None, user)
     log_user_activity(user, UserActivityLog.Action.GOOGLE_AUTH, request)
-    refresh = RefreshToken.for_user(user)
+    refresh = _issue_single_session_tokens(user)
     return Response(
         {
             "access": str(refresh.access_token),
@@ -245,7 +257,7 @@ class VerifyOTPView(APIView):
         update_last_login(None, user)
         log_user_activity(user, UserActivityLog.Action.EMAIL_VERIFIED, request)
 
-        refresh = RefreshToken.for_user(user)
+        refresh = _issue_single_session_tokens(user)
         return Response(
             {
                 "valid": True,
@@ -292,7 +304,7 @@ class ResendOTPView(APIView):
 
 
 class AuditedTokenObtainPairView(APIView):
-    """Secure login supporting email or username via Django authenticate() + rate limiting."""
+    """Secure login supporting email or username with single-query lookup + rate limiting."""
 
     permission_classes = [AllowAny]
     throttle_classes = [AuthIPRateThrottle]
@@ -310,16 +322,21 @@ class AuditedTokenObtainPairView(APIView):
             if email
             else User.objects.filter(username=username).first()
         )
-        auth_username = lookup_user.username if lookup_user else (username or email)
-        user = authenticate(request=request, username=auth_username, password=password)
-
-        if user is None:
-            # Generic message prevents account enumeration; also rejects inactive users
+        if lookup_user is None:
+            # Constant-time hash work prevents timing-based user enumeration without a 2nd DB query
+            make_password(password)
             return Response(
                 {"detail": "Invalid credentials."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
+        if not lookup_user.check_password(password) or not lookup_user.is_active:
+            return Response(
+                {"detail": "Invalid credentials."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        user = lookup_user
         if not user.is_verified:
             return Response(
                 {
@@ -332,9 +349,13 @@ class AuditedTokenObtainPairView(APIView):
 
         update_last_login(None, user)
         log_user_activity(user, UserActivityLog.Action.LOGIN, request)
-        refresh = RefreshToken.for_user(user)
+        refresh = _issue_single_session_tokens(user)
         return Response(
-            {"access": str(refresh.access_token), "refresh": str(refresh)},
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": UserProfileSerializer(user).data,
+            },
             status=status.HTTP_200_OK,
         )
 
@@ -572,6 +593,30 @@ class GoogleAuthCallbackView(APIView):
         return _finalize_google_login(user, request)
 
 
+class ThrottledTokenRefreshView(TokenRefreshView):
+    """JWT refresh endpoint protected by AuthIPRateThrottle and single-active-session check."""
+
+    throttle_classes = [AuthIPRateThrottle]
+
+    def post(self, request, *args, **kwargs):
+        raw_refresh = request.data.get("refresh")
+        if raw_refresh:
+            try:
+                token_obj = RefreshToken(raw_refresh)
+                token_sid = token_obj.get("sid")
+                user_id = token_obj.get("user_id")
+                if user_id:
+                    user = User.objects.filter(pk=user_id).only("active_session_id", "is_active").first()
+                    if not user or not user.is_active or (user.active_session_id and user.active_session_id != token_sid):
+                        return Response(
+                            {"detail": "Session invalidated or expired."},
+                            status=status.HTTP_401_UNAUTHORIZED,
+                        )
+            except TokenError:
+                pass
+        return super().post(request, *args, **kwargs)
+
+
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -585,8 +630,29 @@ class LogoutView(APIView):
                     {"detail": "Invalid refresh token."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+        if request.user.active_session_id:
+            request.user.active_session_id = f"revoked:{uuid.uuid4().hex}"
+            request.user.save(update_fields=["active_session_id"])
         log_user_activity(request.user, UserActivityLog.Action.LOGOUT, request)
         return Response({"detail": "Logged out."}, status=status.HTTP_200_OK)
+
+
+class AdminResetSessionView(APIView):
+    """Allows staff admins to revoke a student's active session/device."""
+
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def post(self, request, user_id: int):
+        target = get_object_or_404(User, pk=user_id)
+        target.active_session_id = f"revoked:{uuid.uuid4().hex}"
+        target.save(update_fields=["active_session_id"])
+        log_user_activity(
+            target,
+            UserActivityLog.Action.SESSION_RESET,
+            request,
+            {"reset_by": request.user.id},
+        )
+        return Response({"detail": "User active session reset."}, status=status.HTTP_200_OK)
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):
@@ -615,8 +681,10 @@ __all__ = [
     "GoogleAuthView",
     "GoogleAuthInitView",
     "GoogleAuthCallbackView",
+    "ThrottledTokenRefreshView",
     "TokenRefreshView",
     "LogoutView",
+    "AdminResetSessionView",
     "ProfileView",
     "ActivityLogListView",
 ]

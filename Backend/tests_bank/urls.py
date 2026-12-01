@@ -9,6 +9,7 @@ from .views import (
     ReadingSubmitView,
     ReadingTestDetailView,
     ReadingTestListView,
+    SecurityEventView,
     TestCategoryListView,
     WritingMySubmissionsView,
     WritingRandomTestView,
@@ -22,6 +23,7 @@ app_name = "tests_bank"
 
 urlpatterns = [
     path("categories/", TestCategoryListView.as_view(), name="category-list"),
+    path("security-event/", SecurityEventView.as_view(), name="security-event"),
     path("reading/", ReadingTestListView.as_view(), name="reading-list"),
     path(
         "reading/my-submissions/",

@@ -6,7 +6,7 @@ from celery import shared_task
 
 from accounts.models import UserActivityLog, log_user_activity
 from accounts.services import refund_ai_credit
-from exams.services import fetch_r2_object_bytes
+from exams.services import fetch_r2_object_bytes, validate_audio_bytes
 
 from .models import TestAttempt
 from .services import evaluate_speaking_with_gemini, evaluate_writing_with_openai
@@ -60,6 +60,7 @@ def process_speaking_evaluation(
     attempt = TestAttempt.objects.select_related("test", "user").get(pk=attempt_id)
     try:
         audio_bytes = fetch_r2_object_bytes(audio_key)
+        validate_audio_bytes(audio_bytes, mime_type)
         result = evaluate_speaking_with_gemini(attempt.test.content, audio_bytes, mime_type)
 
         attempt.status = TestAttempt.Status.COMPLETED

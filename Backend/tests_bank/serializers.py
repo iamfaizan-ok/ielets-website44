@@ -130,7 +130,7 @@ class WritingTestPromptSerializer(WritingTestSummarySerializer):
 class WritingSubmissionCreateSerializer(serializers.Serializer):
     task1_response = serializers.CharField(allow_blank=False, trim_whitespace=True)
     task2_response = serializers.CharField(allow_blank=False, trim_whitespace=True)
-    time_spent_seconds = serializers.IntegerField(min_value=0, default=0)
+    time_spent_seconds = serializers.IntegerField(min_value=0, max_value=14400, default=0)
 
     def validate_task1_response(self, value: str) -> str:
         if len(value.split()) < 150:

@@ -22,7 +22,12 @@ Module._resolveFilename = function (request, parent, isMain, options) {
 };
 
 const require = createRequire(import.meta.url);
-require(path.join(distDir, "__tests__", "testBankService.test.js"));
+const testsDir = path.join(distDir, "__tests__");
+for (const file of fs.readdirSync(testsDir).sort()) {
+  if (file.endsWith(".test.js")) {
+    require(path.join(testsDir, file));
+  }
+}
 
 process.on("exit", () => {
   fs.rmSync(distDir, { recursive: true, force: true });

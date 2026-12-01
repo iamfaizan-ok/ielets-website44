@@ -14,7 +14,9 @@ import {
   apiFetch,
   clearTokens,
   getAccessToken,
+  getCachedUser,
   getRefreshToken,
+  setCachedUser,
   setTokens,
 } from "@/lib/apiClient";
 
@@ -70,14 +72,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async () => {
     const token = getAccessToken();
     if (!token) {
+      setCachedUser(null);
       setUser(null);
       setLoading(false);
       return;
     }
     try {
       const profile = await apiFetch<UserProfile>("/accounts/me/");
+      setCachedUser(profile);
       setUser(profile);
     } catch {
+      setCachedUser(null);
       setUser(null);
     } finally {
       setLoading(false);
@@ -95,11 +100,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         active = false;
       };
     }
+
+    const cached = getCachedUser<UserProfile>();
+    if (cached) {
+      Promise.resolve().then(() => {
+        if (active) {
+          setUser(cached);
+          setLoading(false);
+        }
+      });
+    }
+
     apiFetch<UserProfile>("/accounts/me/")
       .then((profile) => {
+        setCachedUser(profile);
         if (active) setUser(profile);
       })
       .catch(() => {
+        setCachedUser(null);
         if (active) setUser(null);
       })
       .finally(() => {
@@ -112,16 +130,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const tokens = await apiFetch<{ access: string; refresh: string }>(
-        "/accounts/login/",
-        {
-          method: "POST",
-          auth: false,
-          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-        }
-      );
+      const tokens = await apiFetch<{
+        access: string;
+        refresh: string;
+        user?: UserProfile;
+      }>("/accounts/login/", {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+      });
       setTokens(tokens.access, tokens.refresh);
-      await refreshUser();
+      if (tokens.user) {
+        setCachedUser(tokens.user);
+        setUser(tokens.user);
+        setLoading(false);
+      } else {
+        await refreshUser();
+      }
     },
     [refreshUser]
   );
@@ -186,6 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ credential }),
     });
     setTokens(res.access, res.refresh);
+    setCachedUser(res.user);
     setUser(res.user);
   }, []);
 
@@ -204,6 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }),
       });
       setTokens(res.access, res.refresh);
+      setCachedUser(res.user);
       setUser(res.user);
     },
     [getGoogleRedirectUri]
@@ -255,6 +282,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ email, otp }),
     });
     setTokens(res.access, res.refresh);
+    setCachedUser(res.user);
     setUser(res.user);
   }, []);
 

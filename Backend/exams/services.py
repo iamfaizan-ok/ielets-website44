@@ -1,6 +1,7 @@
 """Cloudflare R2 presigned uploads, media helpers, Redis test caching, and exam timer checks."""
 
 from datetime import datetime, timedelta, timezone as dt_timezone
+import re
 import time
 import uuid
 
@@ -85,10 +86,37 @@ def generate_r2_presigned_upload_url(
 
 
 def fetch_r2_object_bytes(object_key: str) -> bytes:
-    """Fetches audio bytes directly inside Celery worker without touching Django web RAM."""
+    """Fetches audio bytes (capped at MAX_UPLOAD_BYTES + 1) inside Celery worker."""
     client = get_r2_client()
     obj = client.get_object(Bucket=settings.R2_BUCKET_NAME, Key=object_key)
-    return obj["Body"].read()
+    return obj["Body"].read(MAX_UPLOAD_BYTES + 1)
+
+
+def is_valid_user_audio_key(user_id: int, object_key: str) -> bool:
+    """Rejects path traversal and enforces strict user-scoped UUID audio key format."""
+    return bool(
+        re.fullmatch(rf"speaking/{user_id}/[0-9a-f]{{32}}\.(?:webm|mp3|wav)", object_key)
+    )
+
+
+def validate_audio_bytes(audio_bytes: bytes, mime_type: str) -> None:
+    """Validates non-empty size limit and real audio magic-byte headers."""
+    if not audio_bytes or len(audio_bytes) > MAX_UPLOAD_BYTES:
+        raise ValueError("Audio payload is empty or exceeds 15 MB limit.")
+    if mime_type == "audio/webm":
+        if not audio_bytes.startswith(b"\x1a\x45\xdf\xa3"):
+            raise ValueError("Invalid WebM audio header.")
+    elif mime_type in ("audio/mp3", "audio/mpeg"):
+        if not (
+            audio_bytes.startswith(b"ID3")
+            or audio_bytes[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2", b"\xff\xe3")
+        ):
+            raise ValueError("Invalid MP3 audio header.")
+    elif mime_type == "audio/wav":
+        if not (audio_bytes.startswith(b"RIFF") and audio_bytes[8:12] == b"WAVE"):
+            raise ValueError("Invalid WAV audio header.")
+    else:
+        raise ValueError("Unsupported audio MIME type.")
 
 
 def record_exam_start(user_id: int, test_id: int, duration_minutes: int) -> float:

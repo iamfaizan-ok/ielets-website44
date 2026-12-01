@@ -56,6 +56,8 @@ def get_or_create_google_user(id_info: dict) -> User:
 
     user = User.objects.filter(email=email).first()
     if user is not None:
+        if not user.is_active:
+            return user
         if not user.is_verified:
             user.is_verified = True
         user.google_sub = google_sub

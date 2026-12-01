@@ -1,10 +1,10 @@
 """URL routing for accounts app."""
 
 from django.urls import path
-from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
     ActivityLogListView,
+    AdminResetSessionView,
     AuditedTokenObtainPairView,
     GoogleAuthCallbackView,
     GoogleAuthInitView,
@@ -15,6 +15,7 @@ from .views import (
     ProfileView,
     ResendOTPView,
     SignupView,
+    ThrottledTokenRefreshView,
     VerifyOTPView,
 )
 
@@ -32,7 +33,12 @@ urlpatterns = [
     path("google-auth/", GoogleAuthView.as_view(), name="google-auth"),
     path("google/url/", GoogleAuthInitView.as_view(), name="google-url"),
     path("google/callback/", GoogleAuthCallbackView.as_view(), name="google-callback"),
-    path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
+    path("token/refresh/", ThrottledTokenRefreshView.as_view(), name="token-refresh"),
     path("me/", ProfileView.as_view(), name="profile"),
     path("activity/", ActivityLogListView.as_view(), name="activity"),
+    path(
+        "admin/reset-session/<int:user_id>/",
+        AdminResetSessionView.as_view(),
+        name="admin-reset-session",
+    ),
 ]
