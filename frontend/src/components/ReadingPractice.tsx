@@ -90,7 +90,7 @@ export function ReadingPractice({
         (answers[q.id] ?? "").trim().toLowerCase() === q.answer.toLowerCase()
     ).length;
     const pct = Math.round((correctCount / passage.questions.length) * 100);
-    markTodayPracticed("bandora_reading_tracker");
+    markTodayPracticed();
     onComplete?.(pct);
   }
 

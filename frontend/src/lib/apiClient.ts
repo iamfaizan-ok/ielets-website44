@@ -136,7 +136,7 @@ export async function apiFetch<T>(
     }
     throw new ApiError(
       503,
-      "Unable to reach the Bandora API server. Please check that the backend is online."
+      "Unable to reach the PRIME IELTS COLLEGE API server. Please check that the backend is online."
     );
   }
 

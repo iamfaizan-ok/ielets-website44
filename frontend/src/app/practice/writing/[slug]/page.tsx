@@ -6,7 +6,7 @@ import { DbWritingRunner } from "@/components/DbWritingRunner";
 import { Footer } from "@/components/CtaFooter";
 
 export const metadata: Metadata = {
-  title: "Writing Test Workspace — Bandora",
+  title: "Writing Test Workspace — PRIME IELTS COLLEGE",
   description: "Timed IELTS Writing Task 1 & Task 2 workspace with sample answer comparison.",
 };
 

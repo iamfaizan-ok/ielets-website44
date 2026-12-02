@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Minimize2,
   ShieldAlert,
 } from "lucide-react";
+import { useGlobalLoading } from "./BrandLoadingOverlay";
 import { useExamGuard } from "@/lib/useExamGuard";
 import {
   fetchReadingTestDetail,
@@ -34,7 +36,8 @@ const OPTION_VARIANT_STYLES = {
 };
 
 export function DbReadingRunner({ slug }: { slug: string }) {
-  const draftKey = `bandora_reading_draft_${slug}`;
+  const { user } = useAuth();
+  const draftKey = `bandora_reading_draft_${user?.id ?? "anon"}_${slug}`;
   const [test, setTest] = useState<ReadingTestDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -48,6 +51,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
   const [result, setResult] = useState<ReadingSubmitResponse | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
+  useGlobalLoading("reading-runner", loading || submitting || aiLoading);
   const examGuard = useExamGuard({
     testSlug: slug,
     module: "reading",
@@ -112,7 +116,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
         time_spent_seconds: spent,
       });
       setResult(res);
-      markTodayPracticed("bandora_reading_tracker");
+      markTodayPracticed();
       try {
         localStorage.removeItem(draftKey);
       } catch {
@@ -281,7 +285,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                 </p>
               )}
             </div>
-            <div className="space-y-3.5 text-sm leading-relaxed text-ink">
+            <div className="space-y-4 text-base leading-relaxed text-ink">
               {(activePassage.body_paragraphs || []).map((para, idx) => (
                 <p key={idx}>
                   {para.label && (

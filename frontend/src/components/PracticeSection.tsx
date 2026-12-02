@@ -20,16 +20,16 @@ export function PracticeSection() {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        {/* Left Dark Forest Card — Speaking */}
+        {/* Left Dark Crimson Card — Speaking */}
         <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl bg-forest p-7 text-white sm:p-8">
           <div>
-            <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+            <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
               Speaking
             </span>
             <h3 className="mt-4 font-serif text-2xl font-semibold sm:text-3xl">
               A safe space to speak up.
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-emerald-100/80">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
               Practice speaking aloud without pressure and get instant fluency
               and pronunciation cues.
             </p>
@@ -38,7 +38,7 @@ export function PracticeSection() {
           <div className="mt-8 rounded-2xl bg-forest-dark/80 p-4 border border-white/10">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-crimson text-white">
                   <Mic className="h-4 w-4" />
                 </span>
                 <div className="flex items-center gap-1" aria-hidden="true">
@@ -46,12 +46,12 @@ export function PracticeSection() {
                     <span
                       key={i}
                       style={{ height: `${h}px` }}
-                      className="w-1 rounded-full bg-emerald-300/80"
+                      className="w-1 rounded-full bg-white/70"
                     />
                   ))}
                 </div>
               </div>
-              <span className="text-xs font-medium text-emerald-200/80">
+              <span className="text-xs font-medium text-slate-300">
                 02:00
               </span>
             </div>

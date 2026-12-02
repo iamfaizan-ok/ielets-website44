@@ -1,19 +1,32 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cream: #faf8f4;
-  --color-cream-dark: #f2eee6;
+  --color-cream: #f5f7fa;
+  --color-cream-dark: #ebeff5;
   --color-surface: #ffffff;
-  --color-forest: #113b30;
-  --color-forest-dark: #0b2921;
-  --color-amber: #e8822a;
-  --color-amber-hover: #d4711c;
-  --color-ink: #16231f;
-  --color-muted: #5e6b66;
-  --color-border: #e6e1d6;
+  --color-forest: #c41e2e;
+  --color-forest-dark: #991623;
+  --color-crimson: #c41e2e;
+  --color-crimson-hover: #991623;
+  --color-navy: #0e2b5c;
+  --color-amber: #eab308;
+  --color-amber-hover: #ca8a04;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-border: rgba(196, 30, 46, 0.16);
 
   --font-serif: var(--font-serif), Georgia, serif;
   --font-sans: var(--font-sans), system-ui, sans-serif;
+}
+
+html {
+  font-size: clamp(15px, 0.2vw + 14.4px, 16.5px);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -29,4 +42,17 @@ body {
 
 .animate-otp-shake {
   animation: otp-shake 0.35s ease-in-out;
+}
+
+@keyframes logo-trace {
+  0% {
+    stroke-dashoffset: 320;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-logo-trace {
+  animation: logo-trace 1.5s linear infinite;
 }

@@ -2,8 +2,22 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search, Star } from "lucide-react";
-import type { PaginatedTestsResponse } from "@/services/testBankService";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Search,
+  Star,
+} from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import {
+  fetchTestCategories,
+  type PaginatedTestsResponse,
+  type TestCategoryDto,
+} from "@/services/testBankService";
+import { useGlobalLoading } from "./BrandLoadingOverlay";
 import { WritingTracker } from "./WritingTracker";
 
 const PAGE_SIZE = 15;
@@ -36,6 +50,7 @@ export function TestBankLibrary<T extends LibraryTestItem>({
   loadErrorMessage,
   searchInputId,
   baseHref,
+  moduleType,
   initialQuery = "",
   fetcher,
   renderSubtitle,
@@ -51,6 +66,7 @@ export function TestBankLibrary<T extends LibraryTestItem>({
   loadErrorMessage: string;
   searchInputId: string;
   baseHref: string;
+  moduleType?: "reading" | "writing";
   initialQuery?: string;
   fetcher: (params: {
     category?: string;
@@ -61,19 +77,46 @@ export function TestBankLibrary<T extends LibraryTestItem>({
   renderSubtitle: (item: T) => string;
   footerSlot?: ReactNode;
 }) {
+  const { user } = useAuth();
   const [selectedBook, setSelectedBook] = useState<string>("All");
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [appliedQuery, setAppliedQuery] = useState(initialQuery);
   const [page, setPage] = useState(1);
 
   const [data, setData] = useState<PaginatedTestsResponse<T> | null>(null);
+  const [categoryStats, setCategoryStats] = useState<Record<string, TestCategoryDto>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useGlobalLoading("test-bank-search", loading);
 
   useEffect(() => {
     let active = true;
+    fetchTestCategories(moduleType)
+      .then((cats) => {
+        if (!active) return;
+        const map: Record<string, TestCategoryDto> = {};
+        for (const c of cats) {
+          map[c.slug] = c;
+        }
+        setCategoryStats(map);
+      })
+      .catch(() => {
+        if (active) setCategoryStats({});
+      });
+    return () => {
+      active = false;
+    };
+  }, [moduleType, user?.id]);
+
+  useEffect(() => {
+    let active = true;
+    const isCompletedTab = selectedBook === "Completed Tests";
     const categorySlug =
-      selectedBook === "All" ? "all" : toBookSlug(selectedBook);
+      selectedBook === "All"
+        ? "all"
+        : isCompletedTab
+          ? "completed"
+          : toBookSlug(selectedBook);
 
     Promise.resolve().then(() => {
       if (active) {
@@ -86,7 +129,7 @@ export function TestBankLibrary<T extends LibraryTestItem>({
       category: categorySlug,
       page,
       search: appliedQuery,
-      pageSize: PAGE_SIZE,
+      pageSize: isCompletedTab ? 50 : PAGE_SIZE,
     })
       .then((res) => {
         if (active) setData(res);
@@ -103,13 +146,27 @@ export function TestBankLibrary<T extends LibraryTestItem>({
     return () => {
       active = false;
     };
-  }, [selectedBook, page, appliedQuery, fetcher, loadErrorMessage]);
+  }, [selectedBook, page, appliedQuery, fetcher, loadErrorMessage, user?.id]);
 
+  const isCompletedTab = selectedBook === "Completed Tests";
   const activeSeries = seriesList.find((s) => s.name === selectedBook);
+  const completedCount = Object.values(categoryStats).reduce(
+    (sum, cat) => sum + (cat.solved_tests ?? 0),
+    0
+  );
+  const totalModuleTests = Object.values(categoryStats).reduce(
+    (sum, cat) => sum + (cat.total_tests ?? 0),
+    0
+  );
+  const completedProgressPercent =
+    totalModuleTests > 0
+      ? Math.min(100, Math.round((completedCount / totalModuleTests) * 1000) / 10)
+      : 0;
+  const activePageSize = isCompletedTab ? 50 : PAGE_SIZE;
   const totalCount = data?.count ?? 0;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const startItem = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const endItem = Math.min(page * PAGE_SIZE, totalCount);
+  const totalPages = Math.max(1, Math.ceil(totalCount / activePageSize));
+  const startItem = totalCount === 0 ? 0 : (page - 1) * activePageSize + 1;
+  const endItem = Math.min(page * activePageSize, totalCount);
 
   function selectBook(name: string) {
     setSelectedBook(name);
@@ -146,34 +203,116 @@ export function TestBankLibrary<T extends LibraryTestItem>({
 
         {seriesList.map((series) => {
           const active = selectedBook === series.name;
+          const catSlug = toBookSlug(series.name);
+          const stat = categoryStats[catSlug];
+          const progressPercent = Math.min(
+            100,
+            Math.max(0, stat?.progress_percent ?? 0)
+          );
+          const solved = stat?.solved_tests ?? 0;
+          const total = stat?.total_tests ?? 0;
           return (
             <button
               key={series.name}
               type="button"
               onClick={() => selectBook(series.name)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              title={
+                total > 0
+                  ? `${solved} / ${total} completed (${progressPercent}%)`
+                  : series.name
+              }
+              className={`relative overflow-hidden inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                 active
                   ? "border-forest bg-forest text-white"
                   : "border-border bg-surface text-ink hover:bg-cream-dark"
               }`}
             >
-              {series.name}
-              {series.featured && (
-                <Star
-                  className={`h-3 w-3 ${
-                    active ? "fill-amber text-amber" : "fill-forest/80 text-forest"
-                  }`}
-                />
-              )}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 left-0 ${
+                  active
+                    ? "bg-forest-dark"
+                    : "bg-forest/20"
+                } ${
+                  progressPercent > 0 && progressPercent < 100
+                    ? active
+                      ? "border-r border-white/45"
+                      : "border-r border-forest/50"
+                    : ""
+                }`}
+                style={{
+                  width: `${progressPercent}%`,
+                  transition: "width 0.3s ease",
+                }}
+              />
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {series.name}
+                {series.featured && (
+                  <Star
+                    className={`h-3 w-3 ${
+                      active ? "fill-amber text-amber" : "fill-forest/80 text-forest"
+                    }`}
+                  />
+                )}
+              </span>
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => selectBook("Completed Tests")}
+          title={
+            totalModuleTests > 0
+              ? `${completedCount} / ${totalModuleTests} completed (${completedProgressPercent}%)`
+              : `${completedCount} completed`
+          }
+          className={`relative overflow-hidden inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors sm:ml-auto ${
+            isCompletedTab
+              ? "border-forest bg-forest text-white"
+              : "border-border bg-surface text-ink hover:bg-cream-dark"
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 left-0 ${
+              isCompletedTab ? "bg-forest-dark" : "bg-forest/20"
+            } ${
+              completedProgressPercent > 0 && completedProgressPercent < 100
+                ? isCompletedTab
+                  ? "border-r border-white/45"
+                  : "border-r border-forest/50"
+                : ""
+            }`}
+            style={{
+              width: `${completedProgressPercent}%`,
+              transition: "width 0.3s ease",
+            }}
+          />
+          <span className="relative z-10 inline-flex items-center gap-1.5">
+            <CheckCircle2
+              className={`h-3.5 w-3.5 ${
+                isCompletedTab ? "text-white" : "text-forest"
+              }`}
+            />
+            Completed Tests
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                isCompletedTab
+                  ? "bg-white/20 text-white"
+                  : "bg-forest/15 text-forest"
+              }`}
+            >
+              {completedCount}
+            </span>
+          </span>
+        </button>
       </div>
 
       {/* Filters + Practice Track aligned level with All Test Series card */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <aside className="lg:col-span-3 space-y-5">
-          <div className="rounded-3xl border border-border bg-surface p-5">
+          <div className="rounded-3xl border border-forest/15 bg-surface p-5">
             <h2 className="font-serif text-xl font-semibold text-ink">Filters</h2>
             <form
               onSubmit={(e) => {
@@ -209,18 +348,18 @@ export function TestBankLibrary<T extends LibraryTestItem>({
               </p>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-amber py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-hover"
+                className="w-full rounded-xl bg-forest py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-forest-dark"
               >
                 Filter
               </button>
             </form>
           </div>
 
-          <WritingTracker storageKey={trackerStorageKey} />
+          <WritingTracker storageKey={trackerStorageKey} moduleType={moduleType} />
         </aside>
 
         <div className="lg:col-span-9">
-          <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
+          <div className="rounded-3xl border border-forest/15 bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-medium text-muted">
                 Showing:{" "}
@@ -232,9 +371,9 @@ export function TestBankLibrary<T extends LibraryTestItem>({
                     ({startItem}–{endItem} of {totalCount})
                   </span>
                 )}
-                {!loading && (data?.cooldown_hidden_count ?? 0) > 0 && (
+                {!loading && !isCompletedTab && (data?.cooldown_hidden_count ?? 0) > 0 && (
                   <span className="ml-2 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-forest">
-                    {data?.cooldown_hidden_count} solved in 25-test cooldown
+                    {data?.cooldown_hidden_count} completed (in Completed Tests)
                   </span>
                 )}
               </p>
@@ -268,10 +407,18 @@ export function TestBankLibrary<T extends LibraryTestItem>({
 
             <div className="mt-3">
               <h2 className="font-serif text-xl font-semibold text-ink sm:text-2xl">
-                {activeSeries ? activeSeries.name : allSeriesTitle}
+                {isCompletedTab
+                  ? "Completed Tests"
+                  : activeSeries
+                    ? activeSeries.name
+                    : allSeriesTitle}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                {activeSeries ? activeSeries.description : allSeriesDescription}
+                {isCompletedTab
+                  ? "All tests you have already submitted in this module. Click Retake on any card to practise it again."
+                  : activeSeries
+                    ? activeSeries.description
+                    : allSeriesDescription}
               </p>
             </div>
 
@@ -296,7 +443,11 @@ export function TestBankLibrary<T extends LibraryTestItem>({
             ) : !data || data.results.length === 0 ? (
               <div className="mt-5 rounded-2xl border border-dashed border-border bg-cream/40 px-6 py-10 text-center">
                 <p className="font-serif text-base font-semibold text-ink">
-                  {emptyMessage}
+                  {isCompletedTab
+                    ? user
+                      ? "You haven't completed any tests in this module yet."
+                      : "Sign in to view your completed tests and retake history."
+                    : emptyMessage}
                 </p>
                 <button
                   type="button"
@@ -308,32 +459,36 @@ export function TestBankLibrary<T extends LibraryTestItem>({
                   }}
                   className="mt-3 inline-flex rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold text-ink hover:bg-cream-dark"
                 >
-                  Reset Filters
+                  {isCompletedTab ? "Browse Available Tests" : "Reset Filters"}
                 </button>
               </div>
             ) : (
               <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 {data.results.map((test) => (
-                  <article
+                  <Link
                     key={test.id}
-                    className="flex flex-col justify-between rounded-2xl border border-border bg-cream/40 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                    href={`${baseHref}/${encodeURIComponent(test.slug)}`}
+                    className="group flex items-start justify-between gap-3 rounded-2xl border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-forest hover:shadow-xs"
                   >
-                    <div>
-                      <h3 className="text-sm font-bold leading-snug text-forest">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold leading-snug text-ink group-hover:text-forest transition-colors">
                         {test.title}
                       </h3>
-                      <p className="mt-1.5 text-[11px] text-muted">
+                      <p className="mt-1.5 text-xs text-muted">
                         {renderSubtitle(test)}
                       </p>
                     </div>
-
-                    <Link
-                      href={`${baseHref}/${encodeURIComponent(test.slug)}`}
-                      className="mt-4 block w-full rounded-xl bg-forest py-2 text-center text-xs font-bold text-white transition-colors hover:bg-forest-dark"
-                    >
-                      Give Test
-                    </Link>
-                  </article>
+                    {isCompletedTab ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-forest/30 bg-forest/10 px-2.5 py-1.5 text-[11px] font-bold text-forest transition-colors group-hover:bg-forest group-hover:text-white">
+                        <RotateCcw className="h-3 w-3" />
+                        Retake
+                      </span>
+                    ) : (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-cream text-muted transition-colors group-hover:border-forest/30 group-hover:bg-forest/10 group-hover:text-forest">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    )}
+                  </Link>
                 ))}
               </div>
             )}

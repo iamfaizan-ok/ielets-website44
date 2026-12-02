@@ -1,0 +1,457 @@
+[
+  {
+    "title": "Cambridge General Reading Test 4",
+    "duration_minutes": 60,
+    "passages": [
+      {
+        "passage_number": 1,
+        "heading": "MetroLink Commuter Pass & Station Guide",
+        "subheading": "Fares, bicycle carriage rules, and lost property procedures for daily passengers",
+        "body_paragraphs": [
+          {
+            "label": "A",
+            "text": "MetroLink SmartCards can be purchased at any staffed ticket window or online for a £5 refundable deposit. Registering your card online protects your remaining balance if the card is lost or stolen, allowing instant transfer to a replacement card within 24 hours."
+          },
+          {
+            "label": "B",
+            "text": "Off-peak fares apply after 09:30 on weekdays and all day on weekends and public holidays, offering a 30 percent discount compared with morning peak tickets. Passengers tapping in before 09:30 are charged the standard peak rate for that journey."
+          },
+          {
+            "label": "C",
+            "text": "Folding bicycles are welcome on all trains at any hour provided they are folded prior to passing through ticket barriers. Full-size non-folding bicycles may only be carried on weekday trains between 10:00 and 15:30 or after 19:00."
+          },
+          {
+            "label": "D",
+            "text": "Quiet Carriages—marked with purple window decals at the front and rear of every six-car train—ask travellers to set phones to silent and avoid voice calls. Headphones may be worn as long as audio is inaudible to neighbouring seats."
+          },
+          {
+            "label": "E",
+            "text": "Items left on trains are held at Central Terminus Lost Property for twenty-eight days. To claim a lost item, complete the online description form and bring photo ID plus the £3 handling fee when collecting."
+          }
+        ],
+        "questions": [
+          {
+            "number": "1",
+            "type": "tfng",
+            "prompt": "MetroLink SmartCards require a non-refundable £5 purchase fee."
+          },
+          {
+            "number": "2",
+            "type": "tfng",
+            "prompt": "Registering a SmartCard online lets you transfer your balance if it is stolen."
+          },
+          {
+            "number": "3",
+            "type": "tfng",
+            "prompt": "Off-peak discounts apply all day on Saturdays and Sundays."
+          },
+          {
+            "number": "4",
+            "type": "tfng",
+            "prompt": "MetroLink offers free travel for passengers aged over seventy."
+          },
+          {
+            "number": "5",
+            "type": "mcq",
+            "prompt": "What discount do off-peak fares offer compared with morning peak tickets?",
+            "options": [
+              "15 percent",
+              "20 percent",
+              "30 percent",
+              "45 percent"
+            ]
+          },
+          {
+            "number": "6",
+            "type": "mcq",
+            "prompt": "When are full-size non-folding bicycles banned on weekday trains?",
+            "options": [
+              "Between 10:00 and 15:30",
+              "After 19:00",
+              "During morning and evening peak hours",
+              "All day Sunday"
+            ]
+          },
+          {
+            "number": "7",
+            "type": "matching_headings",
+            "prompt": "Which section explains Quiet Carriage etiquette?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "8",
+            "type": "matching_headings",
+            "prompt": "Which section details how to recover forgotten belongings?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "9",
+            "type": "fill_blank",
+            "prompt": "Quiet Carriages are marked with _______ window decals. (ONE WORD)"
+          },
+          {
+            "number": "10",
+            "type": "fill_blank",
+            "prompt": "Lost items are stored at Central Terminus for _______ days. (ONE WORD/HYPHENATED)"
+          },
+          {
+            "number": "11",
+            "type": "fill_blank",
+            "prompt": "Collecting a claimed item requires photo ID and a _______ handling fee. (AMOUNT)"
+          },
+          {
+            "number": "12",
+            "type": "short_answer",
+            "prompt": "Before what time must folding bicycles be folded at stations?"
+          },
+          {
+            "number": "13",
+            "type": "ynng",
+            "prompt": "Headphones are allowed in Quiet Carriages if neighbours cannot hear the sound."
+          }
+        ]
+      },
+      {
+        "passage_number": 2,
+        "heading": "City Council Home Insulation & Heat Pump Grant",
+        "subheading": "Eligibility criteria, approved installers, and application timeline for homeowners",
+        "body_paragraphs": [
+          {
+            "label": "A",
+            "text": "The Green Homes Grant covers up to 75 percent of loft insulation and air-source heat pump installation costs for properties built before 1995. Private landlords and owner-occupiers may apply for up to £6,000 per dwelling, provided the home holds a valid Energy Performance Certificate (EPC) rated D or lower."
+          },
+          {
+            "label": "B",
+            "text": "All work must be carried out by a TrustMark-registered contractor listed on the Council Directory. Quotes from unregistered tradespeople cannot be reimbursed retroactively once installation begins."
+          },
+          {
+            "label": "C",
+            "text": "Applicants first book a free 45-minute home survey through the online portal. Within ten working days of the survey, the Council issues a formal voucher valid for ninety calendar days."
+          },
+          {
+            "label": "D",
+            "text": "Once installation is complete, the contractor uploads photographic evidence and the updated EPC certificate. Grant funds are paid directly to the contractor within fourteen days, leaving the homeowner to settle only the remaining 25 percent balance."
+          },
+          {
+            "label": "E",
+            "text": "Homes located in designated Conservation Areas may require planning clearance before mounting external heat-pump units on street-facing walls; our helpline advisers can check your postcode before you apply."
+          }
+        ],
+        "questions": [
+          {
+            "number": "14",
+            "type": "tfng",
+            "prompt": "Properties built in 2005 are eligible for the Green Homes Grant."
+          },
+          {
+            "number": "15",
+            "type": "tfng",
+            "prompt": "Private landlords can apply for up to £6,000 per dwelling."
+          },
+          {
+            "number": "16",
+            "type": "tfng",
+            "prompt": "Homeowners can claim reimbursement after hiring an unregistered builder."
+          },
+          {
+            "number": "17",
+            "type": "tfng",
+            "prompt": "The Council pays for temporary hotel accommodation during heat-pump installation."
+          },
+          {
+            "number": "18",
+            "type": "mcq",
+            "prompt": "What EPC rating must a dwelling have to qualify?",
+            "options": [
+              "A or B",
+              "C or higher",
+              "D or lower",
+              "Any rating"
+            ]
+          },
+          {
+            "number": "19",
+            "type": "mcq",
+            "prompt": "How long is the formal grant voucher valid after issue?",
+            "options": [
+              "30 days",
+              "60 days",
+              "90 calendar days",
+              "180 days"
+            ]
+          },
+          {
+            "number": "20",
+            "type": "matching_headings",
+            "prompt": "Which section explains how contractor payments are processed after completion?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "21",
+            "type": "matching_headings",
+            "prompt": "Which section mentions extra rules for historic Conservation Areas?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "22",
+            "type": "fill_blank",
+            "prompt": "Installers must be _______-registered contractors on the Council Directory. (ONE WORD)"
+          },
+          {
+            "number": "23",
+            "type": "fill_blank",
+            "prompt": "Applicants first book a free _______-minute home survey. (NUMBER)"
+          },
+          {
+            "number": "24",
+            "type": "fill_blank",
+            "prompt": "Vouchers are issued within _______ working days of the survey. (ONE WORD)"
+          },
+          {
+            "number": "25",
+            "type": "short_answer",
+            "prompt": "What percentage of the cost does the homeowner pay after the grant is applied?"
+          },
+          {
+            "number": "26",
+            "type": "ynng",
+            "prompt": "Grant funds are transferred directly into the homeowner personal bank account."
+          }
+        ]
+      },
+      {
+        "passage_number": 3,
+        "heading": "Rooftop Beekeeping: Ecology & Honey Production",
+        "subheading": "Why city hives often thrive alongside wild pollinators—when managed responsibly",
+        "body_paragraphs": [
+          {
+            "label": "A",
+            "text": "Over the past decade, hotels, office towers, and community centres from London to Tokyo have installed wooden beehives on flat rooftops. Surprisingly, urban honeybees frequently outperform rural colonies because city parks bloom sequentially from February crocuses to late-autumn ivy, avoiding agricultural pesticide sprays."
+          },
+          {
+            "label": "B",
+            "text": "Even so, ecologists warn against overcrowding cities with managed honeybee hives. A single honeybee colony houses up to 50,000 foragers that can outcompete solitary mason bees and native bumblebees for scarce nectar if hive density grows too high."
+          },
+          {
+            "label": "C",
+            "text": "Responsible rooftop apiarists therefore pair each hive installation with native wildflower planter boxes and shallow pebble water dishes, ensuring both honeybees and wild insects find abundant pollen and hydration."
+          },
+          {
+            "label": "D",
+            "text": "Inexperienced keepers also face swarm management duties every May and June. Regular ten-day frame inspections allow keepers to spot queen cells early and split crowded colonies before swarms settle on nearby streetlamp posts."
+          },
+          {
+            "label": "E",
+            "text": "Certification courses run by municipal beekeeping guilds teach protective suit fitting, Varroa mite monitoring, and hygienic honey extraction, helping hobbyists turn rooftop spaces into educational biodiversity hubs."
+          }
+        ],
+        "questions": [
+          {
+            "number": "27",
+            "type": "tfng",
+            "prompt": "City parks provide flowering plants across a longer seasonal window than many farms."
+          },
+          {
+            "number": "28",
+            "type": "tfng",
+            "prompt": "Urban honeybees suffer higher pesticide exposure than rural colonies."
+          },
+          {
+            "number": "29",
+            "type": "tfng",
+            "prompt": "Too many managed honeybee hives can reduce nectar for native bumblebees."
+          },
+          {
+            "number": "30",
+            "type": "tfng",
+            "prompt": "Tokyo bans rooftop beehives on buildings taller than ten storeys."
+          },
+          {
+            "number": "31",
+            "type": "mcq",
+            "prompt": "Roughly how many foragers can a single honeybee colony house?",
+            "options": [
+              "Up to 5,000",
+              "Up to 15,000",
+              "Up to 50,000",
+              "Up to 150,000"
+            ]
+          },
+          {
+            "number": "32",
+            "type": "mcq",
+            "prompt": "How often should keepers inspect frames during May and June?",
+            "options": [
+              "Every day",
+              "Every ten days",
+              "Once a month",
+              "Twice a year"
+            ]
+          },
+          {
+            "number": "33",
+            "type": "matching_headings",
+            "prompt": "Which paragraph explains practical steps to support wild insects alongside hives?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "34",
+            "type": "matching_headings",
+            "prompt": "Which paragraph outlines training for new urban beekeepers?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "35",
+            "type": "fill_blank",
+            "prompt": "City parks provide late-autumn blooms such as _______. (ONE WORD)"
+          },
+          {
+            "number": "36",
+            "type": "fill_blank",
+            "prompt": "Managed hives can outcompete solitary _______ bees for nectar. (ONE WORD)"
+          },
+          {
+            "number": "37",
+            "type": "fill_blank",
+            "prompt": "Inspecting frames early helps keepers spot _______ cells before swarming. (ONE WORD)"
+          },
+          {
+            "number": "38",
+            "type": "short_answer",
+            "prompt": "Which parasite do certification courses teach hobbyists to monitor?"
+          },
+          {
+            "number": "39",
+            "type": "ynng",
+            "prompt": "Installing rooftop hives guarantees higher wild bumblebee populations automatically."
+          },
+          {
+            "number": "40",
+            "type": "fill_blank",
+            "prompt": "Shallow _______ water dishes provide hydration for bees on rooftops. (ONE WORD)"
+          }
+        ]
+      }
+    ],
+    "answer_key": {
+      "1": "FALSE",
+      "2": "TRUE",
+      "3": "TRUE",
+      "4": "NOT GIVEN",
+      "5": "30 percent",
+      "6": "During morning and evening peak hours",
+      "7": "D",
+      "8": "E",
+      "9": "purple",
+      "10": "twenty-eight",
+      "11": "£3|3 pounds",
+      "12": "passing through ticket barriers|ticket barriers",
+      "13": "YES",
+      "14": "FALSE",
+      "15": "TRUE",
+      "16": "FALSE",
+      "17": "NOT GIVEN",
+      "18": "D or lower",
+      "19": "90 calendar days",
+      "20": "D",
+      "21": "E",
+      "22": "TrustMark",
+      "23": "45",
+      "24": "ten",
+      "25": "25%|25 percent",
+      "26": "NO",
+      "27": "TRUE",
+      "28": "FALSE",
+      "29": "TRUE",
+      "30": "NOT GIVEN",
+      "31": "Up to 50,000",
+      "32": "Every ten days",
+      "33": "C",
+      "34": "E",
+      "35": "ivy",
+      "36": "mason",
+      "37": "queen",
+      "38": "Varroa mite|Varroa mites|Varroa",
+      "39": "NO",
+      "40": "pebble"
+    },
+    "explanations": {
+      "1": "Paragraph A states the £5 deposit is refundable.",
+      "2": "Paragraph A explains registering protects your balance for transfer within 24 hours.",
+      "3": "Paragraph B states off-peak fares apply all day on weekends.",
+      "4": "The guide does not mention senior citizen concessions.",
+      "5": "Paragraph B specifies a 30 percent discount.",
+      "6": "Paragraph C allows them only 10:00-15:30 or after 19:00 on weekdays.",
+      "7": "Paragraph D covers Quiet Carriages and silent phones.",
+      "8": "Paragraph E explains Central Terminus Lost Property.",
+      "9": "Paragraph D specifies purple window decals.",
+      "10": "Paragraph E states twenty-eight days.",
+      "11": "Paragraph E specifies a £3 handling fee.",
+      "12": "Paragraph C requires folding prior to passing through ticket barriers.",
+      "13": "Paragraph D allows headphones if audio is inaudible to neighbouring seats.",
+      "14": "Paragraph A limits eligibility to properties built before 1995.",
+      "15": "Paragraph A includes private landlords and owner-occupiers up to £6,000.",
+      "16": "Paragraph B states quotes from unregistered tradespeople cannot be reimbursed retroactively.",
+      "17": "The notice does not mention hotel accommodation.",
+      "18": "Paragraph A specifies an EPC rated D or lower.",
+      "19": "Paragraph C states the voucher is valid for ninety calendar days.",
+      "20": "Paragraph D covers uploading evidence and paying the contractor within 14 days.",
+      "21": "Paragraph E explains planning clearance in Conservation Areas.",
+      "22": "Paragraph B requires TrustMark-registered contractors.",
+      "23": "Paragraph C specifies a free 45-minute home survey.",
+      "24": "Paragraph C states within ten working days.",
+      "25": "Paragraph D states the remaining 25 percent balance.",
+      "26": "Paragraph D states grant funds are paid directly to the contractor.",
+      "27": "Paragraph A notes city parks bloom sequentially from February crocuses to late-autumn ivy.",
+      "28": "Paragraph A states city hives avoid agricultural pesticide sprays.",
+      "29": "Paragraph B warns managed colonies can outcompete native bumblebees for scarce nectar.",
+      "30": "Paragraph A mentions Tokyo, not building height bans.",
+      "31": "Paragraph B states up to 50,000 foragers.",
+      "32": "Paragraph D recommends regular ten-day frame inspections.",
+      "33": "Paragraph C describes native wildflower planter boxes and pebble water dishes.",
+      "34": "Paragraph E covers certification courses by municipal beekeeping guilds.",
+      "35": "Paragraph A mentions late-autumn ivy.",
+      "36": "Paragraph B refers to solitary mason bees.",
+      "37": "Paragraph D mentions spotting queen cells early.",
+      "38": "Paragraph E cites Varroa mite monitoring.",
+      "39": "Paragraph B warns overcrowding with honeybees can outcompete native bumblebees.",
+      "40": "Paragraph C mentions shallow pebble water dishes."
+    }
+  }
+]

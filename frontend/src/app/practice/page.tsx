@@ -5,7 +5,7 @@ import { PracticeHub } from "@/components/PracticeHub";
 import { Footer } from "@/components/CtaFooter";
 
 export const metadata: Metadata = {
-  title: "Practice & Mock Tests Hub — Bandora",
+  title: "Practice & Mock Tests Hub — PRIME IELTS COLLEGE",
   description:
     "Browse all 7 IELTS Reading and Writing test series with live category counts, search, and pagination.",
 };

@@ -34,13 +34,60 @@ class TestCategoryListView(generics.ListAPIView):
     serializer_class = TestCategorySerializer
 
     def list(self, request, *args, **kwargs):
-        cache_key = "tests_bank:categories_v1"
-        cached = cache.get(cache_key)
-        if cached is not None:
-            return Response(cached, status=status.HTTP_200_OK)
-        response = super().list(request, *args, **kwargs)
-        cache.set(cache_key, response.data, timeout=60)
-        return response
+        queryset = self.filter_queryset(self.get_queryset())
+        base_categories = list(self.get_serializer(queryset, many=True).data)
+
+        module = (request.query_params.get("module") or "").strip().lower()
+        reading_solved = {}
+        writing_solved = {}
+        if request.user and request.user.is_authenticated:
+            if module in ("", "reading"):
+                reading_solved = {
+                    row["reading_test__category_id"]: row["cnt"]
+                    for row in ReadingSubmission.objects.filter(
+                        user=request.user, reading_test__is_published=True
+                    )
+                    .values("reading_test__category_id")
+                    .annotate(cnt=Count("reading_test_id", distinct=True))
+                }
+            if module in ("", "writing"):
+                writing_solved = {
+                    row["writing_test__category_id"]: row["cnt"]
+                    for row in WritingSubmission.objects.filter(
+                        user=request.user, writing_test__is_published=True
+                    )
+                    .values("writing_test__category_id")
+                    .annotate(cnt=Count("writing_test_id", distinct=True))
+                }
+
+        enriched = []
+        for cat in base_categories:
+            cat_id = cat["id"]
+            if module == "reading":
+                total_tests = int(cat.get("reading_count") or 0)
+                solved_tests = int(reading_solved.get(cat_id, 0))
+            elif module == "writing":
+                total_tests = int(cat.get("writing_count") or 0)
+                solved_tests = int(writing_solved.get(cat_id, 0))
+            else:
+                total_tests = int(cat.get("reading_count") or 0) + int(
+                    cat.get("writing_count") or 0
+                )
+                solved_tests = int(reading_solved.get(cat_id, 0)) + int(
+                    writing_solved.get(cat_id, 0)
+                )
+            progress_percent = (
+                round((solved_tests / total_tests) * 100, 1) if total_tests > 0 else 0.0
+            )
+            enriched.append(
+                {
+                    **cat,
+                    "total_tests": total_tests,
+                    "solved_tests": solved_tests,
+                    "progress_percent": progress_percent,
+                }
+            )
+        return Response(enriched, status=status.HTTP_200_OK)
 
     def get_queryset(self):
         return (
@@ -61,9 +108,9 @@ class TestCategoryListView(generics.ListAPIView):
 
 
 def _filter_tests(qs, params):
-    category = (params.get("category") or "").strip()
+    category = (params.get("category") or "").strip().lower()
     search = (params.get("search") or "").strip()
-    if category and category != "all":
+    if category and category not in ("all", "completed"):
         qs = qs.filter(category__slug=category)
     if search:
         q_filter = Q(title__icontains=search) | Q(category__name__icontains=search)
@@ -108,26 +155,47 @@ def _get_cooldown_writing_test_ids(user, limit: int = 25, category_id: int | Non
 
 
 def _apply_cooldown_and_solved_last(qs, user, submission_model, test_field: str, query_params):
-    """Applies category/search filters, 25-test cooldown exclusion, and solved-at-end ordering."""
+    """Applies category/search filters, hiding completed tests from regular lists or showing them under 'completed'."""
+    category = (query_params.get("category") or "").strip().lower()
     qs = _filter_tests(qs, query_params)
     hidden_count = 0
-    if user.is_authenticated:
-        cooldown_ids = _get_cooldown_test_ids(submission_model, test_field, user, limit=25)
-        if cooldown_ids:
-            hidden_count = qs.filter(id__in=cooldown_ids).count()
-            qs = qs.exclude(id__in=cooldown_ids)
-        qs = qs.annotate(
-            last_submitted=Max(
-                "submissions__created_at",
-                filter=Q(submissions__user=user),
-            )
-        ).order_by(
-            F("last_submitted").asc(nulls_first=True),
-            "category__display_order",
-            "test_number",
+
+    if category == "completed":
+        if not user.is_authenticated:
+            return qs.none(), 0
+        completed_ids = list(
+            submission_model.objects.filter(user=user)
+            .values_list(test_field, flat=True)
+            .distinct()
         )
-    else:
-        qs = qs.order_by("category__display_order", "test_number")
+        if not completed_ids:
+            return qs.none(), 0
+        qs = (
+            qs.filter(id__in=completed_ids)
+            .annotate(
+                last_submitted=Max(
+                    "submissions__created_at",
+                    filter=Q(submissions__user=user),
+                )
+            )
+            .order_by(
+                F("last_submitted").desc(nulls_last=True),
+                "category__display_order",
+                "test_number",
+            )
+        )
+        return qs, 0
+
+    if user.is_authenticated:
+        completed_ids = list(
+            submission_model.objects.filter(user=user)
+            .values_list(test_field, flat=True)
+            .distinct()
+        )
+        if completed_ids:
+            hidden_count = qs.filter(id__in=completed_ids).count()
+            qs = qs.exclude(id__in=completed_ids)
+    qs = qs.order_by("category__display_order", "test_number")
     return qs, hidden_count
 
 

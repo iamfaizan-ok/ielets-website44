@@ -1,58 +1,90 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { buildWeeklyPracticeGrid, type WeekOffset } from "@/lib/performanceData";
+import {
+  fetchMyReadingSubmissions,
+  fetchMyWritingSubmissions,
+  type ReadingHistoryResponse,
+  type WritingHistoryResponse,
+} from "@/services/testBankService";
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const WEEKS = ["W1", "W2", "W3", "W4"];
-const DEFAULT_STORAGE_KEY = "bandora_writing_tracker";
-const EMPTY_JSON = "[]";
+const PRACTICE_UPDATED_EVENT = "bandora-practice-updated";
 
-let listeners: Array<() => void> = [];
-
-function subscribe(cb: () => void) {
-  listeners.push(cb);
-  return () => {
-    listeners = listeners.filter((l) => l !== cb);
-  };
-}
-
-function getServerSnapshot(): string {
-  return EMPTY_JSON;
-}
-
-export function markTodayPracticed(storageKey: string = DEFAULT_STORAGE_KEY) {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    const current: number[] = raw ? JSON.parse(raw) : [];
-    const jsDay = new Date().getDay();
-    const monBased = jsDay === 0 ? 6 : jsDay - 1;
-    const todayIdx = 21 + monBased;
-    if (!current.includes(todayIdx)) {
-      localStorage.setItem(storageKey, JSON.stringify([...current, todayIdx]));
-      listeners.forEach((l) => l());
-    }
-  } catch {
-    // Ignore storage errors
+export function markTodayPracticed() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(PRACTICE_UPDATED_EVENT));
   }
 }
 
 export function WritingTracker({
-  storageKey = DEFAULT_STORAGE_KEY,
+  moduleType = "writing",
 }: {
   storageKey?: string;
+  moduleType?: "reading" | "writing";
 }) {
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => localStorage.getItem(storageKey) ?? EMPTY_JSON,
-    getServerSnapshot
-  );
-  let activeDays: number[] = [];
-  try {
-    activeDays = JSON.parse(raw);
-  } catch {
-    activeDays = [];
-  }
+  const { user } = useAuth();
+  const [activeDays, setActiveDays] = useState<number[]>([]);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onUpdate = () => setRefreshTick((t) => t + 1);
+    window.addEventListener(PRACTICE_UPDATED_EVENT, onUpdate);
+    return () => window.removeEventListener(PRACTICE_UPDATED_EVENT, onUpdate);
+  }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let active = true;
+    const loadHistory =
+      moduleType === "reading"
+        ? fetchMyReadingSubmissions().then((reading) => ({
+            reading: reading as ReadingHistoryResponse | null,
+            writing: null as WritingHistoryResponse | null,
+          }))
+        : fetchMyWritingSubmissions().then((writing) => ({
+            reading: null as ReadingHistoryResponse | null,
+            writing: writing as WritingHistoryResponse | null,
+          }));
+
+    loadHistory
+      .then(({ reading, writing }) => {
+        if (!active) return;
+        const now = new Date();
+        const activeIndices: number[] = [];
+        ([3, 2, 1, 0] as WeekOffset[]).forEach((weekOffset, rowIdx) => {
+          const grid = buildWeeklyPracticeGrid({
+            reading,
+            writing,
+            analytics: null,
+            module: moduleType,
+            weekOffset,
+            now,
+          });
+          grid.days.forEach((day, colIdx) => {
+            if (day.practiced) {
+              activeIndices.push(rowIdx * 7 + colIdx);
+            }
+          });
+        });
+        setActiveDays(activeIndices);
+      })
+      .catch(() => {
+        if (active) setActiveDays([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, moduleType, refreshTick]);
+
+  const visibleActiveDays = user?.id ? activeDays : [];
 
   return (
     <div className="rounded-3xl border border-border bg-surface p-5">
@@ -62,7 +94,7 @@ export function WritingTracker({
         </h3>
         <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
           <Flame className="h-3 w-3 fill-amber text-amber" />
-          {activeDays.length}d
+          {visibleActiveDays.length}d
         </span>
       </div>
       <p className="mt-1 text-[11px] text-muted">
@@ -86,7 +118,7 @@ export function WritingTracker({
             <span className="text-[10px] font-semibold text-muted">{wk}</span>
             {DAYS.map((_, colIdx) => {
               const idx = rowIdx * 7 + colIdx;
-              const done = activeDays.includes(idx);
+              const done = visibleActiveDays.includes(idx);
               return (
                 <span
                   key={colIdx}

@@ -6,7 +6,7 @@ import { DbReadingRunner } from "@/components/DbReadingRunner";
 import { Footer } from "@/components/CtaFooter";
 
 export const metadata: Metadata = {
-  title: "Reading Test Workspace — Bandora",
+  title: "Reading Test Workspace — PRIME IELTS COLLEGE",
   description: "Timed 3-passage IELTS Reading test workspace with instant band scoring.",
 };
 

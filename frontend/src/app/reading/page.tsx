@@ -9,7 +9,7 @@ import { Footer } from "@/components/CtaFooter";
 import { READING_MODULE } from "@/data/learningModules";
 
 export const metadata: Metadata = {
-  title: "IELTS Reading Tests — Books & Practice | Bandora",
+  title: "IELTS Reading Tests — Books & Practice | PRIME IELTS COLLEGE",
   description:
     "Choose a Cambridge IELTS book, pick an Academic or General Reading test, and track your reading accuracy.",
 };

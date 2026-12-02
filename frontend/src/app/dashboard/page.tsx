@@ -14,7 +14,7 @@ import {
 } from "@/data/learningModules";
 
 export const metadata: Metadata = {
-  title: "Dashboard — Bandora",
+  title: "Dashboard — PRIME IELTS COLLEGE",
   description: "Your personalized IELTS practice dashboard.",
 };
 

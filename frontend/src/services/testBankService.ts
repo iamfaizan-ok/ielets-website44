@@ -9,6 +9,9 @@ export interface TestCategoryDto {
   display_order: number;
   reading_count: number;
   writing_count: number;
+  total_tests?: number;
+  solved_tests?: number;
+  progress_percent?: number;
 }
 
 export interface ReadingTestSummary {
@@ -174,8 +177,11 @@ function buildTestQuery(params: {
   return encoded ? `?${encoded}` : "";
 }
 
-export function fetchTestCategories(): Promise<TestCategoryDto[]> {
-  return apiFetch<TestCategoryDto[]>("/tests/categories/", { auth: false });
+export function fetchTestCategories(
+  module?: "reading" | "writing"
+): Promise<TestCategoryDto[]> {
+  const qs = module ? `?module=${encodeURIComponent(module)}` : "";
+  return apiFetch<TestCategoryDto[]>(`/tests/categories/${qs}`, { auth: true });
 }
 
 export function fetchReadingTests(params: {

@@ -37,7 +37,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const found = getLessonBySlug(slug);
   return {
-    title: found ? `${found.video.title} — Bandora` : "Lesson — Bandora",
+    title: found ? `${found.video.title} — PRIME IELTS COLLEGE` : "Lesson — PRIME IELTS COLLEGE",
   };
 }
 

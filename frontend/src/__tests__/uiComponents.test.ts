@@ -4,6 +4,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ReadingProgressSection } from "../components/ReadingProgressSection";
+import { BrandLogo } from "../components/Navbar";
+import { BrandLoadingOverlay } from "../components/BrandLoadingOverlay";
 import {
   BandCircle,
   TaskMistakePanel,
@@ -129,4 +131,27 @@ test("TaskMistakePanel renders Task Achievement for task 1 and Task Response for
     })
   );
   assert.match(task2Html, /1\. Task Response/);
+});
+
+test("BrandLogo renders PRIME IELTS COLLEGE shield emblem and tagline without Bandora", () => {
+  const html = renderToStaticMarkup(React.createElement(BrandLogo));
+  assert.match(html, /(\/|%2F)logo\.png/);
+  assert.match(html, /PRIME IELTS COLLEGE/);
+  assert.match(html, /FROM PREP TO PERFECT/);
+  assert.doesNotMatch(html, /Bandora/i);
+});
+
+test("BrandLoadingOverlay renders centered logo with dark outline trace when visible and null when hidden", () => {
+  const shown = renderToStaticMarkup(
+    React.createElement(BrandLoadingOverlay, { visible: true })
+  );
+  assert.match(shown, /role="status"/);
+  assert.match(shown, /(\/|%2F)logo\.png/);
+  assert.match(shown, /stroke="#0F172A"/);
+  assert.match(shown, /animate-logo-trace/);
+
+  const hidden = renderToStaticMarkup(
+    React.createElement(BrandLoadingOverlay, { visible: false })
+  );
+  assert.equal(hidden, "");
 });

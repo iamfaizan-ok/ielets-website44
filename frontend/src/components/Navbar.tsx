@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -15,7 +16,7 @@ import {
   PenLine,
   Play,
   RotateCcw,
-  Sparkles,
+  User,
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -29,36 +30,48 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 lg:px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
-export function BrandLogo({ light = false }: { light?: boolean }) {
+const NAV_ACTIVE_CLASS = "bg-cream-dark text-forest";
+
+export function BrandLogo({
+  light = false,
+  size = "default",
+}: {
+  light?: boolean;
+  size?: "default" | "lg";
+}) {
+  const isLg = size === "lg";
   return (
-    <Link href="/" className="inline-flex items-center gap-2.5 group shrink-0">
-      <span
-        className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-          light ? "bg-amber text-white" : "bg-forest text-white"
-        } transition-transform group-hover:scale-105`}
-      >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M5 17C5 11.477 9.477 7 15 7h4v3c0 5.523-4.477 10-10 10H5v-3Z"
-            fill="currentColor"
-          />
-          <circle cx="17" cy="7" r="2.5" fill="#E8822A" />
-        </svg>
-      </span>
-      <span
-        className={`font-serif text-xl font-semibold tracking-tight ${
-          light ? "text-white" : "text-ink"
+    <Link href="/" className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3 group shrink-0 max-w-full">
+      <Image
+        src="/logo.png"
+        alt="PRIME IELTS COLLEGE shield emblem"
+        width={isLg ? 60 : 52}
+        height={isLg ? 60 : 52}
+        className={`${
+          isLg ? "h-14 w-14" : "h-10 w-10 sm:h-12 sm:w-12"
+        } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
+          light ? "bg-white p-0.5" : ""
         }`}
-      >
-        Bandora
+      />
+      <span className="flex min-w-0 flex-col leading-none">
+        <span
+          className={`font-serif truncate ${
+            isLg ? "text-xl sm:text-2xl" : "text-sm sm:text-lg lg:text-xl"
+          } font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}
+        >
+          PRIME IELTS COLLEGE
+        </span>
+        <span
+          className={`mt-1 truncate ${
+            isLg ? "text-[11px]" : "text-[9px] sm:text-[11px]"
+          } font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] ${
+            light ? "text-slate-300" : "text-crimson"
+          }`}
+        >
+          FROM PREP TO PERFECT
+        </span>
       </span>
     </Link>
   );
@@ -98,28 +111,78 @@ export function Navbar() {
     router.push("/");
   }
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState<{ path: string; label: string } | null>(null);
   const [mobilePracticeOpen, setMobilePracticeOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handlePopState() {
+      setActiveNav(null);
+      setPracticeOpen(false);
+      setAccountOpen(false);
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const isPracticeActive =
+    practiceOpen ||
+    Boolean(
+      pathname?.startsWith("/practice") ||
+        pathname?.startsWith("/reading") ||
+        pathname?.startsWith("/writing")
+    );
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
+      const target = e.target as Node;
+      if (dropdownRef.current && !dropdownRef.current.contains(target)) {
         setPracticeOpen(false);
+      }
+      if (accountRef.current && !accountRef.current.contains(target)) {
+        setAccountOpen(false);
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setPracticeOpen(false);
+        setAccountOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
+  const accountName =
+    [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
+    user?.username ||
+    "Student";
+  const accountInitials = accountName
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const startedDate = user?.date_joined
+    ? new Date(user.date_joined).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "Active member";
+
   return (
-    <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm border-b border-border/70">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-border/80">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <BrandLogo />
 
-        <nav className="hidden items-center gap-1.5 lg:gap-2 md:flex">
+        <nav className="hidden items-center gap-1 lg:gap-1.5 md:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -130,7 +193,7 @@ export function Navbar() {
               type="button"
               onClick={() => setPracticeOpen((prev) => !prev)}
               aria-expanded={practiceOpen}
-              className={NAV_BTN_CLASS}
+              className={`${NAV_BTN_CLASS} ${isPracticeActive ? NAV_ACTIVE_CLASS : ""}`}
             >
               Practice
               <ChevronDown
@@ -167,19 +230,28 @@ export function Navbar() {
           </div>
 
           {NAV_LINKS.map((item) => {
-            const label =
-              isDashboard && item.label === "My History"
-                ? "My Progress"
-                : item.label;
+            const isProgressItem = item.label === "My Progress";
+            const href = user && isProgressItem ? "/performance" : item.href;
+            const isActive =
+              (isProgressItem && pathname?.startsWith("/performance")) ||
+              (activeNav?.path === (pathname ?? "/") &&
+                activeNav.label === item.label);
             return (
-              <Link key={item.label} href={item.href} className={NAV_BTN_CLASS}>
-                {label}
+              <Link
+                key={item.label}
+                href={href}
+                onClick={() =>
+                  setActiveNav({ path: pathname ?? "/", label: item.label })
+                }
+                className={`${NAV_BTN_CLASS} ${isActive ? NAV_ACTIVE_CLASS : ""}`}
+              >
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex shrink-0">
+        <div className="hidden items-center gap-2 lg:gap-3 md:flex shrink-0">
           {showExamTimer ? (
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 shadow-2xs">
               <Clock className="h-3.5 w-3.5 text-forest" />
@@ -213,39 +285,82 @@ export function Navbar() {
               </button>
             </div>
           ) : isDashboard || user ? (
-            <div className="flex items-center gap-2.5">
-              {user && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-forest border border-emerald-200">
-                  <Sparkles className="h-3.5 w-3.5 text-amber" />
-                  {user.plan_tier === "PRO"
-                    ? "PRO"
-                    : `${user.ai_credits} AI Credits`}
-                </span>
-              )}
+            <div ref={accountRef} className="relative">
               <button
                 type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                onClick={() => setAccountOpen((prev) => !prev)}
+                aria-expanded={accountOpen}
+                aria-label="Open account menu"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface p-1 pr-2.5 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
               >
-                <LogOut className="h-4 w-4" />
-                Log out
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">
+                  {accountInitials || <User className="h-4 w-4" />}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-muted transition-transform ${
+                    accountOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
+
+              {accountOpen && (
+                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-border bg-surface p-4 shadow-lg">
+                  <div className="flex items-center gap-3 border-b border-border pb-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">
+                      {accountInitials || <User className="h-4 w-4" />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-ink">
+                        {accountName}
+                      </p>
+                      {user?.email && (
+                        <p className="truncate text-xs text-muted">
+                          {user.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-muted">
+                      <span>Started</span>
+                      <span className="font-semibold text-ink">
+                        {startedDate}
+                      </span>
+                    </div>
+                    {user && (
+                      <div className="flex items-center justify-between text-muted">
+                        <span>AI Credits</span>
+                        <span className="font-semibold text-forest">
+                          {user.plan_tier === "PRO"
+                            ? "PRO Unlimited"
+                            : `${user.ai_credits} remaining`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      handleLogout();
+                    }}
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-cream px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-forest/10 hover:text-forest-dark"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log out
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
-            <>
-              <Link
-                href="/login"
-                className="whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/signup"
-                className="whitespace-nowrap rounded-full bg-amber px-5 py-2 text-sm font-bold text-white shadow-xs transition-colors hover:bg-amber-hover"
-              >
-                Start learning free
-              </Link>
-            </>
+            <Link
+              href="/login"
+              className="whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
+            >
+              Login Free
+            </Link>
           )}
         </div>
 
@@ -253,7 +368,7 @@ export function Navbar() {
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="inline-flex items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark md:hidden"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark md:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -298,18 +413,16 @@ export function Navbar() {
             )}
 
             {NAV_LINKS.map((item) => {
-              const label =
-                isDashboard && item.label === "My History"
-                  ? "My Progress"
-                  : item.label;
+              const href =
+                user && item.label === "My Progress" ? "/performance" : item.href;
               return (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={href}
                   onClick={() => setOpen(false)}
                   className="text-sm font-medium text-ink py-1.5"
                 >
-                  {label}
+                  {item.label}
                 </Link>
               );
             })}
@@ -358,22 +471,13 @@ export function Navbar() {
                   Log out
                 </button>
               ) : (
-                <>
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="text-sm font-medium text-ink py-1.5"
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    onClick={() => setOpen(false)}
-                    className="rounded-full bg-amber px-5 py-2.5 text-center text-sm font-semibold text-white"
-                  >
-                    Start learning free
-                  </Link>
-                </>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="text-sm font-medium text-ink py-1.5"
+                >
+                  Login Free
+                </Link>
               )}
             </div>
           </nav>

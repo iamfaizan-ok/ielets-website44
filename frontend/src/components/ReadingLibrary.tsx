@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Sparkles } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { READING_BOOK_SERIES } from "@/data/readingTests";
 import {
   fetchMyReadingSubmissions,
@@ -13,12 +14,13 @@ import { getAccessToken } from "@/lib/apiClient";
 import { TestBankLibrary } from "./TestBankLibrary";
 
 export function ReadingLibrary() {
+  const { user } = useAuth();
   const searchParams = useSearchParams();
   const initialQuery = (searchParams.get("test") ?? "").replace(/-/g, " ").trim();
   const [history, setHistory] = useState<ReadingHistoryResponse | null>(null);
 
   useEffect(() => {
-    if (!getAccessToken()) return;
+    if (!user?.id || !getAccessToken()) return;
     let active = true;
     fetchMyReadingSubmissions()
       .then((res) => {
@@ -30,10 +32,12 @@ export function ReadingLibrary() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id]);
+
+  const visibleHistory = user?.id ? history : null;
 
   const progressFooter =
-    history && history.total_completed > 0 ? (
+    visibleHistory && visibleHistory.total_completed > 0 ? (
       <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2 text-forest">
           <Sparkles className="h-4 w-4 text-amber" />
@@ -47,7 +51,7 @@ export function ReadingLibrary() {
               Completed Tests
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-ink">
-              {history.total_completed}
+              {visibleHistory.total_completed}
             </p>
           </div>
           <div className="rounded-2xl bg-cream/60 p-4">
@@ -55,8 +59,8 @@ export function ReadingLibrary() {
               Average Reading Band
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-forest">
-              {history.average_overall_band !== null
-                ? history.average_overall_band.toFixed(1)
+              {visibleHistory.average_overall_band !== null
+                ? visibleHistory.average_overall_band.toFixed(1)
                 : "—"}
             </p>
           </div>
@@ -65,7 +69,7 @@ export function ReadingLibrary() {
               Distinct Tests Solved
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-ink">
-              {history.distinct_tests_completed}
+              {visibleHistory.distinct_tests_completed}
             </p>
           </div>
         </div>
@@ -84,6 +88,7 @@ export function ReadingLibrary() {
       loadErrorMessage="Could not load reading tests."
       searchInputId="reading-search"
       baseHref="/practice/reading"
+      moduleType="reading"
       initialQuery={initialQuery}
       fetcher={fetchReadingTests}
       renderSubtitle={(test) =>

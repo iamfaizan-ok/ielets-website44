@@ -33,8 +33,8 @@ export const PRACTICE_ITEMS = [
     id: "listening",
     label: "Listening",
     href: "#modules",
-    badgeBg: "bg-emerald-50",
-    badgeText: "text-emerald-700",
+    badgeBg: "bg-forest/10",
+    badgeText: "text-forest",
   },
   {
     id: "writing",
@@ -53,11 +53,11 @@ export const PRACTICE_ITEMS = [
 ];
 
 export const NAV_LINKS = [
-  { label: "Daily Mock Exam", href: "#practice" },
-  { label: "AI Conversation", href: "#practice" },
-  { label: "Study Guides", href: "#resources" },
-  { label: "My History", href: "#challenge" },
-  { label: "Pricing", href: "#get-started" },
+  { label: "Daily Mock Exam", href: "/#practice" },
+  { label: "AI Conversation", href: "/#practice" },
+  { label: "Study Guides", href: "/#resources" },
+  { label: "My Progress", href: "/#challenge" },
+  { label: "Pricing", href: "/#get-started" },
 ];
 
 export const HERO_FEATURES = [
@@ -81,8 +81,8 @@ export const SKILL_MODULES: SkillModule[] = [
     title: "Listening",
     description:
       "Train your ear across accents with real exam-style audio and transcripts.",
-    badgeBg: "bg-emerald-50",
-    badgeText: "text-emerald-700",
+    badgeBg: "bg-forest/10",
+    badgeText: "text-forest",
     href: "#practice",
   },
   {
@@ -121,7 +121,7 @@ export const TESTIMONIALS: Testimonial[] = [
     quote:
       "Practicing 15 minutes every morning made Speaking feel natural instead of stressful.",
     initials: "AR",
-    avatarBg: "bg-emerald-100 text-emerald-800",
+    avatarBg: "bg-forest/10 text-forest",
   },
   {
     name: "Daniel K.",
@@ -156,24 +156,5 @@ export const COMPACT_RESOURCES: ResourceItem[] = [
     title: "Pronunciation & shadowing",
     meta: "4 min read · Speaking clarity",
     href: "#get-started",
-  },
-];
-
-export const FOOTER_COLUMNS = [
-  {
-    heading: "Practice",
-    links: ["Listening", "Reading", "Writing", "Speaking"],
-  },
-  {
-    heading: "Resources",
-    links: ["IELTS Guide", "Study Tips", "Vocabulary", "Daily Challenge"],
-  },
-  {
-    heading: "Company",
-    links: ["About", "Pricing", "Contact", "Privacy & Terms"],
-  },
-  {
-    heading: "Follow",
-    links: ["Instagram", "YouTube", "LinkedIn", "Newsletter"],
   },
 ];

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
+import { GlobalLoadingHost } from "@/components/BrandLoadingOverlay";
 import "./globals.css";
 
 const lora = Lora({
@@ -16,9 +17,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Bandora — IELTS Learning Dashboard",
+  title: "PRIME IELTS COLLEGE — From Prep to Perfect",
   description:
-    "Train your English skills, build daily study habits, and feel ready for IELTS.",
+    "Train your English skills, build daily study habits, and feel ready for IELTS with PRIME IELTS COLLEGE.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${lora.variable} ${jakarta.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full bg-cream text-ink font-sans flex flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <GlobalLoadingHost />
+        </AuthProvider>
       </body>
     </html>
   );

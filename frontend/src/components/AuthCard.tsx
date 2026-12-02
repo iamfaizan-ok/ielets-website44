@@ -337,7 +337,7 @@ export function AuthCard({ mode }: AuthCardProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-amber-hover disabled:opacity-60"
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-forest-dark disabled:opacity-60"
           >
             {submitting
               ? "Please wait..."
@@ -359,7 +359,7 @@ export function AuthCard({ mode }: AuthCardProps) {
         )}
 
         <p className="mt-6 text-center text-xs text-muted">
-          {isSignup ? "Already have an account?" : "New to Bandora?"}{" "}
+          {isSignup ? "Already have an account?" : "New to PRIME IELTS COLLEGE?"}{" "}
           <Link
             href={isSignup ? "/login" : "/signup"}
             className="font-semibold text-forest hover:text-amber transition-colors"

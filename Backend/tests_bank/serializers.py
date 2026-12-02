@@ -8,6 +8,9 @@ from .models import ReadingPassage, ReadingTest, TestCategory, WritingTest
 class TestCategorySerializer(serializers.ModelSerializer):
     reading_count = serializers.IntegerField(read_only=True)
     writing_count = serializers.IntegerField(read_only=True)
+    total_tests = serializers.IntegerField(read_only=True, default=0)
+    solved_tests = serializers.IntegerField(read_only=True, default=0)
+    progress_percent = serializers.FloatField(read_only=True, default=0.0)
 
     class Meta:
         model = TestCategory
@@ -20,6 +23,9 @@ class TestCategorySerializer(serializers.ModelSerializer):
             "display_order",
             "reading_count",
             "writing_count",
+            "total_tests",
+            "solved_tests",
+            "progress_percent",
         )
 
 

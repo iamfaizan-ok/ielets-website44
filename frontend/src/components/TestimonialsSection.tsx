@@ -10,7 +10,7 @@ export function TestimonialsSection() {
             Different journeys. Shared ambition.
           </h2>
           <p className="mt-2 text-sm text-muted sm:text-base">
-            A few stories from learners who trained with Bandora.
+            A few stories from learners who trained with PRIME IELTS COLLEGE.
           </p>
         </div>
 

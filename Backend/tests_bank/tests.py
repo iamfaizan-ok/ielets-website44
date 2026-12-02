@@ -9,7 +9,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from tests_bank.models import ReadingPassage, ReadingTest, TestCategory, WritingSubmission, WritingTest
+from tests_bank.models import ReadingPassage, ReadingSubmission, ReadingTest, TestCategory, WritingSubmission, WritingTest
 
 User = get_user_model()
 
@@ -214,7 +214,7 @@ class TestsBankSecurityAndCooldownTests(APITestCase):
         self.assertNotIn(self.tests[0].slug, slugs_after_25)
         self.assertEqual(res_after_25.data["cooldown_hidden_count"], 25)
 
-        # Solve 25th other distinct test (tests[25]) -> Test 1 rotates back into available list!
+        # Solve 25th other distinct test (tests[25]) -> completed tests remain hidden from regular category lists
         WritingSubmission.objects.create(
             user=self.user,
             writing_test=self.tests[25],
@@ -226,8 +226,22 @@ class TestsBankSecurityAndCooldownTests(APITestCase):
         )
         res_after_26 = self.client.get(f"{list_url}?category=cambridge-academic&page_size=50")
         slugs_after_26 = [item["slug"] for item in res_after_26.data["results"]]
-        self.assertIn(self.tests[0].slug, slugs_after_26)
-        self.assertEqual(slugs_after_26[-1], self.tests[0].slug)
+        self.assertNotIn(self.tests[0].slug, slugs_after_26)
+        self.assertEqual(res_after_26.data["cooldown_hidden_count"], 26)
+
+        # Completed Tests category returns all 26 completed tests for this user
+        completed_res = self.client.get(f"{list_url}?category=completed&page_size=50")
+        self.assertEqual(completed_res.status_code, status.HTTP_200_OK)
+        completed_slugs = {item["slug"] for item in completed_res.data["results"]}
+        self.assertEqual(len(completed_slugs), 26)
+        self.assertIn(self.tests[0].slug, completed_slugs)
+
+        # Unauthenticated users see 0 completed tests
+        self.client.force_authenticate(user=None)
+        anon_completed = self.client.get(f"{list_url}?category=completed&page_size=50")
+        self.assertEqual(anon_completed.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(anon_completed.data["results"]), 0)
+        self.client.force_authenticate(self.user)
 
         # Verify /my-submissions/ summary endpoint
         history_res = self.client.get(reverse("tests_bank:writing-my-submissions"))
@@ -485,3 +499,90 @@ class ReadingBankAndGradingTests(APITestCase):
             format="json",
         )
         self.assertEqual(expired_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class CategoryProgressTests(APITestCase):
+    def test_category_progress_is_per_user_distinct_and_zero_when_unauthenticated(self):
+        cat = TestCategory.objects.create(
+            name="Progress Book",
+            slug="progress-book",
+            module_scope="academic",
+            display_order=1,
+        )
+        t1 = WritingTest.objects.create(
+            category=cat,
+            test_number=1,
+            title="Progress Writing 1",
+            slug="progress-writing-1",
+            task1_type=WritingTest.Task1Type.LINE_CHART,
+            task1_prompt="Describe chart 1",
+            task2_prompt="Discuss topic 1",
+        )
+        t2 = WritingTest.objects.create(
+            category=cat,
+            test_number=2,
+            title="Progress Writing 2",
+            slug="progress-writing-2",
+            task1_type=WritingTest.Task1Type.BAR_CHART,
+            task1_prompt="Describe chart 2",
+            task2_prompt="Discuss topic 2",
+        )
+
+        # Unauthenticated -> 0 solved, 0.0%
+        anon_res = self.client.get(reverse("tests_bank:category-list"), {"module": "writing"})
+        self.assertEqual(anon_res.status_code, status.HTTP_200_OK)
+        row = next(r for r in anon_res.data if r["slug"] == "progress-book")
+        self.assertEqual(row["total_tests"], 2)
+        self.assertEqual(row["solved_tests"], 0)
+        self.assertEqual(row["progress_percent"], 0.0)
+
+        user_a = User.objects.create_user(
+            username="prog_a", email="prog_a@example.com", password="StrongPassword123!", is_verified=True
+        )
+        user_b = User.objects.create_user(
+            username="prog_b", email="prog_b@example.com", password="StrongPassword123!", is_verified=True
+        )
+
+        # User A solves t1 twice -> still 1 distinct solved (50.0%)
+        WritingSubmission.objects.create(
+            user=user_a, category=cat, writing_test=t1, task1_response="a", task2_response="b"
+        )
+        WritingSubmission.objects.create(
+            user=user_a, category=cat, writing_test=t1, task1_response="a2", task2_response="b2"
+        )
+        self.client.force_authenticate(user_a)
+        a_res = self.client.get(reverse("tests_bank:category-list"), {"module": "writing"})
+        row_a = next(r for r in a_res.data if r["slug"] == "progress-book")
+        self.assertEqual(row_a["total_tests"], 2)
+        self.assertEqual(row_a["solved_tests"], 1)
+        self.assertEqual(row_a["progress_percent"], 50.0)
+
+        # User B sees 0% (no cross-user cache leak)
+        self.client.force_authenticate(user_b)
+        b_res = self.client.get(reverse("tests_bank:category-list"), {"module": "writing"})
+        row_b = next(r for r in b_res.data if r["slug"] == "progress-book")
+        self.assertEqual(row_b["solved_tests"], 0)
+        self.assertEqual(row_b["progress_percent"], 0.0)
+
+        # User A solves t2 -> 100.0%
+        WritingSubmission.objects.create(
+            user=user_a, category=cat, writing_test=t2, task1_response="c", task2_response="d"
+        )
+        self.client.force_authenticate(user_a)
+        a_res2 = self.client.get(reverse("tests_bank:category-list"), {"module": "writing"})
+        row_a2 = next(r for r in a_res2.data if r["slug"] == "progress-book")
+        self.assertEqual(row_a2["solved_tests"], 2)
+        self.assertEqual(row_a2["progress_percent"], 100.0)
+
+        # Verify module=reading as well
+        r1 = ReadingTest.objects.create(
+            category=cat, test_number=1, title="Progress Reading 1", slug="progress-reading-1"
+        )
+        ReadingSubmission.objects.create(
+            user=user_a, category=cat, reading_test=r1, answers={}, score=30, total_questions=40, estimated_band=7.0
+        )
+        r_res = self.client.get(reverse("tests_bank:category-list"), {"module": "reading"})
+        row_r = next(r for r in r_res.data if r["slug"] == "progress-book")
+        self.assertEqual(row_r["total_tests"], 1)
+        self.assertEqual(row_r["solved_tests"], 1)
+        self.assertEqual(row_r["progress_percent"], 100.0)

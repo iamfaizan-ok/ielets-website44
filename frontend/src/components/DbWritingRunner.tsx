@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Minimize2,
   ShieldAlert,
 } from "lucide-react";
+import { useGlobalLoading } from "./BrandLoadingOverlay";
 import { useExamGuard } from "@/lib/useExamGuard";
 import {
   fetchWritingTestDetail,
@@ -72,13 +74,13 @@ function ChartDataView({ data }: { data: Record<string, unknown> | null }) {
   if (labels && tableRows) {
     return (
       <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-cream/50 p-4">
-        {title && <p className="text-xs font-bold text-ink">{title}</p>}
+        {title && <p className="text-sm sm:text-base font-bold text-ink">{title}</p>}
         {unit && (
-          <p className="mt-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <p className="mt-0.5 mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Unit: {unit}
           </p>
         )}
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-muted">
               <th className="py-1.5 pr-3 font-semibold">Series</th>
@@ -109,13 +111,13 @@ function ChartDataView({ data }: { data: Record<string, unknown> | null }) {
   if (columns && rows) {
     return (
       <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-cream/50 p-4">
-        {title && <p className="text-xs font-bold text-ink">{title}</p>}
+        {title && <p className="text-sm sm:text-base font-bold text-ink">{title}</p>}
         {unit && (
-          <p className="mt-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <p className="mt-0.5 mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Unit: {unit}
           </p>
         )}
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-muted">
               {columns.map((col) => (
@@ -172,15 +174,15 @@ function ChartDataView({ data }: { data: Record<string, unknown> | null }) {
 
   if (steps) {
     return (
-      <div className="mt-3 rounded-2xl border border-border bg-cream/50 p-4">
-        {title && <p className="mb-2 text-xs font-bold text-ink">{title}</p>}
-        <ol className="grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 rounded-2xl border border-border bg-cream/50 p-4 sm:p-5">
+        {title && <p className="mb-3 text-sm sm:text-base font-bold text-ink">{title}</p>}
+        <ol className="grid gap-2.5 sm:grid-cols-2">
           {steps.map((raw, i) => {
             if (typeof raw === "string") {
               return (
                 <li
                   key={i}
-                  className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-medium leading-relaxed text-ink"
                 >
                   <strong className="text-forest">{i + 1}.</strong> {raw}
                 </li>
@@ -190,13 +192,13 @@ function ChartDataView({ data }: { data: Record<string, unknown> | null }) {
             return (
               <li
                 key={i}
-                className="rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink"
+                className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink"
               >
                 <span className="font-bold text-forest">
                   {stepObj.step ?? i + 1}. {stepObj.label ?? ""}
                 </span>
                 {stepObj.description && (
-                  <p className="mt-0.5 text-muted">{stepObj.description}</p>
+                  <p className="mt-1 text-muted">{stepObj.description}</p>
                 )}
               </li>
             );
@@ -208,13 +210,13 @@ function ChartDataView({ data }: { data: Record<string, unknown> | null }) {
 
   if (maps) {
     return (
-      <div className="mt-3 rounded-2xl border border-border bg-cream/50 p-4">
-        {title && <p className="mb-2 text-xs font-bold text-ink">{title}</p>}
+      <div className="mt-4 rounded-2xl border border-border bg-cream/50 p-4 sm:p-5">
+        {title && <p className="mb-3 text-sm sm:text-base font-bold text-ink">{title}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           {maps.map((m) => (
-            <div key={m.label} className="rounded-xl border border-border bg-surface p-3">
-              <p className="text-xs font-bold text-forest">{m.label}</p>
-              <ul className="mt-2 space-y-1.5 text-xs">
+            <div key={m.label} className="rounded-xl border border-border bg-surface p-3.5">
+              <p className="text-sm font-bold text-forest">{m.label}</p>
+              <ul className="mt-2 space-y-1.5 text-sm leading-relaxed">
                 {m.features.map((f, idx) => (
                   <li key={idx} className="text-ink">
                     <span className="font-semibold">{f.name}</span>{" "}
@@ -237,7 +239,8 @@ function ChartDataView({ data }: { data: Record<string, unknown> | null }) {
 }
 
 export function DbWritingRunner({ slug }: { slug: string }) {
-  const draftKey = `bandora_writing_draft_${slug}`;
+  const { user } = useAuth();
+  const draftKey = `bandora_writing_draft_${user?.id ?? "anon"}_${slug}`;
   const [test, setTest] = useState<WritingTestDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -247,6 +250,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
   const [secondsLeft, setSecondsLeft] = useState(60 * 60);
   const [submitting, setSubmitting] = useState(false);
   const [retryingAI, setRetryingAI] = useState(false);
+  useGlobalLoading("writing-runner", loading || submitting || retryingAI);
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState<WritingSubmitResponse | null>(null);
   const [showTask1Mistakes, setShowTask1Mistakes] = useState(false);
@@ -334,7 +338,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
         time_spent_seconds: spent,
       });
       setResult(res);
-      markTodayPracticed("bandora_writing_tracker");
+      markTodayPracticed();
       try {
         localStorage.removeItem(draftKey);
       } catch {
@@ -480,7 +484,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
               )}
             </div>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-ink">
+          <p className="mt-3 text-base leading-relaxed text-ink">
             {test.task1_prompt}
           </p>
           <ChartDataView data={test.task1_chart_data} />
@@ -490,7 +494,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
             value={result ? result.task1_response : task1Text}
             onChange={(e) => setTask1Text(e.target.value)}
             placeholder="Write your Task 1 response here (minimum 150 words)..."
-            className="mt-4 w-full rounded-2xl border border-border bg-cream/40 p-4 text-sm leading-relaxed text-ink placeholder:text-muted/70 focus:border-forest focus:bg-surface focus:outline-none read-only:bg-cream/25"
+            className="mt-4 w-full rounded-2xl border border-border bg-cream/40 p-4 text-base leading-relaxed text-ink placeholder:text-muted/70 focus:border-forest focus:bg-surface focus:outline-none read-only:bg-cream/25"
           />
           {result && showTask1Mistakes && (
             <TaskMistakePanel taskNumber={1} result={result} />
@@ -526,7 +530,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
               )}
             </div>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-ink">
+          <p className="mt-3 text-base leading-relaxed text-ink">
             {test.task2_prompt}
           </p>
           <textarea
@@ -535,7 +539,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
             value={result ? result.task2_response : task2Text}
             onChange={(e) => setTask2Text(e.target.value)}
             placeholder="Write your Task 2 essay here (minimum 250 words)..."
-            className="mt-4 w-full rounded-2xl border border-border bg-cream/40 p-4 text-sm leading-relaxed text-ink placeholder:text-muted/70 focus:border-forest focus:bg-surface focus:outline-none read-only:bg-cream/25"
+            className="mt-4 w-full rounded-2xl border border-border bg-cream/40 p-4 text-base leading-relaxed text-ink placeholder:text-muted/70 focus:border-forest focus:bg-surface focus:outline-none read-only:bg-cream/25"
           />
           {result && showTask2Mistakes && (
             <TaskMistakePanel taskNumber={2} result={result} />

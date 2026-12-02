@@ -1,0 +1,457 @@
+[
+  {
+    "title": "IELTS Trainer Academic Reading Test 4",
+    "duration_minutes": 60,
+    "passages": [
+      {
+        "passage_number": 1,
+        "heading": "Controlled-Environment Vertical Farming",
+        "subheading": "Balancing high-yield leafy greens with energy economics in urban warehouses",
+        "body_paragraphs": [
+          {
+            "label": "A",
+            "text": "Inside converted logistics warehouses in Singapore and Newark, stacked hydroponic trays grow basil, kale, and butterhead lettuce year-round without soil. Nutrient-rich water circulates past bare roots in closed loops, using roughly 92 percent less freshwater than open-field irrigation."
+          },
+          {
+            "label": "B",
+            "text": "Because indoor farms seal out aphids and fungal spores, growers eliminate synthetic pesticide sprays entirely. Harvested greens travel less than twenty kilometres to local supermarkets, cutting refrigerated haulage spoilage dramatically."
+          },
+          {
+            "label": "C",
+            "text": "However, artificial pink-purple LED arrays and dehumidifiers consume substantial electricity. Even with tunable red-and-blue diodes tailored to chlorophyll absorption peaks, power bills can exceed 40 percent of operating costs."
+          },
+          {
+            "label": "D",
+            "text": "Consequently, economists note that vertical farms excel at fast-maturing, high-margin herbs and microgreens rather than staple calorie crops like wheat or rice, which require far more photons per kilogram of grain."
+          },
+          {
+            "label": "E",
+            "text": "To curb energy expenses, newer facilities co-locate beside district heating networks or anaerobic digesters, capturing waste warmth in winter and feeding surplus carbon dioxide directly into sealed grow rooms to accelerate photosynthesis."
+          }
+        ],
+        "questions": [
+          {
+            "number": "1",
+            "type": "tfng",
+            "prompt": "Stacked hydroponic farms require rich topsoil inside every growing tray."
+          },
+          {
+            "number": "2",
+            "type": "tfng",
+            "prompt": "Closed-loop hydroponics uses roughly 92 percent less freshwater than field irrigation."
+          },
+          {
+            "number": "3",
+            "type": "tfng",
+            "prompt": "Vertical farms rely heavily on synthetic pesticide sprays indoors."
+          },
+          {
+            "number": "4",
+            "type": "tfng",
+            "prompt": "Singapore subsidises 50 percent of electricity bills for all indoor farms."
+          },
+          {
+            "number": "5",
+            "type": "mcq",
+            "prompt": "What share of operating costs can electricity reach in vertical farms?",
+            "options": [
+              "Over 15 percent",
+              "Over 25 percent",
+              "Over 40 percent",
+              "Over 75 percent"
+            ]
+          },
+          {
+            "number": "6",
+            "type": "mcq",
+            "prompt": "Why are wheat and rice poorly suited to current vertical farms?",
+            "options": [
+              "They attract indoor aphids",
+              "They require far more photons per kilogram",
+              "They cannot grow near cities",
+              "They spoil during short transport"
+            ]
+          },
+          {
+            "number": "7",
+            "type": "matching_headings",
+            "prompt": "Which paragraph explains how vertical farms reduce food spoilage in transit?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "8",
+            "type": "matching_headings",
+            "prompt": "Which paragraph describes using industrial waste heat and CO2 to lower costs?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "9",
+            "type": "fill_blank",
+            "prompt": "Tunable diodes match the absorption peaks of plant _______. (ONE WORD)"
+          },
+          {
+            "number": "10",
+            "type": "fill_blank",
+            "prompt": "Vertical farms excel at fast-maturing, high-margin herbs and _______. (ONE WORD)"
+          },
+          {
+            "number": "11",
+            "type": "fill_blank",
+            "prompt": "Feeding surplus carbon dioxide into sealed rooms accelerates _______. (ONE WORD)"
+          },
+          {
+            "number": "12",
+            "type": "short_answer",
+            "prompt": "Which two cities are cited for converted warehouse vertical farms?"
+          },
+          {
+            "number": "13",
+            "type": "ynng",
+            "prompt": "Tunable red-and-blue LEDs eliminate electricity cost challenges for indoor growers."
+          }
+        ]
+      },
+      {
+        "passage_number": 2,
+        "heading": "Submerged Tidal Turbines and Coastal Grids",
+        "subheading": "How predictable ocean currents are complementing intermittent wind and solar power",
+        "body_paragraphs": [
+          {
+            "label": "A",
+            "text": "Unlike wind or sunlight, ocean tides follow gravitational cycles charted centuries in advance. Marine engineers in Scotland and Nova Scotia are anchoring underwater turbines to bedrock channels where tidal races exceed four metres per second, converting kinetic water flow into steady baseload electricity."
+          },
+          {
+            "label": "B",
+            "text": "Because seawater is roughly 800 times denser than air, a submerged rotor only 16 metres wide can generate as much power as a 60-metre onshore wind turbine. Slow blade rotation—typically twelve revolutions per minute—also allows fish and diving seabirds ample time to swim clear."
+          },
+          {
+            "label": "C",
+            "text": "Nevertheless, saltwater corrosion and biofouling from barnacles steadily drag down efficiency. Operators now coat carbon-fibre blades in silicone-based foul-release polymers and schedule robotic hull-cleaning crawlers every six months to restore smooth hydrodynamics."
+          },
+          {
+            "label": "D",
+            "text": "Installing subsea export cables across rocky straits remains costly, often accounting for nearly 35 percent of a project budget. Floating semi-submersible platforms that winch turbines up to the surface for routine servicing have cut vessel hire expenses by almost half."
+          },
+          {
+            "label": "E",
+            "text": "Grid planners value tidal arrays because peak generation windows can be paired with battery banks to smooth evening demand spikes, reducing reliance on imported liquefied natural gas on remote island networks."
+          }
+        ],
+        "questions": [
+          {
+            "number": "14",
+            "type": "tfng",
+            "prompt": "Ocean tides can be predicted far further in advance than wind or solar output."
+          },
+          {
+            "number": "15",
+            "type": "tfng",
+            "prompt": "Tidal turbines require wider blades than onshore wind turbines for equal output."
+          },
+          {
+            "number": "16",
+            "type": "tfng",
+            "prompt": "Tidal turbine blades rotate at over sixty revolutions per minute."
+          },
+          {
+            "number": "17",
+            "type": "tfng",
+            "prompt": "Scotland currently generates half of its national electricity from tidal turbines."
+          },
+          {
+            "number": "18",
+            "type": "mcq",
+            "prompt": "Why is seawater effective at turning compact underwater rotors?",
+            "options": [
+              "It flows faster than jet streams",
+              "It is roughly 800 times denser than air",
+              "It has lower friction than air",
+              "It heats the turbine bearings"
+            ]
+          },
+          {
+            "number": "19",
+            "type": "mcq",
+            "prompt": "What share of a tidal project budget can subsea export cables represent?",
+            "options": [
+              "Nearly 10 percent",
+              "Nearly 20 percent",
+              "Nearly 35 percent",
+              "Nearly 60 percent"
+            ]
+          },
+          {
+            "number": "20",
+            "type": "matching_headings",
+            "prompt": "Which paragraph explains how operators combat barnacles and corrosion?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "21",
+            "type": "matching_headings",
+            "prompt": "Which paragraph describes how floating platforms reduce maintenance costs?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "22",
+            "type": "fill_blank",
+            "prompt": "Underwater turbines are anchored to _______ channels where tidal races are strong. (ONE WORD)"
+          },
+          {
+            "number": "23",
+            "type": "fill_blank",
+            "prompt": "Carbon-fibre blades are coated with silicone-based foul-release _______. (ONE WORD)"
+          },
+          {
+            "number": "24",
+            "type": "fill_blank",
+            "prompt": "Pairing tidal arrays with _______ banks helps smooth evening demand spikes. (ONE WORD)"
+          },
+          {
+            "number": "25",
+            "type": "short_answer",
+            "prompt": "How often do operators deploy robotic crawlers to clean turbine blades?"
+          },
+          {
+            "number": "26",
+            "type": "ynng",
+            "prompt": "Tidal energy can help remote islands reduce imported liquefied natural gas use."
+          }
+        ]
+      },
+      {
+        "passage_number": 3,
+        "heading": "Chemistry of Ancient Silk Dyes",
+        "subheading": "How non-invasive spectroscopy reveals forgotten trade routes on museum textiles",
+        "body_paragraphs": [
+          {
+            "label": "A",
+            "text": "Museum conservators have long hesitated to snip threads from fragile Silk Road tapestries for chemical testing. Today, portable Raman spectrometers shine low-power lasers onto textile fibres without touching them, identifying organic pigments from the unique wavelengths they scatter."
+          },
+          {
+            "label": "B",
+            "text": "Recent scans of eighth-century tunics excavated near Turpan uncovered cochineal carmine imported from Armenian highlands alongside madder root cultivated locally in oasis gardens. Such chemical fingerprints confirm that dyers blended distant luxury extracts with regional botanicals."
+          },
+          {
+            "label": "C",
+            "text": "Achieving vibrant crimson required a metal salt called a mordant—most commonly potassium alum—to bind dye molecules permanently to silk protein chains. Without an alum bath, repeated washing quickly faded brilliant reds into dull pink."
+          },
+          {
+            "label": "D",
+            "text": "Conservators also discovered trace arsenic in several yellow borders, indicating realgar mineral pigment used to imitate gold thread at lower cost. Identifying toxic minerals now guides safe handling gloves and sealed display cases for museum staff."
+          },
+          {
+            "label": "E",
+            "text": "Because light-induced fading depends on specific dye chemistry, curators use spectral maps to calibrate LED gallery lighting, filtering out ultraviolet wavelengths that break apart delicate plant-based chromophores."
+          }
+        ],
+        "questions": [
+          {
+            "number": "27",
+            "type": "tfng",
+            "prompt": "Portable Raman spectrometers require cutting small thread samples from tapestries."
+          },
+          {
+            "number": "28",
+            "type": "tfng",
+            "prompt": "Eighth-century Turpan tunics combined imported cochineal with locally grown madder root."
+          },
+          {
+            "number": "29",
+            "type": "tfng",
+            "prompt": "Potassium alum helped prevent crimson silk dyes from fading during washing."
+          },
+          {
+            "number": "30",
+            "type": "tfng",
+            "prompt": "Turpan dyers exported more finished silk than any other Central Asian oasis."
+          },
+          {
+            "number": "31",
+            "type": "mcq",
+            "prompt": "What mineral pigment was found in yellow silk borders to imitate gold?",
+            "options": [
+              "Cochineal",
+              "Potassium alum",
+              "Realgar",
+              "Madder"
+            ]
+          },
+          {
+            "number": "32",
+            "type": "mcq",
+            "prompt": "Why do curators filter ultraviolet wavelengths from gallery LED lighting?",
+            "options": [
+              "To lower electricity bills",
+              "To stop chromophores breaking apart",
+              "To prevent silk shrinkage",
+              "To remove arsenic residue"
+            ]
+          },
+          {
+            "number": "33",
+            "type": "matching_headings",
+            "prompt": "Which paragraph explains why a chemical binder was necessary for durable red dye?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "34",
+            "type": "matching_headings",
+            "prompt": "Which paragraph describes workplace safety benefits of pigment analysis?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "number": "35",
+            "type": "fill_blank",
+            "prompt": "Raman spectrometers identify organic pigments from scattered _______. (ONE WORD)"
+          },
+          {
+            "number": "36",
+            "type": "fill_blank",
+            "prompt": "A metal salt that binds dye to silk protein is called a _______. (ONE WORD)"
+          },
+          {
+            "number": "37",
+            "type": "fill_blank",
+            "prompt": "Realgar pigment contained trace _______ in yellow borders. (ONE WORD)"
+          },
+          {
+            "number": "38",
+            "type": "short_answer",
+            "prompt": "From which region was cochineal carmine imported to Turpan?"
+          },
+          {
+            "number": "39",
+            "type": "ynng",
+            "prompt": "Non-invasive laser scanning has made it safer for staff to handle toxic pigments."
+          },
+          {
+            "number": "40",
+            "type": "fill_blank",
+            "prompt": "Curators calibrate gallery _______ lighting using spectral maps. (ONE WORD)"
+          }
+        ]
+      }
+    ],
+    "answer_key": {
+      "1": "FALSE",
+      "2": "TRUE",
+      "3": "FALSE",
+      "4": "NOT GIVEN",
+      "5": "Over 40 percent",
+      "6": "They require far more photons per kilogram",
+      "7": "B",
+      "8": "E",
+      "9": "chlorophyll",
+      "10": "microgreens",
+      "11": "photosynthesis",
+      "12": "Singapore and Newark",
+      "13": "NO",
+      "14": "TRUE",
+      "15": "FALSE",
+      "16": "FALSE",
+      "17": "NOT GIVEN",
+      "18": "It is roughly 800 times denser than air",
+      "19": "Nearly 35 percent",
+      "20": "C",
+      "21": "D",
+      "22": "bedrock",
+      "23": "polymers",
+      "24": "battery",
+      "25": "every six months|6 months",
+      "26": "YES",
+      "27": "FALSE",
+      "28": "TRUE",
+      "29": "TRUE",
+      "30": "NOT GIVEN",
+      "31": "Realgar",
+      "32": "To stop chromophores breaking apart",
+      "33": "C",
+      "34": "D",
+      "35": "wavelengths",
+      "36": "mordant",
+      "37": "arsenic",
+      "38": "Armenian highlands|Armenia",
+      "39": "YES",
+      "40": "LED"
+    },
+    "explanations": {
+      "1": "Paragraph A states trays grow crops without soil.",
+      "2": "Paragraph A reports roughly 92 percent less freshwater.",
+      "3": "Paragraph B states growers eliminate synthetic pesticide sprays entirely.",
+      "4": "Paragraph A mentions Singapore, without mentioning electricity subsidies.",
+      "5": "Paragraph C states power bills can exceed 40 percent of operating costs.",
+      "6": "Paragraph D notes staple crops require far more photons per kilogram of grain.",
+      "7": "Paragraph B explains greens travel less than 20 km, cutting refrigerated spoilage.",
+      "8": "Paragraph E describes co-locating beside district heating and anaerobic digesters.",
+      "9": "Paragraph C mentions chlorophyll absorption peaks.",
+      "10": "Paragraph D specifies herbs and microgreens.",
+      "11": "Paragraph E states it accelerates photosynthesis.",
+      "12": "Paragraph A cites Singapore and Newark.",
+      "13": "Paragraph C notes power bills still exceed 40 percent even with tunable diodes.",
+      "14": "Paragraph A states tides follow gravitational cycles charted centuries in advance.",
+      "15": "Paragraph B states a 16-metre submerged rotor matches a 60-metre wind turbine due to seawater density.",
+      "16": "Paragraph B specifies typically twelve revolutions per minute.",
+      "17": "Paragraph A mentions engineers in Scotland, not national electricity share.",
+      "18": "Paragraph B notes seawater is roughly 800 times denser than air.",
+      "19": "Paragraph D states subsea export cables often account for nearly 35 percent of a project budget.",
+      "20": "Paragraph C describes silicone foul-release polymers and robotic cleaning crawlers.",
+      "21": "Paragraph D explains winching turbines to the surface cuts vessel hire expenses by almost half.",
+      "22": "Paragraph A states turbines are anchored to bedrock channels.",
+      "23": "Paragraph C mentions silicone-based foul-release polymers.",
+      "24": "Paragraph E mentions pairing with battery banks.",
+      "25": "Paragraph C states every six months.",
+      "26": "Paragraph E confirms reducing reliance on imported liquefied natural gas on remote island networks.",
+      "27": "Paragraph A states Raman spectrometers scan fibres without touching them.",
+      "28": "Paragraph B confirms both Armenian cochineal carmine and local madder root.",
+      "29": "Paragraph C states potassium alum bound dye molecules permanently to silk.",
+      "30": "Paragraph B mentions blended dyes, not export volume rankings.",
+      "31": "Paragraph D identifies realgar mineral pigment in yellow borders.",
+      "32": "Paragraph E explains UV wavelengths break apart delicate plant-based chromophores.",
+      "33": "Paragraph C explains mordants such as potassium alum.",
+      "34": "Paragraph D notes identifying toxic minerals guides safe handling gloves and sealed cases.",
+      "35": "Paragraph A states unique wavelengths they scatter.",
+      "36": "Paragraph C defines a mordant.",
+      "37": "Paragraph D mentions trace arsenic.",
+      "38": "Paragraph B cites the Armenian highlands.",
+      "39": "Paragraph D states identifying toxic minerals guides safe handling gloves and sealed cases.",
+      "40": "Paragraph E specifies LED gallery lighting."
+    }
+  }
+]

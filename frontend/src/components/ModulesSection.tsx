@@ -13,6 +13,9 @@ const MODULE_ICONS: Record<string, typeof Headphones> = {
   speaking: Mic,
 };
 
+const MODULE_CTA_CLASS =
+  "mt-6 inline-flex w-fit items-center gap-1.5 rounded-full border border-forest-dark bg-surface px-4 py-2 text-sm font-bold text-forest-dark transition-colors hover:bg-forest/5";
+
 export function ModulesSection() {
   const { user } = useAuth();
   const router = useRouter();
@@ -50,7 +53,7 @@ export function ModulesSection() {
           return (
             <article
               key={mod.id}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-all hover:-translate-y-0.5 hover:shadow-sm"
+              className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-all hover:-translate-y-0.5 hover:border-forest hover:shadow-sm"
             >
               <div>
                 <div
@@ -67,10 +70,7 @@ export function ModulesSection() {
               </div>
 
               {user ? (
-                <Link
-                  href={mod.href}
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-amber transition-colors"
-                >
+                <Link href={mod.href} className={MODULE_CTA_CLASS}>
                   Start practicing
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -78,9 +78,9 @@ export function ModulesSection() {
                 <button
                   type="button"
                   onClick={() => handleLockedClick(mod.href)}
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-amber transition-colors"
+                  className={MODULE_CTA_CLASS}
                 >
-                  <Lock className="h-3.5 w-3.5 text-amber" />
+                  <Lock className="h-3.5 w-3.5 text-forest-dark" />
                   Start practicing
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </button>

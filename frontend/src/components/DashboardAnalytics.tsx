@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import {
   fetchAttemptHistory,
   fetchUserAnalytics,
@@ -11,11 +12,13 @@ import {
 } from "@/services/ieltsService";
 
 export function DashboardAnalytics() {
+  const { user } = useAuth();
   const [analytics, setAnalytics] = useState<UserAnalytics | null>(null);
   const [history, setHistory] = useState<AttemptSummary[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!user?.id) return;
     let active = true;
     Promise.all([fetchUserAnalytics(), fetchAttemptHistory()])
       .then(([a, h]) => {
@@ -30,7 +33,10 @@ export function DashboardAnalytics() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id]);
+
+  const visibleAnalytics = user?.id ? analytics : null;
+  const visibleHistory = user?.id ? history : [];
 
   return (
     <section id="history-analytics" className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
@@ -46,32 +52,41 @@ export function DashboardAnalytics() {
             </h2>
           </div>
 
-          {analytics && (
-            <div className="flex items-center gap-4 text-xs font-semibold">
-              <span className="rounded-full bg-cream px-3.5 py-1.5 border border-border">
-                Avg Band:{" "}
-                <strong className="text-forest">
-                  {analytics.overall_average_band ?? "—"}
-                </strong>
-              </span>
-              <span className="rounded-full bg-cream px-3.5 py-1.5 border border-border">
-                Attempts:{" "}
-                <strong className="text-ink">{analytics.total_attempts}</strong>
-              </span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            {visibleAnalytics && (
+              <>
+                <span className="rounded-full bg-cream px-3.5 py-1.5 border border-border">
+                  Avg Band:{" "}
+                  <strong className="text-forest">
+                    {visibleAnalytics.overall_average_band ?? "—"}
+                  </strong>
+                </span>
+                <span className="rounded-full bg-cream px-3.5 py-1.5 border border-border">
+                  Attempts:{" "}
+                  <strong className="text-ink">{visibleAnalytics.total_attempts}</strong>
+                </span>
+              </>
+            )}
+            <Link
+              href="/performance"
+              className="inline-flex items-center gap-1 rounded-full border border-forest/30 bg-forest/10 px-3.5 py-1.5 text-forest hover:bg-forest hover:text-white transition-colors"
+            >
+              Performance Graphs
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
         {error ? (
           <p className="mt-4 text-xs text-rose-700">{error}</p>
-        ) : history.length === 0 ? (
+        ) : visibleHistory.length === 0 ? (
           <p className="mt-4 text-sm text-muted">
             No completed attempts yet. Start a Reading or Writing test to see
             your live PostgreSQL progress here.
           </p>
         ) : (
           <div className="mt-4 space-y-2.5">
-            {history.map((item) => (
+            {visibleHistory.map((item) => (
               <Link
                 key={item.id}
                 href={`/result/${item.id}`}

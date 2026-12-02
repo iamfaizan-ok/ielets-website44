@@ -8,7 +8,7 @@ import { Footer } from "@/components/CtaFooter";
 import { READING_TESTS } from "@/data/readingTests";
 
 export const metadata: Metadata = {
-  title: "Give Reading Test — Bandora",
+  title: "Give Reading Test — PRIME IELTS COLLEGE",
   description: "Interactive IELTS Reading passage and instant answer evaluation.",
 };
 

@@ -30,6 +30,7 @@ export interface UserProfile {
   ai_credits: number;
   target_band: string;
   is_verified: boolean;
+  date_joined?: string;
 }
 
 interface AuthContextValue {

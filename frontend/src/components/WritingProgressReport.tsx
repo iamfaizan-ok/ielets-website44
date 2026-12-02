@@ -102,7 +102,7 @@ export function BandCircle({
               cy="48"
               r={radius}
               fill="none"
-              stroke="#113b30"
+              stroke="#c41e2e"
               strokeWidth="7"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -289,7 +289,7 @@ export function WritingSubmissionProgress({
 
   return (
     <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8 space-y-6">
-      {/* Header matching Bandora Report style */}
+      {/* Header matching PRIME IELTS COLLEGE Report style */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-forest">
