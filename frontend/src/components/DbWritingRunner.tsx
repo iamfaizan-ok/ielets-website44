@@ -382,7 +382,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="mx-auto flex min-h-[50vh] max-w-6xl items-center justify-center gap-2 px-4 text-sm text-muted">
+      <div className="site-container flex min-h-[50vh] items-center justify-center gap-2 text-sm text-muted">
         <Loader2 className="h-5 w-5 animate-spin text-forest" />
         Loading Writing Test...
       </div>
@@ -410,7 +410,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
   const w2 = countWords(task2Text);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-6 pb-14 sm:px-6 sm:pt-8">
+    <section className="site-container pt-6 pb-14 sm:px-6 lg:px-10 xl:px-12 sm:pt-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/practice"

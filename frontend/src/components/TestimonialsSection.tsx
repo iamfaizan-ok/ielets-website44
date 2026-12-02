@@ -1,9 +1,9 @@
-import { Star } from "lucide-react";
+﻿import { Star } from "lucide-react";
 import { TESTIMONIALS } from "@/data/landing";
 
 export function TestimonialsSection() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <section className="site-container py-14 sm:px-6 lg:px-10 xl:px-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">

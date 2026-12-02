@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -174,7 +174,7 @@ export function TestBankLibrary<T extends LibraryTestItem>({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-8 space-y-8">
+    <section className="site-container pt-6 pb-10 sm:px-6 lg:px-10 xl:px-12 sm:pt-8 space-y-8">
       {pageTitle && (
         <header className="text-center">
           <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">

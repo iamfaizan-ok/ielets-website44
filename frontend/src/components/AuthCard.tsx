@@ -44,7 +44,8 @@ const GOOGLE_CLIENT_ID = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim()
 export function AuthCard({ mode }: AuthCardProps) {
   const isSignup = mode === "signup";
   const router = useRouter();
-  const { login, register, resendOtp, startGoogleAuth, loginWithGoogleCredential } = useAuth();
+  const { user, login, register, resendOtp, startGoogleAuth, loginWithGoogleCredential } = useAuth();
+  const homeHref = user ? "/dashboard" : "/";
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -128,14 +129,14 @@ export function AuthCard({ mode }: AuthCardProps) {
     <main className="min-h-screen bg-cream px-4 py-10 flex items-center justify-center">
       <div className="relative w-full max-w-md rounded-3xl border border-border bg-surface p-7 shadow-sm sm:p-9">
         <Link
-          href="/"
+          href={homeHref}
           aria-label="Cancel and return home"
           className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted transition-colors hover:bg-cream-dark hover:text-ink"
         >
           <X className="h-4 w-4" />
         </Link>
 
-        <BrandLogo />
+        <BrandLogo href={homeHref} />
 
         <h1 className="mt-5 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           {isSignup ? "Create your free account" : "Welcome back"}

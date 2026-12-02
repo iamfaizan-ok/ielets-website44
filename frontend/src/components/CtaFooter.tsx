@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { BrandLogo } from "./Navbar";
 
 const CTA_PERKS = ["Free modules", "Daily challenges", "Progress tracking"];
@@ -7,8 +10,8 @@ const CTA_PERKS = ["Free modules", "Daily challenges", "Progress tracking"];
 export function CtaFooter() {
   return (
     <>
-      <section id="get-started" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="rounded-3xl bg-forest px-6 py-10 text-white sm:px-12 sm:py-12 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <section id="get-started" className="site-container pb-16 sm:px-6 lg:px-10 xl:px-12">
+        <div className="rounded-3xl bg-forest/85 px-6 py-10 text-white sm:px-12 sm:py-12 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
               Get Started
@@ -85,13 +88,14 @@ const SOCIAL_LINKS = [
 ];
 
 export function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="mt-auto border-t border-border/60 bg-white text-ink">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="site-container py-10 sm:px-6 lg:px-10 xl:px-12">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
           {/* Left: Logo & College Name */}
           <div>
-            <BrandLogo size="lg" />
+            <BrandLogo size="lg" href={user ? "/dashboard" : "/"} />
           </div>
 
           {/* Right: Social Media Links */}
@@ -131,7 +135,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-forest/15 bg-[#FDF7F8]">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:px-6">
+        <div className="site-container flex flex-col items-start justify-between gap-4 py-5 text-xs text-muted sm:flex-row sm:items-center">
           <p>© 2026 PRIME IELTS COLLEGE. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4 font-medium">
             <Link href="/#get-started" className="hover:text-forest transition-colors">

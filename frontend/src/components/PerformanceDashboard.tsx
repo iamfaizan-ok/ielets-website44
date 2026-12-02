@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -526,7 +526,7 @@ export function PerformanceDashboard() {
   const activeScoreStat = dataset.moduleStats[selectedScoreModule];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <section className="site-container py-8 sm:px-6 lg:px-10 xl:px-12">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest">

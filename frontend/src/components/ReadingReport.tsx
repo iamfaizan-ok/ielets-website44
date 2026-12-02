@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3 } from "lucide-react";
@@ -110,7 +110,7 @@ export function ReadingReport({
   return (
     <section
       id="reading-report"
-      className="mx-auto max-w-6xl px-4 pb-14 sm:px-6"
+      className="site-container pb-14 sm:px-6 lg:px-10 xl:px-12"
     >
       <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">

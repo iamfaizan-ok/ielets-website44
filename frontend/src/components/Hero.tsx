@@ -1,5 +1,8 @@
+﻿"use client";
+
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Clock } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { HERO_FEATURES } from "@/data/landing";
 
 const FEATURE_ICONS = [Award, BookOpen, Clock];
@@ -57,14 +60,22 @@ function HeroIllustration() {
 }
 
 export function Hero() {
+  const { user } = useAuth();
+
+  function scrollToModules() {
+    document
+      .getElementById("modules")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-10">
+    <section className="site-container pt-6 pb-8 sm:px-6 lg:px-10 xl:px-12 sm:pt-8 sm:pb-10">
       <div className="grid items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6 min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-crimson">
             Online IELTS Preparation
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem] xl:text-[3.75rem]">
             Big ambitions.
             <br />
             Better English.
@@ -75,19 +86,40 @@ export function Hero() {
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 rounded-full border border-ink bg-forest-dark px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-forest"
-            >
-              Free Login
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="#modules"
-              className="inline-flex items-center rounded-full border border-ink bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
-            >
-              Explore our modules
-            </Link>
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  onClick={scrollToModules}
+                  className="inline-flex items-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                >
+                  Start Daily Practice
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <Link
+                  href="/performance"
+                  className="inline-flex items-center rounded-full border border-border bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                >
+                  My Progress
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/signup"
+                  className="inline-flex items-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                >
+                  Free Login
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="#modules"
+                  className="inline-flex items-center rounded-full border border-border bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                >
+                  Explore our modules
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-ink bg-surface px-3.5 py-2">

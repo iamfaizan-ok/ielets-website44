@@ -1,8 +1,26 @@
-export const API_BASE_URL = (
+const ENV_API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api"
 )
   .trim()
   .replace(/\/+$/, "");
+
+export function getApiBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (
+      host &&
+      host !== "localhost" &&
+      host !== "127.0.0.1" &&
+      (ENV_API_BASE_URL.includes("127.0.0.1") || ENV_API_BASE_URL.includes("localhost")) &&
+      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+    ) {
+      return `http://${host}:8000/api`;
+    }
+  }
+  return ENV_API_BASE_URL;
+}
+
+export const API_BASE_URL = ENV_API_BASE_URL;
 
 const ACCESS_KEY = "bandora_access_token";
 const REFRESH_KEY = "bandora_refresh_token";
@@ -66,7 +84,7 @@ function silentRefresh(): Promise<string | null> {
     const refresh = getRefreshToken();
     if (!refresh) return null;
 
-    const res = await fetch(`${API_BASE_URL}/accounts/token/refresh/`, {
+    const res = await fetch(`${getApiBaseUrl()}/accounts/token/refresh/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh }),
@@ -118,7 +136,7 @@ export async function apiFetch<T>(
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, {
+    res = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
       headers: reqHeaders,
     });
@@ -126,8 +144,9 @@ export async function apiFetch<T>(
     const isDeployedBrowser =
       typeof window !== "undefined" &&
       !["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const activeApiUrl = getApiBaseUrl();
     const isLocalApi =
-      API_BASE_URL.includes("127.0.0.1") || API_BASE_URL.includes("localhost");
+      activeApiUrl.includes("127.0.0.1") || activeApiUrl.includes("localhost");
     if (isDeployedBrowser && isLocalApi) {
       throw new ApiError(
         503,
@@ -144,7 +163,7 @@ export async function apiFetch<T>(
     const newAccess = await silentRefresh();
     if (newAccess) {
       reqHeaders.set("Authorization", `Bearer ${newAccess}`);
-      res = await fetch(`${API_BASE_URL}${path}`, { ...rest, headers: reqHeaders });
+      res = await fetch(`${getApiBaseUrl()}${path}`, { ...rest, headers: reqHeaders });
     } else {
       clearTokens();
       throw new ApiError(401, "Session expired. Please log in again.");

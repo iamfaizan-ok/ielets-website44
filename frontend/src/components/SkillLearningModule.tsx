@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -69,7 +69,7 @@ export function SkillLearningModule({
   return (
     <section
       id={module.id}
-      className="mx-auto max-w-6xl px-4 pb-8 sm:px-6"
+      className="site-container pb-8 sm:px-6 lg:px-10 xl:px-12"
     >
       <div className="rounded-3xl border border-border bg-surface p-5 sm:p-7">
         {/* Compact Header */}

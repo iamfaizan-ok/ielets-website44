@@ -20,7 +20,7 @@
 }
 
 html {
-  font-size: clamp(15px, 0.2vw + 14.4px, 16.5px);
+  font-size: clamp(15px, 0.25vw + 14px, 17.5px);
 }
 
 html,
@@ -34,10 +34,28 @@ body {
   color: var(--color-ink);
 }
 
+@layer components {
+  .site-container {
+    width: 100%;
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3.5vw, 4rem);
+  }
+}
+
 @keyframes otp-shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-5px); }
-  40%, 80% { transform: translateX(5px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
 }
 
 .animate-otp-shake {

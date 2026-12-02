@@ -1,9 +1,9 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export function ChallengeBanner() {
   return (
-    <section id="challenge" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <section id="challenge" className="site-container py-8 sm:px-6 lg:px-10 xl:px-12">
       <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border bg-surface px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center">
         <div className="max-w-lg">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest">

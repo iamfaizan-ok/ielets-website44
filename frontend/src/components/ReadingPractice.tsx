@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -101,7 +101,7 @@ export function ReadingPractice({
   return (
     <section
       id="reading-practice"
-      className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-8"
+      className="site-container pt-6 pb-10 sm:px-6 lg:px-10 xl:px-12 sm:pt-8"
     >
       <div className="mb-5">
         <Link

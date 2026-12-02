@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export function PracticeHub() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8">
+    <section className="site-container pt-6 pb-12 sm:px-6 lg:px-10 xl:px-12 sm:pt-8">
       <div className="mb-5">
         <Link
           href="/dashboard"

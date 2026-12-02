@@ -1,10 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { COMPACT_RESOURCES } from "@/data/landing";
 
 export function ResourcesSection() {
   return (
-    <section id="resources" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <section id="resources" className="site-container py-14 sm:px-6 lg:px-10 xl:px-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">

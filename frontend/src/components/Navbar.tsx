@@ -37,13 +37,15 @@ const NAV_ACTIVE_CLASS = "bg-cream-dark text-forest";
 export function BrandLogo({
   light = false,
   size = "default",
+  href = "/",
 }: {
   light?: boolean;
   size?: "default" | "lg";
+  href?: string;
 }) {
   const isLg = size === "lg";
   return (
-    <Link href="/" className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3 group shrink-0 max-w-full">
+    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3 group shrink-0 max-w-full">
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
@@ -179,8 +181,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <BrandLogo />
+      <div className="site-container flex items-center justify-between gap-4 py-3">
+        <BrandLogo href={user ? "/dashboard" : "/"} />
 
         <nav className="hidden items-center gap-1 lg:gap-1.5 md:flex">
           <div

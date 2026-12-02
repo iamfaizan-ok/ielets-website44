@@ -1,11 +1,11 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowRight, Mic, Sparkles } from "lucide-react";
 
 const WAVE_HEIGHTS = [16, 28, 20, 36, 24, 40, 18, 32, 22, 34, 14, 26];
 
 export function PracticeSection() {
   return (
-    <section id="practice" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <section id="practice" className="site-container py-14 sm:px-6 lg:px-10 xl:px-12">
       <div className="max-w-xl">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest">
           Your Daily Practice
@@ -19,26 +19,26 @@ export function PracticeSection() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        {/* Left Dark Crimson Card — Speaking */}
-        <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl bg-forest p-7 text-white sm:p-8">
+      <div className="mt-8 grid gap-6 lg:grid-cols-12 xl:gap-8">
+        {/* Left Soft Rose Card — Speaking */}
+        <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-rose-200/80 bg-rose-50/70 p-7 text-ink sm:p-8 xl:p-10">
           <div>
-            <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+            <span className="inline-block rounded-full bg-forest/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-forest">
               Speaking
             </span>
-            <h3 className="mt-4 font-serif text-2xl font-semibold sm:text-3xl">
+            <h3 className="mt-4 font-serif text-2xl font-semibold text-ink sm:text-3xl">
               A safe space to speak up.
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
+            <p className="mt-2.5 text-sm leading-relaxed text-muted">
               Practice speaking aloud without pressure and get instant fluency
               and pronunciation cues.
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl bg-forest-dark/80 p-4 border border-white/10">
+          <div className="mt-8 rounded-2xl border border-rose-200/80 bg-surface p-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-crimson text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest/15 text-forest">
                   <Mic className="h-4 w-4" />
                 </span>
                 <div className="flex items-center gap-1" aria-hidden="true">
@@ -46,18 +46,18 @@ export function PracticeSection() {
                     <span
                       key={i}
                       style={{ height: `${h}px` }}
-                      className="w-1 rounded-full bg-white/70"
+                      className="w-1 rounded-full bg-forest/60"
                     />
                   ))}
                 </div>
               </div>
-              <span className="text-xs font-medium text-slate-300">
+              <span className="text-xs font-medium text-muted">
                 02:00
               </span>
             </div>
             <Link
               href="#challenge"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-amber hover:text-white transition-colors"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-dark transition-colors"
             >
               Start a 2-min session
               <ArrowRight className="h-4 w-4" />
@@ -66,7 +66,7 @@ export function PracticeSection() {
         </div>
 
         {/* Right Light Card — Writing */}
-        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-border bg-surface p-7 sm:p-8">
+        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-border bg-surface p-7 sm:p-8 xl:p-10">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-700">
               <Sparkles className="h-3 w-3" />
