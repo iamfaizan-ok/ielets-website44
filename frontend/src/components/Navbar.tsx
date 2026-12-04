@@ -254,40 +254,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex shrink-0">
-          {showExamTimer ? (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 shadow-2xs">
-              <Clock className="h-3.5 w-3.5 text-forest shrink-0" />
-              <span className="font-serif text-xs font-bold tabular-nums text-ink">
-                {timerMins}:{timerSecs}
-              </span>
-              <span className="h-3.5 w-px bg-border" />
-              <button
-                type="button"
-                onClick={() => setTimerRunning((prev) => !prev)}
-                aria-label={timerRunning ? "Pause timer" : "Resume timer"}
-                title={timerRunning ? "Pause" : "Continue"}
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-amber text-white transition-colors hover:bg-amber-hover"
-              >
-                {timerRunning ? (
-                  <Pause className="h-3 w-3" />
-                ) : (
-                  <Play className="h-3 w-3 fill-white" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTimerRunning(false);
-                  setSecondsLeft(WRITING_EXAM_SECONDS);
-                }}
-                aria-label="Reset exam timer"
-                title="Reset"
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
-              >
-                <RotateCcw className="h-3 w-3" />
-              </button>
-            </div>
-          ) : isDashboard || user ? (
+          {isDashboard || user ? (
             <div ref={accountRef} className="relative">
               <button
                 type="button"
@@ -367,37 +334,54 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden shrink-0">
-          {showExamTimer && (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-1 shadow-2xs">
-              <Clock className="h-3 w-3 text-forest shrink-0" />
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label="Toggle navigation menu"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark lg:hidden"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {showExamTimer && (
+        <div className="border-t border-border/60 bg-cream/55">
+          <div className="site-container flex items-center justify-end py-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 shadow-2xs">
+              <Clock className="h-3.5 w-3.5 text-forest shrink-0" />
               <span className="font-serif text-xs font-bold tabular-nums text-ink">
                 {timerMins}:{timerSecs}
               </span>
+              <span className="h-3.5 w-px bg-border" />
               <button
                 type="button"
                 onClick={() => setTimerRunning((prev) => !prev)}
                 aria-label={timerRunning ? "Pause timer" : "Resume timer"}
-                className="flex h-5 w-5 items-center justify-center rounded-full bg-amber text-white"
+                title={timerRunning ? "Pause" : "Continue"}
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-amber text-white transition-colors hover:bg-amber-hover"
               >
                 {timerRunning ? (
-                  <Pause className="h-2.5 w-2.5" />
+                  <Pause className="h-3 w-3" />
                 ) : (
-                  <Play className="h-2.5 w-2.5 fill-white" />
+                  <Play className="h-3 w-3 fill-white" />
                 )}
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimerRunning(false);
+                  setSecondsLeft(WRITING_EXAM_SECONDS);
+                }}
+                aria-label="Reset exam timer"
+                title="Reset"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
             </div>
-          )}
-          <button
-            type="button"
-            onClick={() => setOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
-            className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {open && (
         <div className="border-t border-border bg-cream px-4 py-4 lg:hidden">
