@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -234,13 +234,13 @@ export function ReadingPractice({
                     <div
                       className={`mt-3 rounded-xl px-3 py-2 text-xs ${
                         isCorrect
-                          ? "bg-emerald-50 text-emerald-900"
+                          ? "bg-amber-50 text-amber-950"
                           : "bg-rose-50 text-rose-900"
                       }`}
                     >
                       <div className="flex items-center gap-1.5 font-semibold">
                         {isCorrect ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-amber-700" />
                         ) : (
                           <XCircle className="h-3.5 w-3.5 text-rose-700" />
                         )}

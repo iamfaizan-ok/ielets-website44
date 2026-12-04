@@ -28,8 +28,8 @@ import {
 import { markTodayPracticed } from "./WritingTracker";
 
 const OPTION_VARIANT_STYLES = {
-  correct_selected: "border-forest bg-forest text-white",
-  wrong_correct_answer: "border-rose-600 bg-rose-600 text-white",
+  correct_selected: "border-amber-400 bg-amber-400 text-ink",
+  wrong_correct_answer: "border-amber-400 bg-amber-400 text-ink",
   wrong_user_choice: "border-rose-400 bg-rose-100 text-rose-800 line-through",
   selected: "border-forest bg-forest text-white",
   neutral: "border-border bg-surface text-ink hover:border-forest/40",
@@ -305,8 +305,8 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                 </p>
                 {result && (
                   <div className="flex items-center gap-3 text-[11px] font-semibold">
-                    <span className="inline-flex items-center gap-1 text-forest">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-forest" />
+                    <span className="inline-flex items-center gap-1 text-amber-800">
+                      <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />
                       Correct
                     </span>
                     <span className="inline-flex items-center gap-1 text-rose-700">
@@ -323,7 +323,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                   const qr = resultByNumber.get(key);
                   const paletteCls = qr
                     ? qr.is_correct
-                      ? "bg-forest text-white"
+                      ? "bg-amber-400 text-ink"
                       : "bg-rose-600 text-white"
                     : isFilled
                       ? "bg-forest text-white"
@@ -363,7 +363,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                 const cardCls = isWrong
                   ? "rounded-2xl border border-rose-300 bg-rose-50/75 p-4 space-y-2.5"
                   : isRight
-                    ? "rounded-2xl border border-emerald-300 bg-emerald-50/50 p-4 space-y-2.5"
+                    ? "rounded-2xl border border-amber-300 bg-amber-50/70 p-4 space-y-2.5"
                     : "rounded-2xl bg-cream/55 p-4 space-y-2.5";
 
                 return (
@@ -371,7 +371,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-ink">
                         <span
-                          className={`mr-2 ${isWrong ? "text-rose-700" : "text-forest"}`}
+                          className={`mr-2 ${isWrong ? "text-rose-700" : isRight ? "text-amber-800" : "text-forest"}`}
                         >
                           Q{key}.
                         </span>
@@ -381,7 +381,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                         <span
                           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             qr.is_correct
-                              ? "bg-emerald-100 text-forest"
+                              ? "bg-amber-400 text-ink"
                               : "bg-rose-600 text-white"
                           }`}
                         >
@@ -440,12 +440,12 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                             isWrong
                               ? "border-rose-400 bg-rose-50 text-rose-900"
                               : isRight
-                                ? "border-emerald-400 bg-emerald-50 text-forest"
+                                ? "border-amber-400 bg-amber-50 text-amber-950"
                                 : "border-border bg-surface text-ink focus:border-forest"
                           }`}
                         />
                         {isWrong && qr?.correct_answer && (
-                          <p className="inline-flex rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white">
+                          <p className="inline-flex rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-ink">
                             Correct Answer: {qr.correct_answer}
                           </p>
                         )}

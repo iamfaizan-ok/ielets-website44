@@ -139,13 +139,13 @@ function ResultBody() {
                 key={r.question_id}
                 className={`rounded-2xl border p-4 text-xs sm:text-sm ${
                   r.is_correct
-                    ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
+                    ? "border-amber-300 bg-amber-50/70 text-amber-950"
                     : "border-rose-200 bg-rose-50/70 text-rose-950"
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold">
                   {r.is_correct ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                    <CheckCircle2 className="h-4 w-4 text-amber-700" />
                   ) : (
                     <XCircle className="h-4 w-4 text-rose-700" />
                   )}

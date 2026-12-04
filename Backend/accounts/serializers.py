@@ -65,6 +65,9 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
+    full_name = serializers.SerializerMethodField()
+    role = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = (
@@ -73,6 +76,8 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "email",
             "first_name",
             "last_name",
+            "full_name",
+            "role",
             "plan_tier",
             "ai_credits",
             "target_band",
@@ -83,11 +88,20 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "id",
             "username",
             "email",
+            "full_name",
+            "role",
             "plan_tier",
             "ai_credits",
             "is_verified",
             "date_joined",
         )
+
+    def get_full_name(self, obj: User) -> str:
+        full = f"{obj.first_name} {obj.last_name}".strip()
+        return full or obj.username or obj.email
+
+    def get_role(self, obj: User) -> str:
+        return "admin" if (obj.is_staff or obj.is_superuser) else "student"
 
 
 class UserActivityLogSerializer(serializers.ModelSerializer):

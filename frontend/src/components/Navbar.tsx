@@ -30,7 +30,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 lg:px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "bg-cream-dark text-forest";
 
@@ -180,11 +180,11 @@ export function Navbar() {
     : "Active member";
 
   return (
-    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="site-container flex items-center justify-between gap-4 py-3">
+    <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
+      <div className="site-container flex items-center justify-between gap-2 lg:gap-3 py-2.5">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden items-center gap-1 lg:gap-1.5 md:flex">
+        <nav className="hidden min-w-0 items-center gap-0.5 xl:gap-1 lg:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -253,24 +253,25 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:gap-3 md:flex shrink-0">
+        <div className="hidden items-center gap-2 lg:flex shrink-0">
           {showExamTimer ? (
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 shadow-2xs">
-              <Clock className="h-3.5 w-3.5 text-forest" />
-              <span className="font-serif text-sm font-bold tabular-nums text-ink">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 shadow-2xs">
+              <Clock className="h-3.5 w-3.5 text-forest shrink-0" />
+              <span className="font-serif text-xs font-bold tabular-nums text-ink">
                 {timerMins}:{timerSecs}
               </span>
+              <span className="h-3.5 w-px bg-border" />
               <button
                 type="button"
                 onClick={() => setTimerRunning((prev) => !prev)}
                 aria-label={timerRunning ? "Pause timer" : "Resume timer"}
                 title={timerRunning ? "Pause" : "Continue"}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-amber text-white transition-colors hover:bg-amber-hover"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-amber text-white transition-colors hover:bg-amber-hover"
               >
                 {timerRunning ? (
-                  <Pause className="h-3.5 w-3.5" />
+                  <Pause className="h-3 w-3" />
                 ) : (
-                  <Play className="h-3.5 w-3.5 fill-white" />
+                  <Play className="h-3 w-3 fill-white" />
                 )}
               </button>
               <button
@@ -281,9 +282,9 @@ export function Navbar() {
                 }}
                 aria-label="Reset exam timer"
                 title="Reset"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3 w-3" />
               </button>
             </div>
           ) : isDashboard || user ? (
@@ -366,18 +367,40 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark md:hidden"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden shrink-0">
+          {showExamTimer && (
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-1 shadow-2xs">
+              <Clock className="h-3 w-3 text-forest shrink-0" />
+              <span className="font-serif text-xs font-bold tabular-nums text-ink">
+                {timerMins}:{timerSecs}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTimerRunning((prev) => !prev)}
+                aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+                className="flex h-5 w-5 items-center justify-center rounded-full bg-amber text-white"
+              >
+                {timerRunning ? (
+                  <Pause className="h-2.5 w-2.5" />
+                ) : (
+                  <Play className="h-2.5 w-2.5 fill-white" />
+                )}
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (
-        <div className="border-t border-border bg-cream px-4 py-4 md:hidden">
+        <div className="border-t border-border bg-cream px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-2">
             <button
               type="button"
@@ -430,8 +453,8 @@ export function Navbar() {
             })}
             <div className="mt-2 flex flex-col gap-2 pt-3 border-t border-border">
               {showExamTimer ? (
-                <div className="inline-flex items-center justify-between gap-2 rounded-full border border-border bg-surface px-3.5 py-2">
-                  <span className="inline-flex items-center gap-1.5 font-serif text-sm font-bold tabular-nums text-ink">
+                <div className="inline-flex items-center justify-between gap-2 rounded-full border border-border bg-surface px-3 py-1.5">
+                  <span className="inline-flex items-center gap-1.5 font-serif text-xs font-bold tabular-nums text-ink">
                     <Clock className="h-3.5 w-3.5 text-forest" />
                     {timerMins}:{timerSecs}
                   </span>
@@ -441,12 +464,12 @@ export function Navbar() {
                       onClick={() => setTimerRunning((prev) => !prev)}
                       aria-label={timerRunning ? "Pause timer" : "Resume timer"}
                       title={timerRunning ? "Pause" : "Continue"}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-amber text-white"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-amber text-white"
                     >
                       {timerRunning ? (
-                        <Pause className="h-3.5 w-3.5" />
+                        <Pause className="h-3 w-3" />
                       ) : (
-                        <Play className="h-3.5 w-3.5 fill-white" />
+                        <Play className="h-3 w-3 fill-white" />
                       )}
                     </button>
                     <button
@@ -457,9 +480,9 @@ export function Navbar() {
                       }}
                       aria-label="Reset exam timer"
                       title="Reset"
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3 w-3" />
                     </button>
                   </div>
                 </div>

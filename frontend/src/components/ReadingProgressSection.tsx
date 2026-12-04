@@ -268,8 +268,8 @@ export function ReadingProgressSection({
               label="Correct Accuracy"
               valueLabel={`${result.score} / ${result.total_questions} (${correctPct}%)`}
               pct={correctPct}
-              barColor="bg-forest"
-              textColor="text-forest"
+              barColor="bg-amber-400"
+              textColor="text-amber-700"
             />
             <ProgressLine
               label="Wrong / Unanswered"

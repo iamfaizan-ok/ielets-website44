@@ -150,11 +150,13 @@ def _finalize_google_login(user, request) -> Response:
     update_last_login(None, user)
     log_user_activity(user, UserActivityLog.Action.GOOGLE_AUTH, request)
     refresh = _issue_single_session_tokens(user)
+    user_data = UserProfileSerializer(user).data
+    access_token = str(refresh.access_token)
     return Response(
         {
-            "access": str(refresh.access_token),
+            "access": access_token,
             "refresh": str(refresh),
-            "user": UserProfileSerializer(user).data,
+            "user": user_data,
         },
         status=status.HTTP_200_OK,
     )
@@ -258,12 +260,14 @@ class VerifyOTPView(APIView):
         log_user_activity(user, UserActivityLog.Action.EMAIL_VERIFIED, request)
 
         refresh = _issue_single_session_tokens(user)
+        user_data = UserProfileSerializer(user).data
+        access_token = str(refresh.access_token)
         return Response(
             {
                 "valid": True,
-                "access": str(refresh.access_token),
+                "access": access_token,
                 "refresh": str(refresh),
-                "user": UserProfileSerializer(user).data,
+                "user": user_data,
             },
             status=status.HTTP_200_OK,
         )
@@ -347,14 +351,16 @@ class AuditedTokenObtainPairView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        user_data = UserProfileSerializer(user).data
         update_last_login(None, user)
         log_user_activity(user, UserActivityLog.Action.LOGIN, request)
         refresh = _issue_single_session_tokens(user)
+        access_token = str(refresh.access_token)
         return Response(
             {
-                "access": str(refresh.access_token),
+                "access": access_token,
                 "refresh": str(refresh),
-                "user": UserProfileSerializer(user).data,
+                "user": user_data,
             },
             status=status.HTTP_200_OK,
         )
