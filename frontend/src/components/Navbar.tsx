@@ -5,9 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowRight,
   BookOpen,
   ChevronDown,
+  ClipboardCheck,
   Clock,
+  GraduationCap,
   Headphones,
   LogOut,
   Menu,
@@ -27,12 +30,13 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
   listening: Headphones,
   writing: PenLine,
   speaking: Mic,
+  "full-test": ClipboardCheck,
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
-const NAV_ACTIVE_CLASS = "bg-cream-dark text-forest";
+const NAV_ACTIVE_CLASS = "nav-active-pill";
 
 export function BrandLogo({
   light = false,
@@ -93,6 +97,7 @@ export function Navbar() {
   );
   const showExamTimer = isTestTaking;
   const [open, setOpen] = useState(false);
+  const [academicOpen, setAcademicOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(WRITING_EXAM_SECONDS);
   const [timerRunning, setTimerRunning] = useState(isTestTaking);
 
@@ -181,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="site-container flex items-center justify-between gap-2 lg:gap-3 py-2.5">
+      <div className="mx-auto flex w-full max-w-[1760px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden min-w-0 items-center gap-0.5 xl:gap-1 lg:flex">
+        <nav className="hidden min-w-0 items-center gap-1 xl:gap-2 lg:ml-6 xl:ml-10 lg:mt-2 lg:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -207,7 +212,7 @@ export function Navbar() {
 
             {practiceOpen && (
               <div className="absolute left-0 top-full pt-2.5">
-                <div className="w-52 rounded-xl border border-border bg-surface p-1.5 shadow-md">
+                <div className="w-56 rounded-xl border border-border bg-surface p-1.5 shadow-md">
                   {PRACTICE_ITEMS.map((sub) => {
                     const Icon = PRACTICE_ICONS[sub.id] ?? BookOpen;
                     return (
@@ -253,7 +258,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex shrink-0">
+        <div className="hidden items-center gap-2 lg:ml-auto lg:mt-1 lg:flex shrink-0">
           {isDashboard || user ? (
             <div ref={accountRef} className="relative">
               <button
@@ -310,13 +315,62 @@ export function Navbar() {
                     )}
                   </div>
 
+                  <div
+                    className="mt-3"
+                    onMouseEnter={() => setAcademicOpen(true)}
+                    onMouseLeave={() => setAcademicOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setAcademicOpen((prev) => !prev)}
+                      aria-expanded={academicOpen}
+                      className="inline-flex w-full items-center justify-between rounded-xl border border-border bg-cream/70 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <GraduationCap className="h-4 w-4 text-forest" />
+                        Student Academic
+                      </span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 text-muted transition-transform ${
+                          academicOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {academicOpen && (
+                      <div className="mt-1.5 space-y-1 rounded-xl border border-border bg-cream/60 p-1.5">
+                        {[
+                          { label: "Student Mocktest-progress", href: "/performance" },
+                          { label: "Student Finance", href: "/dashboard" },
+                          { label: "Student Attendance", href: "/dashboard" },
+                        ].map((item) => (
+                          <Link
+                            key={item.label}
+                            href={item.href}
+                            onClick={() => {
+                              setAcademicOpen(false);
+                              setAccountOpen(false);
+                            }}
+                            className="group flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface hover:text-forest"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <span className="h-1.5 w-1.5 rounded-full bg-forest/70 group-hover:bg-forest" />
+                              {item.label}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-forest" />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => {
                       setAccountOpen(false);
                       handleLogout();
                     }}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-cream px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-forest/10 hover:text-forest-dark"
+                    className="mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-cream px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-forest/10 hover:text-forest-dark"
                   >
                     <LogOut className="h-4 w-4" />
                     Log out
@@ -346,7 +400,7 @@ export function Navbar() {
 
       {showExamTimer && (
         <div className="border-t border-border/60 bg-cream/55">
-          <div className="site-container flex items-center justify-end py-1.5">
+          <div className="mx-auto flex w-full max-w-[1760px] items-center justify-end px-4 py-1 sm:px-6 lg:px-8">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 shadow-2xs">
               <Clock className="h-3.5 w-3.5 text-forest shrink-0" />
               <span className="font-serif text-xs font-bold tabular-nums text-ink">

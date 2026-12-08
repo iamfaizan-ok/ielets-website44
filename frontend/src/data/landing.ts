@@ -50,6 +50,13 @@ export const PRACTICE_ITEMS = [
     badgeBg: "bg-rose-50",
     badgeText: "text-rose-700",
   },
+  {
+    id: "full-test",
+    label: "Full Practice Test",
+    href: "/practice",
+    badgeBg: "bg-forest/10",
+    badgeText: "text-forest",
+  },
 ];
 
 export const NAV_LINKS = [

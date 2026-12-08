@@ -74,3 +74,96 @@ body {
 .animate-logo-trace {
   animation: logo-trace 1.5s linear infinite;
 }
+
+@property --nav-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes nav-shimmer-spin {
+  to {
+    --nav-angle: 360deg;
+  }
+}
+
+.nav-active-pill {
+  position: relative;
+  background-color: rgba(196, 30, 46, 0.08);
+  color: #991623;
+  box-shadow: 0 2px 10px rgba(196, 30, 46, 0.08);
+}
+
+.nav-active-pill:hover {
+  background-color: rgba(196, 30, 46, 0.13);
+  color: #991623;
+}
+
+.nav-active-pill::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 9999px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--nav-angle),
+    rgba(196, 30, 46, 0.12) 0deg,
+    rgba(196, 30, 46, 0.12) 235deg,
+    rgba(196, 30, 46, 0.65) 285deg,
+    rgba(255, 255, 255, 0.85) 315deg,
+    rgba(196, 30, 46, 0.55) 345deg,
+    rgba(196, 30, 46, 0.12) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: nav-shimmer-spin 2.8s linear infinite;
+}
+
+button:not(:disabled):not(.nav-active-pill):not([class*="absolute"]):not(
+    [class*="fixed"]
+  ):not([class*="sticky"]):hover,
+a[class*="rounded-"]:not(.nav-active-pill):not([class*="absolute"]):not(
+    [class*="fixed"]
+  ):not([class*="sticky"]):hover,
+[role="button"]:not(.nav-active-pill):not([class*="absolute"]):not(
+    [class*="fixed"]
+  ):not([class*="sticky"]):hover {
+  position: relative;
+}
+
+button:not(:disabled):not(.nav-active-pill):not([class*="absolute"]):not(
+    [class*="fixed"]
+  ):not([class*="sticky"]):hover::before,
+a[class*="rounded-"]:not(.nav-active-pill):not([class*="absolute"]):not(
+    [class*="fixed"]
+  ):not([class*="sticky"]):hover::before,
+[role="button"]:not(.nav-active-pill):not([class*="absolute"]):not(
+    [class*="fixed"]
+  ):not([class*="sticky"]):hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--nav-angle),
+    transparent 0deg,
+    transparent 240deg,
+    #c41e2e 280deg,
+    #ffffff 315deg,
+    #ef4444 345deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: nav-shimmer-spin 2s linear infinite;
+}

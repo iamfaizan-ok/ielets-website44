@@ -25,8 +25,8 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or (
 if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=False.")
 
-ALLOWED_HOSTS = _split_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
-for _host_env in ("RAILWAY_PUBLIC_DOMAIN", "RENDER_EXTERNAL_HOSTNAME"):
+ALLOWED_HOSTS = _split_env("DJANGO_ALLOWED_HOSTS")
+for _host_env in ("RAILWAY_PUBLIC_DOMAIN", "RENDER_EXTERNAL_HOSTNAME", "WISPBYTE_DOMAIN"):
     _extra_host = os.getenv(_host_env, "").strip()
     if _extra_host and _extra_host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_extra_host)
@@ -196,15 +196,15 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# CORS & CSRF (strict frontend whitelist)
+# CORS & CSRF (strict production frontend whitelist)
 CORS_ALLOWED_ORIGINS = _split_env(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:3000,http://127.0.0.1:3000,https://ielets-website44.vercel.app",
+    "https://ielets-website44.vercel.app",
 )
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = _split_env(
     "CSRF_TRUSTED_ORIGINS",
-    "http://localhost:3000,http://127.0.0.1:3000,https://ielets-website44.vercel.app",
+    "https://ielets-website44.vercel.app",
 )
 
 # Security Hardening
@@ -261,5 +261,6 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", os.getenv("GOOGLE_OAUTH_CLIENT_
 GOOGLE_OAUTH_CLIENT_ID = GOOGLE_CLIENT_ID
 GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
 GOOGLE_OAUTH_REDIRECT_URI = os.getenv(
-    "GOOGLE_OAUTH_REDIRECT_URI", "http://localhost:3000/auth/google/callback"
+    "GOOGLE_OAUTH_REDIRECT_URI",
+    "https://ielets-website44.vercel.app/auth/google/callback",
 )
