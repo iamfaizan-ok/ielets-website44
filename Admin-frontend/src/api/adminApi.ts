@@ -315,3 +315,23 @@ export function saveAttendanceSettings(
     body: JSON.stringify(payload),
   });
 }
+
+export interface RollingAttendanceEntry {
+  date: string;
+  present: boolean;
+}
+
+export interface RollingAttendanceUpdateResponse {
+  student: AdminStudent;
+  attendance: StudentStatusDetail["attendance"];
+}
+
+export function saveRollingAttendance(
+  studentId: number,
+  records: RollingAttendanceEntry[],
+): Promise<RollingAttendanceUpdateResponse> {
+  return apiRequest<RollingAttendanceUpdateResponse>("/attendance/rolling/", {
+    method: "POST",
+    body: JSON.stringify({ student_id: studentId, records }),
+  });
+}

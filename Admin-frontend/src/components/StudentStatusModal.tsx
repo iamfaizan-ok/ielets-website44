@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Mail,
+  Pencil,
   Plus,
   Wallet,
   X,
@@ -13,6 +14,8 @@ import {
 import {
   fetchStudentStatus,
   recordStudentPayment,
+  saveRollingAttendance,
+  type RollingAttendanceEntry,
   type StudentStatusDetail,
 } from "../api/adminApi";
 import { useAdmin } from "../context/AdminContext";
@@ -33,14 +36,13 @@ function formatDateTime(iso: string | null | undefined): string {
   });
 }
 
-function formatDate(iso: string | null | undefined): string {
+function formatShortMonthDay(iso: string | null | undefined): string {
   if (!iso) return "—";
-  const dt = new Date(iso);
+  const dt = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(dt.getTime())) return iso;
   return dt.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    year: "numeric",
   });
 }
 
@@ -64,6 +66,11 @@ export function StudentStatusModal({
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [savingPayment, setSavingPayment] = useState(false);
 
+  const [editingAttendance, setEditingAttendance] = useState(false);
+  const [attendanceDraft, setAttendanceDraft] = useState<RollingAttendanceEntry[]>([]);
+  const [savingAttendance, setSavingAttendance] = useState(false);
+  const [attendanceError, setAttendanceError] = useState<string | null>(null);
+
   const handleAnimatedClose = useCallback(() => {
     setClosing(true);
     window.setTimeout(() => onClose(), 170);
@@ -85,6 +92,9 @@ export function StudentStatusModal({
   useEffect(() => {
     setActiveTab("performance");
     setPaymentModalOpen(false);
+    setEditingAttendance(false);
+    setAttendanceDraft([]);
+    setAttendanceError(null);
     void loadDetail();
   }, [loadDetail]);
 
@@ -107,6 +117,46 @@ export function StudentStatusModal({
     setFeeNoteInput("");
     setPaymentError(null);
     setPaymentModalOpen(true);
+  }
+
+  function startAttendanceEdit() {
+    if (!detail) return;
+    setAttendanceDraft(detail.attendance.rolling_days.map((d) => ({ ...d })));
+    setAttendanceError(null);
+    setEditingAttendance(true);
+  }
+
+  function cancelAttendanceEdit() {
+    if (savingAttendance) return;
+    setEditingAttendance(false);
+    setAttendanceDraft([]);
+    setAttendanceError(null);
+  }
+
+  function toggleDraftDay(dateIso: string) {
+    setAttendanceDraft((prev) =>
+      prev.map((item) =>
+        item.date === dateIso ? { ...item, present: !item.present } : item,
+      ),
+    );
+  }
+
+  async function handleSaveAttendance() {
+    if (savingAttendance || attendanceDraft.length === 0) return;
+    setSavingAttendance(true);
+    setAttendanceError(null);
+    try {
+      await saveRollingAttendance(student.id, attendanceDraft);
+      setEditingAttendance(false);
+      setAttendanceDraft([]);
+      await Promise.all([loadDetail(), refreshStudents()]);
+    } catch (err) {
+      setAttendanceError(
+        err instanceof Error ? err.message : "Failed to save attendance changes.",
+      );
+    } finally {
+      setSavingAttendance(false);
+    }
   }
 
   async function handleSavePayment(e: FormEvent) {
@@ -302,28 +352,106 @@ export function StudentStatusModal({
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Last 4 Days ({student.name})
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {detail.attendance.rolling_days.map((d) => (
-                    <div
-                      key={d.date}
-                      className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-semibold ${
-                        d.present
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                          : "border-rose-200 bg-rose-50 text-rose-800"
-                      }`}
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Last 4 Days ({student.name})
+                  </p>
+                  {!editingAttendance ? (
+                    <button
+                      type="button"
+                      onClick={startAttendanceEdit}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#c41e2e]/30 hover:bg-rose-50 hover:text-[#c41e2e]"
                     >
-                      <span>{formatDate(d.date)}</span>
-                      {d.present ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                      ) : (
-                        <XCircle className="h-4 w-4 text-rose-500" />
-                      )}
-                    </div>
-                  ))}
+                      <Pencil className="h-3 w-3" />
+                      Edit
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={cancelAttendanceEdit}
+                      disabled={savingAttendance}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                  )}
                 </div>
+
+                {editingAttendance && (
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    Click any day below to toggle between Present and Absent, then click Save.
+                  </p>
+                )}
+
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {(editingAttendance ? attendanceDraft : detail.attendance.rolling_days).map((d) => {
+                    const colorClass = d.present
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                      : "border-[#991623] bg-rose-50 text-[#991623]";
+
+                    if (editingAttendance) {
+                      return (
+                        <button
+                          key={d.date}
+                          type="button"
+                          onClick={() => toggleDraftDay(d.date)}
+                          disabled={savingAttendance}
+                          className={`flex items-center justify-between rounded-xl border-2 px-3 py-2.5 text-left text-xs font-semibold transition-all hover:shadow-xs disabled:opacity-60 ${colorClass}`}
+                        >
+                          <div>
+                            <span className="block">{formatShortMonthDay(d.date)}</span>
+                            <span className="text-[10px] font-bold uppercase opacity-80">
+                              {d.present ? "Present" : "Absent"}
+                            </span>
+                          </div>
+                          {d.present ? (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          ) : (
+                            <XCircle className="h-4 w-4 shrink-0 text-[#991623]" />
+                          )}
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={d.date}
+                        className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-semibold ${colorClass}`}
+                      >
+                        <div>
+                          <span className="block">{formatShortMonthDay(d.date)}</span>
+                          <span className="text-[10px] font-bold uppercase opacity-75">
+                            {d.present ? "Present" : "Absent"}
+                          </span>
+                        </div>
+                        {d.present ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        ) : (
+                          <XCircle className="h-4 w-4 shrink-0 text-[#991623]" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {attendanceError && (
+                  <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                    {attendanceError}
+                  </div>
+                )}
+
+                {editingAttendance && (
+                  <div className="mt-4 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveAttendance()}
+                      disabled={savingAttendance}
+                      className="rounded-xl bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {savingAttendance ? "Saving..." : "Save"}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ) : detail && activeTab === "finance" ? (

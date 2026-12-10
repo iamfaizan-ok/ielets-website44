@@ -373,3 +373,61 @@ class StudentVerificationFlowTests(TestCase):
         with patch("admin_bac.attendance.models.timezone.localtime", return_value=datetime(2026, 12, 11, 13, 0, tzinfo=dt_tz.utc)):
             closed_res = self.client.post("/api/admin-bac/attendance/toggle/", {"student_id": st.id, "day_index": 3}, format="json")
             self.assertEqual(closed_res.status_code, 400)
+
+    def test_rolling_four_days_edit_and_student_sync(self):
+        from admin_bac.all_students.models import AdminStudent
+        from admin_bac.all_students.serializers import rolling_four_days
+
+        days = rolling_four_days()
+        student_user = User.objects.create_user(
+            username="roll_stu",
+            email="roll_stu@example.com",
+            password="StrongPassword123!",
+            is_verified=True,
+            is_approved=True,
+        )
+        admin_student = AdminStudent.objects.create(
+            name="Rolling Student",
+            student_id=student_user.student_code,
+        )
+
+        # Unauthenticated & non-staff blocked
+        self.assertEqual(
+            self.client.post("/api/admin-bac/attendance/rolling/", {}, format="json").status_code,
+            401,
+        )
+        self.client.force_authenticate(user=self.non_staff)
+        self.assertEqual(
+            self.client.post("/api/admin-bac/attendance/rolling/", {}, format="json").status_code,
+            403,
+        )
+        self.client.force_authenticate(user=None)
+
+        # Admin edits all 4 days (including past 3 days)
+        self._auth_admin()
+        payload = {
+            "student_id": admin_student.id,
+            "records": [
+                {"date": days[0].isoformat(), "present": True},
+                {"date": days[1].isoformat(), "present": False},
+                {"date": days[2].isoformat(), "present": True},
+                {"date": days[3].isoformat(), "present": False},
+            ],
+        }
+        save_res = self.client.post("/api/admin-bac/attendance/rolling/", payload, format="json")
+        self.assertEqual(save_res.status_code, 200)
+        self.assertEqual(save_res.data["attendance"]["present_count"], 2)
+        self.assertEqual(save_res.data["attendance"]["absent_count"], 2)
+        self.assertEqual(
+            save_res.data["attendance"]["rolling_days"],
+            payload["records"],
+        )
+
+        # Student Academic report reflects exact updated DB attendance
+        self.client.credentials()
+        self.client.force_authenticate(user=student_user)
+        stu_res = self.client.get("/api/accounts/student-academic/")
+        self.assertEqual(stu_res.status_code, 200)
+        self.assertEqual(stu_res.data["attendance"]["present_count"], 2)
+        self.assertEqual(stu_res.data["attendance"]["absent_count"], 2)
+        self.assertEqual(stu_res.data["attendance"]["attendance_percentage"], 50)

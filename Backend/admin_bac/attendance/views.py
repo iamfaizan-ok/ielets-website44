@@ -1,5 +1,7 @@
+from datetime import date as dt_date
 import re
 
+from django.db import transaction
 from django.db.models import Sum
 from rest_framework import status
 from rest_framework.response import Response
@@ -181,6 +183,116 @@ class AttendanceSettingsView(APIView):
                 "open_windows": cfg.open_windows,
                 "message_delay_minutes": cfg.message_delay_minutes,
                 "updated_at": cfg.updated_at.isoformat(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendanceRollingUpdateView(APIView):
+    """Admin-only atomic update for a student's Last 4 Days attendance records."""
+
+    permission_classes = [IsAdminStaff]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        student_pk = data.get("student_id")
+        raw_records = data.get("records")
+
+        if student_pk is None or str(student_pk).strip() == "":
+            return Response(
+                {"detail": "student_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            student_pk_int = int(student_pk)
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "Invalid student_id."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not isinstance(raw_records, list) or not raw_records or len(raw_records) > 4:
+            return Response(
+                {"detail": "records must be a non-empty list of up to 4 date entries."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        allowed_days = set(rolling_four_days())
+        parsed_records: list[tuple[dt_date, bool]] = []
+        seen_dates: set[dt_date] = set()
+
+        for idx, item in enumerate(raw_records):
+            if not isinstance(item, dict):
+                return Response(
+                    {"detail": f"Attendance item #{idx + 1} is invalid."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            raw_date = str(item.get("date") or "").strip()
+            try:
+                target_date = dt_date.fromisoformat(raw_date)
+            except ValueError:
+                return Response(
+                    {"detail": f"Invalid ISO date format for item #{idx + 1}."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if target_date not in allowed_days:
+                return Response(
+                    {"detail": f"Date {raw_date} is outside the Last 4 Days window."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if target_date in seen_dates:
+                return Response(
+                    {"detail": f"Duplicate date {raw_date} in request."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            raw_present = item.get("present")
+            if not isinstance(raw_present, bool):
+                return Response(
+                    {"detail": f"present must be a boolean for {raw_date}."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            seen_dates.add(target_date)
+            parsed_records.append((target_date, raw_present))
+
+        with transaction.atomic():
+            student = AdminStudent.objects.select_for_update().filter(pk=student_pk_int).first()
+            if student is None:
+                return Response(
+                    {"detail": "Student not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            for target_date, is_present in parsed_records:
+                AttendanceRecord.objects.update_or_create(
+                    student=student,
+                    date=target_date,
+                    defaults={"is_present": is_present},
+                )
+
+        att_records = list(AttendanceRecord.objects.filter(student=student).order_by("-date"))
+        att_by_date = {r.date: r.is_present for r in att_records}
+        rolling_days = [
+            {"date": d.isoformat(), "present": bool(att_by_date.get(d, False))}
+            for d in rolling_four_days()
+        ]
+        present_count = sum(1 for r in att_records if r.is_present)
+        absent_count = sum(1 for r in att_records if not r.is_present)
+
+        return Response(
+            {
+                "student": AdminStudentSerializer(
+                    student, context=_build_serializer_context([student])
+                ).data,
+                "attendance": {
+                    "rolling_days": rolling_days,
+                    "present_count": present_count,
+                    "absent_count": absent_count,
+                    "history": [
+                        {"date": r.date.isoformat(), "is_present": r.is_present}
+                        for r in att_records[:20]
+                    ],
+                },
             },
             status=status.HTTP_200_OK,
         )
