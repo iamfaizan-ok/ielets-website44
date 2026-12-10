@@ -3,6 +3,7 @@ import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthModalHost } from "@/components/AuthCard";
 import { GlobalLoadingHost } from "@/components/BrandLoadingOverlay";
+import { PageSwapTransition } from "@/components/PageSwapTransition";
 import "./globals.css";
 
 const lora = Lora({
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full bg-cream text-ink font-sans flex flex-col">
         <AuthProvider>
-          {children}
+          <PageSwapTransition>{children}</PageSwapTransition>
           <AuthModalHost />
           <GlobalLoadingHost />
         </AuthProvider>

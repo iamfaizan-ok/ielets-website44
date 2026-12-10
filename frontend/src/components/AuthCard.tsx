@@ -901,9 +901,13 @@ export function AuthRouteShell({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const [closing, setClosing] = useState(false);
 
   const closeToHome = useCallback(() => {
-    router.replace("/");
+    setClosing(true);
+    window.setTimeout(() => {
+      router.replace("/");
+    }, 170);
   }, [router]);
 
   useEffect(() => {
@@ -935,11 +939,13 @@ export function AuthRouteShell({
               : "Log in"
         }
         onClick={closeToHome}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-md transition-opacity duration-200"
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-md transition-opacity duration-200 ${
+          closing ? "opacity-0" : "opacity-100"
+        }`}
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="animate-auth-modal-enter w-full max-w-md"
+          className={`${closing ? "animate-auth-modal-exit" : "animate-auth-modal-enter"} w-full max-w-md`}
         >
           <AuthCard key={`route-${mode}`} mode={mode} isModal onClose={closeToHome} />
         </div>
@@ -950,20 +956,29 @@ export function AuthRouteShell({
 
 export function AuthModalHost() {
   const { authModal, closeAuthModal } = useAuth();
+  const [closing, setClosing] = useState(false);
+
+  const handleAnimatedClose = useCallback(() => {
+    setClosing(true);
+    window.setTimeout(() => {
+      setClosing(false);
+      closeAuthModal();
+    }, 170);
+  }, [closeAuthModal]);
 
   useEffect(() => {
     if (!authModal) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAuthModal();
+      if (e.key === "Escape") handleAnimatedClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [authModal, closeAuthModal]);
+  }, [authModal, handleAnimatedClose]);
 
   if (!authModal) return null;
 
@@ -978,14 +993,16 @@ export function AuthModalHost() {
             ? "Reset password"
             : "Log in"
       }
-      onClick={closeAuthModal}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-md transition-opacity duration-200"
+      onClick={handleAnimatedClose}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-md transition-opacity duration-200 ${
+        closing ? "opacity-0" : "opacity-100"
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-auth-modal-enter w-full max-w-md"
+        className={`${closing ? "animate-auth-modal-exit" : "animate-auth-modal-enter"} w-full max-w-md`}
       >
-        <AuthCard key={`modal-${authModal}`} mode={authModal} isModal onClose={closeAuthModal} />
+        <AuthCard key={`modal-${authModal}`} mode={authModal} isModal onClose={handleAnimatedClose} />
       </div>
     </div>
   );

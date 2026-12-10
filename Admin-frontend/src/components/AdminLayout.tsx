@@ -260,7 +260,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               </button>
             </div>
           )}
-          {children}
+          <div key={pathname} className="animate-admin-page-swap">
+            {children}
+          </div>
         </main>
       </div>
     </div>

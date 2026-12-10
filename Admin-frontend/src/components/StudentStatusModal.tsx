@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   Calendar,
@@ -48,7 +48,13 @@ export function StudentStatusModal({
   const [activeTab, setActiveTab] = useState<StatusTab>("performance");
   const [detail, setDetail] = useState<StudentStatusDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [closing, setClosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleAnimatedClose = useCallback(() => {
+    setClosing(true);
+    window.setTimeout(() => onClose(), 170);
+  }, [onClose]);
 
   useEffect(() => {
     let active = true;
@@ -74,11 +80,11 @@ export function StudentStatusModal({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleAnimatedClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [handleAnimatedClose]);
 
   const initials = student.name
     .split(/\s+/)
@@ -92,12 +98,16 @@ export function StudentStatusModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Student status for ${student.name}`}
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      onClick={handleAnimatedClose}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs transition-opacity duration-200 ${
+        closing ? "opacity-0" : "opacity-100"
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl overflow-hidden rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl"
+        className={`${
+          closing ? "animate-admin-modal-exit" : "animate-admin-page-swap"
+        } w-full max-w-3xl overflow-hidden rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl`}
       >
         {/* Student Header & Login Info */}
         <div className="border-b border-slate-200/80 bg-white px-6 py-5">
@@ -137,7 +147,7 @@ export function StudentStatusModal({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleAnimatedClose}
               aria-label="Close student status modal"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >

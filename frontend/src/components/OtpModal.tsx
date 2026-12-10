@@ -23,6 +23,7 @@ export function OtpModal({
   const { verifyOtp, resendOtp } = useAuth();
   const [digits, setDigits] = useState(["", "", "", ""]);
   const [verifying, setVerifying] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
   const [cooldown, setCooldown] = useState(60);
@@ -103,17 +104,28 @@ export function OtpModal({
     }
   }
 
+  function handleAnimatedClose() {
+    setClosing(true);
+    window.setTimeout(() => onClose(), 170);
+  }
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Verify Gmail 4-digit code"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-xs px-4"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-xs px-4 transition-opacity duration-200 ${
+        closing ? "opacity-0" : "opacity-100"
+      }`}
     >
-      <div className="animate-auth-swap-forward relative w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-xl sm:p-7">
+      <div
+        className={`${
+          closing ? "animate-auth-modal-exit" : "animate-auth-swap-forward"
+        } relative w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-xl sm:p-7`}
+      >
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleAnimatedClose}
           aria-label="Close verification modal"
           className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted hover:bg-cream-dark hover:text-ink"
         >
