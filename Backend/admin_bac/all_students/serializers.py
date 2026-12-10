@@ -15,6 +15,7 @@ def rolling_four_days():
 class AdminStudentSerializer(serializers.ModelSerializer):
     studentId = serializers.CharField(source="student_id")
     standardFee = serializers.IntegerField(source="standard_fee", required=False, default=DEFAULT_STANDARD_FEE)
+    startDate = serializers.DateField(source="start_date", required=False, allow_null=True)
     paidAmount = serializers.SerializerMethodField()
     feeStatus = serializers.SerializerMethodField()
     attendance = serializers.SerializerMethodField()
@@ -27,6 +28,7 @@ class AdminStudentSerializer(serializers.ModelSerializer):
             "studentId",
             "course",
             "standardFee",
+            "startDate",
             "paidAmount",
             "feeStatus",
             "attendance",

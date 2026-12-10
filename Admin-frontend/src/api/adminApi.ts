@@ -214,10 +214,23 @@ export async function fetchPendingUsers(): Promise<PendingVerificationUser[]> {
   return data.users;
 }
 
-export async function approvePendingUser(id: number): Promise<PendingVerificationUser> {
+export interface ApprovePendingPayload {
+  name: string;
+  start_date: string;
+  course: "IELTS" | "PTE" | "English Spoken" | "Duolingo";
+  fees: number;
+}
+
+export async function approvePendingUser(
+  id: number,
+  payload?: ApprovePendingPayload,
+): Promise<PendingVerificationUser> {
   const data = await apiRequest<{ user: PendingVerificationUser }>(
     `/verification/${id}/approve/`,
-    { method: "POST" },
+    {
+      method: "POST",
+      body: payload ? JSON.stringify(payload) : undefined,
+    },
   );
   return data.user;
 }

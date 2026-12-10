@@ -235,10 +235,19 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(pending_res.data["users"][0]["name"], "Zainab Tariq")
             self.assertEqual(pending_res.data["users"][0]["student_code"], student.student_code)
 
-            # Admin approves -> sends approval email and enables login
+            # Admin approves with custom Name, Start Date, Course, and Fees -> sends approval email and enables login
             mail.outbox.clear()
             with self.captureOnCommitCallbacks(execute=True):
-                approve_res = self.client.post(f"/api/admin-bac/verification/{student.id}/approve/")
+                approve_res = self.client.post(
+                    f"/api/admin-bac/verification/{student.id}/approve/",
+                    {
+                        "name": "Zainab Khan",
+                        "start_date": "2026-12-15",
+                        "course": "PTE",
+                        "fees": 45000,
+                    },
+                    format="json",
+                )
             self.assertEqual(approve_res.status_code, 200)
             student.refresh_from_db()
             self.assertTrue(student.is_approved)
@@ -247,15 +256,18 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(mail.outbox[0].subject, "Your Bandora IELTS Account Has Been Approved")
             self.assertNotIn("StrongPassword123!", mail.outbox[0].body)
 
-            # Approved student is now visible in All Students directory
+            # Approved student is now visible in All Students & Finance with exact admin-set details
             all_students_res = self.client.get("/api/admin-bac/all-students/")
             self.assertEqual(all_students_res.status_code, 200)
             matched = [
                 s
                 for s in all_students_res.data["students"]
-                if s["studentId"] == student.student_code and s["name"] == "Zainab Tariq"
+                if s["studentId"] == student.student_code and s["name"] == "Zainab Khan"
             ]
             self.assertEqual(len(matched), 1)
+            self.assertEqual(matched[0]["course"], "PTE")
+            self.assertEqual(matched[0]["standardFee"], 45000)
+            self.assertEqual(matched[0]["startDate"], "2026-12-15")
 
             # Student Status detail returns login time, performance, attendance, finance for this student only
             self._auth_admin()
@@ -263,6 +275,7 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(status_res.status_code, 200)
             self.assertEqual(status_res.data["account"]["email"], "zainab@example.com")
             self.assertIsNotNone(status_res.data["account"]["last_login"])
+            self.assertEqual(status_res.data["finance"]["standard_fee"], 45000)
             self.assertIn("performance", status_res.data)
             self.assertIn("attendance", status_res.data)
             self.assertIn("finance", status_res.data)

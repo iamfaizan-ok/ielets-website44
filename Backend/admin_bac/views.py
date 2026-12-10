@@ -1,7 +1,9 @@
+from datetime import date as dt_date
 import uuid
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -11,7 +13,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts.models import EmailOTP
 from accounts.services import dispatch_email_async, send_account_approved_email
-from admin_bac.all_students.models import AdminStudent
+from admin_bac.all_students.models import AdminStudent, DEFAULT_STANDARD_FEE
 
 from .permissions import AdminAuthThrottle, IsAdminStaff
 
@@ -157,12 +159,66 @@ class PendingStudentListView(APIView):
         return Response({"users": serialized, "count": len(serialized)})
 
 
+ALLOWED_VERIFICATION_COURSES = ("IELTS", "PTE", "English Spoken", "Duolingo")
+
+
 class ApprovePendingStudentView(APIView):
-    """Atomically approves a pending student and emails an approval confirmation."""
+    """Atomically approves a pending student, enrolls into All Students/Finance, and emails approval."""
 
     permission_classes = [IsAdminStaff]
 
-    def post(self, _request, pk: int):
+    def post(self, request, pk: int):
+        data = request.data if isinstance(request.data, dict) else {}
+
+        raw_name = data.get("name")
+        if raw_name is not None and not str(raw_name).strip():
+            return Response(
+                {"detail": "Student name cannot be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_start_date = data.get("start_date")
+        if raw_start_date is not None and str(raw_start_date).strip():
+            try:
+                resolved_start_date = dt_date.fromisoformat(str(raw_start_date).strip())
+            except ValueError:
+                return Response(
+                    {"detail": "Invalid start_date format (expected YYYY-MM-DD)."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        else:
+            resolved_start_date = timezone.localdate()
+
+        raw_course = data.get("course")
+        if raw_course is not None and str(raw_course).strip():
+            resolved_course = str(raw_course).strip()
+            if resolved_course not in ALLOWED_VERIFICATION_COURSES:
+                return Response(
+                    {
+                        "detail": "Course must be one of: IELTS, PTE, English Spoken, Duolingo.",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        else:
+            resolved_course = "IELTS"
+
+        raw_fees = data.get("fees")
+        if raw_fees is not None and str(raw_fees).strip() != "":
+            try:
+                resolved_fees = int(raw_fees)
+            except (TypeError, ValueError):
+                return Response(
+                    {"detail": "Fees must be a valid whole number."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if resolved_fees <= 0:
+                return Response(
+                    {"detail": "Fees must be greater than 0."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        else:
+            resolved_fees = DEFAULT_STANDARD_FEE
+
         with transaction.atomic():
             user = (
                 User.objects.select_for_update()
@@ -172,16 +228,29 @@ class ApprovePendingStudentView(APIView):
             if user is None:
                 return Response({"detail": "Student account not found."}, status=status.HTTP_404_NOT_FOUND)
 
+            existing_name = (user.get_full_name() or "").strip() or user.username
+            resolved_name = str(raw_name).strip() if raw_name is not None else existing_name
+
             was_approved = user.is_approved
             user.is_approved = True
             user.is_active = True
-            user.save(update_fields=["is_approved", "is_active"])
+            update_fields = ["is_approved", "is_active"]
+            if raw_name is not None:
+                parts = resolved_name.split(None, 1)
+                user.first_name = parts[0][:150]
+                user.last_name = parts[1][:150] if len(parts) > 1 else ""
+                update_fields.extend(["first_name", "last_name"])
+            user.save(update_fields=update_fields)
 
-            full_name = (user.get_full_name() or "").strip() or user.username
             if user.student_code:
-                AdminStudent.objects.get_or_create(
+                AdminStudent.objects.update_or_create(
                     student_id=user.student_code,
-                    defaults={"name": full_name},
+                    defaults={
+                        "name": resolved_name,
+                        "course": resolved_course,
+                        "standard_fee": resolved_fees,
+                        "start_date": resolved_start_date,
+                    },
                 )
 
             if not was_approved and user.email:
@@ -192,11 +261,22 @@ class ApprovePendingStudentView(APIView):
                         send_account_approved_email,
                         target_email,
                         student_code,
-                        full_name,
+                        resolved_name,
                     )
                 )
 
-        return Response({"user": _serialize_pending_user(user)}, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "user": _serialize_pending_user(user),
+                "enrollment": {
+                    "name": resolved_name,
+                    "start_date": resolved_start_date.isoformat(),
+                    "course": resolved_course,
+                    "fees": resolved_fees,
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class DeletePendingStudentView(APIView):

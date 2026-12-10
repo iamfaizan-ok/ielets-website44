@@ -12,6 +12,10 @@ import type { AdminStudent } from "../data/adminData";
 
 const COURSES = [
   "All",
+  "IELTS",
+  "PTE",
+  "English Spoken",
+  "Duolingo",
   "IELTS Academic",
   "IELTS General",
   "Spoken English & Fluency",

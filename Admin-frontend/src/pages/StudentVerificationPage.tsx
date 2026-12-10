@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -6,14 +6,31 @@ import {
   ShieldCheck,
   Trash2,
   UserCheck,
+  X,
 } from "lucide-react";
 import {
   approvePendingUser,
   deletePendingUser,
   fetchPendingUsers,
+  type ApprovePendingPayload,
   type PendingVerificationUser,
 } from "../api/adminApi";
 import { useAdmin } from "../context/AdminContext";
+
+const COURSE_OPTIONS: ApprovePendingPayload["course"][] = [
+  "IELTS",
+  "PTE",
+  "English Spoken",
+  "Duolingo",
+];
+
+function getTodayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function StudentVerificationPage() {
   const { refreshStudents } = useAdmin();
@@ -21,6 +38,14 @@ export function StudentVerificationPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<PendingVerificationUser | null>(null);
+  const [confirmApproveTarget, setConfirmApproveTarget] =
+    useState<PendingVerificationUser | null>(null);
+  const [approveName, setApproveName] = useState("");
+  const [approveStartDate, setApproveStartDate] = useState(getTodayIsoDate);
+  const [approveCourse, setApproveCourse] =
+    useState<ApprovePendingPayload["course"]>("IELTS");
+  const [approveFees, setApproveFees] = useState("60,000");
+  const [approveFormError, setApproveFormError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,20 +78,53 @@ export function StudentVerificationPage() {
     return () => window.clearTimeout(timer);
   }, [error]);
 
-  async function handleApprove(target: PendingVerificationUser) {
-    if (busyId !== null) return;
+  function openConfirmModal(target: PendingVerificationUser) {
+    setConfirmApproveTarget(target);
+    setApproveName(target.name);
+    setApproveStartDate(getTodayIsoDate());
+    setApproveCourse("IELTS");
+    setApproveFees("60,000");
+    setApproveFormError(null);
+  }
+
+  async function handleConfirmApprove(e: FormEvent) {
+    e.preventDefault();
+    if (!confirmApproveTarget || busyId !== null) return;
+    const trimmedName = approveName.trim();
+    if (!trimmedName) {
+      setApproveFormError("Student name is required.");
+      return;
+    }
+    if (!approveStartDate) {
+      setApproveFormError("Start date is required.");
+      return;
+    }
+    const parsedFees = Number(approveFees.replace(/,/g, ""));
+    if (!Number.isInteger(parsedFees) || parsedFees <= 0) {
+      setApproveFormError("Fees must be a valid positive whole number.");
+      return;
+    }
+
+    const target = confirmApproveTarget;
     setBusyId(target.id);
+    setApproveFormError(null);
     setError(null);
     setStatusMessage(null);
     try {
-      await approvePendingUser(target.id);
+      await approvePendingUser(target.id, {
+        name: trimmedName,
+        start_date: approveStartDate,
+        course: approveCourse,
+        fees: parsedFees,
+      });
       setUsers((prev) => prev.filter((u) => u.id !== target.id));
       await refreshStudents();
+      setConfirmApproveTarget(null);
       setStatusMessage(
-        `${target.name} (ID: ${target.student_code || target.id}) approved! Approval email sent to ${target.email}.`,
+        `${trimmedName} (ID: ${target.student_code || target.id}) approved for ${approveCourse} (Rs. ${parsedFees.toLocaleString()})! Approval email sent to ${target.email}.`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to approve student.");
+      setApproveFormError(err instanceof Error ? err.message : "Failed to approve student.");
     } finally {
       setBusyId(null);
     }
@@ -105,8 +163,8 @@ export function StudentVerificationPage() {
               Pending Student Approvals ({users.length})
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Review newly signed-up students. Approve to grant login access and send an approval
-              email, or delete to permanently remove the account.
+              Review ID-verified students. Click Confirm to set course, start date, and fees before
+              approving, or Delete to permanently remove the account.
             </p>
           </div>
 
@@ -154,7 +212,7 @@ export function StudentVerificationPage() {
               No students waiting for approval
             </p>
             <p className="mt-1 text-sm text-slate-500">
-              New sign-ups will appear here automatically before they can log in.
+              Verified sign-ups will appear here before they can log in.
             </p>
           </div>
         ) : (
@@ -185,11 +243,11 @@ export function StudentVerificationPage() {
                           <button
                             type="button"
                             disabled={busyId !== null}
-                            onClick={() => void handleApprove(u)}
+                            onClick={() => openConfirmModal(u)}
                             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                           >
                             <UserCheck className="h-3.5 w-3.5" />
-                            {isBusy ? "Working..." : "Approve"}
+                            {isBusy ? "Working..." : "Confirm"}
                           </button>
                           <button
                             type="button"
@@ -210,6 +268,151 @@ export function StudentVerificationPage() {
           </div>
         )}
       </section>
+
+      {confirmApproveTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm and approve student enrollment"
+          onClick={() => {
+            if (busyId === null) setConfirmApproveTarget(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-[#c41e2e]/20 bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                  <UserCheck className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="font-serif text-lg font-bold text-slate-900">
+                    Confirm Student Enrollment
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    ID: <span className="font-mono font-bold">#{confirmApproveTarget.student_code}</span>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => setConfirmApproveTarget(null)}
+                aria-label="Close confirmation modal"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmApprove} className="mt-5 space-y-4">
+              {approveFormError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800"
+                >
+                  {approveFormError}
+                </p>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Student Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={approveName}
+                  onChange={(e) => {
+                    setApproveFormError(null);
+                    setApproveName(e.target.value);
+                  }}
+                  placeholder="Enter full name"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={approveStartDate}
+                    onChange={(e) => {
+                      setApproveFormError(null);
+                      setApproveStartDate(e.target.value);
+                    }}
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Course
+                  </label>
+                  <select
+                    value={approveCourse}
+                    onChange={(e) => {
+                      setApproveFormError(null);
+                      setApproveCourse(e.target.value as ApprovePendingPayload["course"]);
+                    }}
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                  >
+                    {COURSE_OPTIONS.map((course) => (
+                      <option key={course} value={course}>
+                        {course}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Fees (PKR)
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  value={approveFees}
+                  onChange={(e) => {
+                    setApproveFormError(null);
+                    const digits = e.target.value.replace(/\D/g, "");
+                    setApproveFees(digits ? Number(digits).toLocaleString("en-US") : "");
+                  }}
+                  placeholder="e.g., 60,000"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-semibold tabular-nums text-slate-900 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={busyId !== null}
+                  onClick={() => setConfirmApproveTarget(null)}
+                  className="rounded-full border border-slate-300 px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busyId !== null}
+                  className="rounded-full bg-emerald-600 px-6 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {busyId === confirmApproveTarget.id ? "Approving..." : "Approve"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {confirmTarget && (
         <div

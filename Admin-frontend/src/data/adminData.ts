@@ -4,6 +4,7 @@ export interface AdminStudent {
   studentId: string;
   course: string;
   standardFee: number;
+  startDate?: string | null;
   paidAmount: number;
   feeStatus: "Submitted" | "Pending";
   attendance: [boolean, boolean, boolean, boolean]; // [SUN, MON, TUE, WED]
