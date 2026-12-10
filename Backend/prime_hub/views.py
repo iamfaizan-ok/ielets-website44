@@ -1,11 +1,8 @@
-from datetime import date as dt_date, timedelta
+from datetime import date as dt_date
 import logging
 import re
-import secrets
 
-from django.conf import settings
-from django.contrib.auth.hashers import check_password, make_password
-from django.core.mail import send_mail
+from django.contrib.auth.hashers import check_password
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import status
@@ -97,7 +94,7 @@ class PrimeHubSignupView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        existing = PrimeHubUser.objects.filter(email=email).first()
+        existing = PrimeHubUser.objects.filter(email__iexact=email).first()
         if existing is not None:
             if existing.is_verified:
                 return Response(
@@ -213,7 +210,7 @@ class PrimeHubResendOtpView(APIView):
                 {"detail": "A valid email address is required."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        user = PrimeHubUser.objects.filter(email=email, is_verified=False).first()
+        user = PrimeHubUser.objects.filter(email__iexact=email, is_verified=False).first()
         if user is None:
             return Response(
                 {"detail": "If an unverified account exists, a code has been sent."},
@@ -372,7 +369,7 @@ class AdminStudentListView(APIView):
             data = PrimeHubUserSerializer(s).data
             data["fee_invoices"] = FeeInvoiceSerializer(s.fee_invoices.all(), many=True).data
             data["attendance_records"] = AttendanceRecordSerializer(
-                s.attendance_records.all()[:10], many=True
+                list(s.attendance_records.all())[:10], many=True
             ).data
             payload.append(data)
         return Response({"students": payload})

@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from html import escape
 import logging
 import secrets
 import smtplib
@@ -212,30 +213,30 @@ def issue_and_send_email_otp(email: str, full_name: str = "") -> None:
         )
 
     display_name = full_name.strip() or "Student"
-    subject = "Verify Your Email — 4-Digit Verification Code"
+    safe_name = escape(display_name)
+    subject = "Your Bandora IELTS Email Verification Code"
     text_body = (
-        f"Hello {display_name},\n\n"
-        "Your 4-Digit Email Verification Code is:\n\n"
-        f"[ {code} ]\n\n"
-        "Please enter this verification code on the website to verify your email address.\n"
-        "This code will expire in 10 minutes. Do not share this code with anyone.\n\n"
-        "Note: Once your email is verified, we will send your permanent 4-Digit Account ID to this email address for future logins."
+        f"Hi {display_name},\n\n"
+        f"Use this 4-digit code to verify your email address: {code}\n\n"
+        "This verification code is for confirming your email and expires in 10 minutes.\n"
+        "After you verify your email, we will send your 4-digit Account ID to this same email address for signing in.\n\n"
+        "If you did not request this, you can ignore this email."
     )
     html_body = (
         "<div style='font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;"
         "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
-        "<h2 style='color:#991623;margin:0 0 8px;'>Verify Your Email</h2>"
-        f"<p style='color:#334155;font-size:14px;margin:0 0 14px;'>Hello {display_name},</p>"
+        "<h2 style='color:#991623;margin:0 0 8px;'>Verify Your Email Address</h2>"
+        f"<p style='color:#334155;font-size:14px;margin:0 0 14px;'>Hi {safe_name},</p>"
         "<p style='color:#334155;font-size:14px;margin:0 0 16px;'>"
-        "Your 4-Digit Email Verification Code is:</p>"
+        "Use this 4-digit code to verify your email address:</p>"
         f"<div style='font-size:32px;font-weight:700;letter-spacing:10px;color:#991623;"
         f"background:#ffffff;border:1px solid #e6e1d6;border-radius:12px;padding:14px;"
-        f"text-align:center;'>[ {code} ]</div>"
+        f"text-align:center;'>{code}</div>"
         "<p style='color:#475569;font-size:13px;margin:16px 0 8px;'>"
-        "Please enter this verification code on the website to verify your email address. "
-        "This code will expire in 10 minutes. Do not share this code with anyone.</p>"
+        "This verification code is for confirming your email and expires in 10 minutes. "
+        "After you verify your email, we will send your 4-digit Account ID to this same email address for signing in.</p>"
         "<p style='color:#64748b;font-size:12px;margin:8px 0 0;'>"
-        "Note: Once your email is verified, we will send your permanent 4-Digit Account ID to this email address for future logins.</p>"
+        "If you did not request this, you can ignore this email.</p>"
         "</div>"
     )
     msg = EmailMultiAlternatives(
@@ -245,7 +246,18 @@ def issue_and_send_email_otp(email: str, full_name: str = "") -> None:
         to=[email],
     )
     msg.attach_alternative(html_body, "text/html")
-    dispatch_email_async(msg.send, fail_silently=False)
+
+    def _send_otp_email():
+        res = msg.send(fail_silently=False)
+        logger.info(
+            "OTP email dispatched (to=%s, subject=%r, result=%s).",
+            _mask_email(email),
+            subject,
+            res,
+        )
+        return res
+
+    dispatch_email_async(_send_otp_email)
 
 
 def send_student_id_email(email: str, student_code: str, full_name: str = "") -> bool:
@@ -260,26 +272,26 @@ def send_student_id_email(email: str, student_code: str, full_name: str = "") ->
         return False
 
     display_name = full_name.strip() or "Student"
-    subject = "Email Verified — Your Permanent 4-Digit Account ID"
+    safe_name = escape(display_name)
+    subject = "Your Email Is Verified — Your 4-Digit Account ID"
     text_body = (
-        f"Hello {display_name},\n\n"
-        "Your email address has been successfully verified!\n\n"
-        "Your Permanent 4-Digit Account ID is:\n\n"
-        f"[ {student_code} ]\n\n"
-        "Important: Keep this 4-Digit Account ID safe. You will use this 4-Digit ID along with your password to log in to your account and reset your password in the future."
+        f"Hi {display_name},\n\n"
+        "Your email address is now verified.\n\n"
+        f"Your 4-digit Account ID is: {student_code}\n\n"
+        "Please save this 4-digit Account ID—you will use it with your password to log in and reset your password in the future."
     )
     html_body = (
         "<div style='font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;"
         "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
-        "<h2 style='color:#991623;margin:0 0 8px;'>Email Verified — Your Permanent 4-Digit Account ID</h2>"
-        f"<p style='color:#334155;font-size:14px;margin:0 0 12px;'>Hello {display_name},</p>"
+        "<h2 style='color:#991623;margin:0 0 8px;'>Your Email Is Verified — Your 4-Digit Account ID</h2>"
+        f"<p style='color:#334155;font-size:14px;margin:0 0 12px;'>Hi {safe_name},</p>"
         "<p style='color:#334155;font-size:14px;margin:0 0 16px;'>"
-        "Your email address has been successfully verified! Your Permanent 4-Digit Account ID is:</p>"
+        "Your email address is now verified. Your 4-digit Account ID is:</p>"
         f"<div style='font-size:32px;font-weight:700;letter-spacing:10px;color:#991623;"
         f"background:#ffffff;border:1px solid #e6e1d6;border-radius:12px;padding:14px;"
-        f"text-align:center;'>[ {student_code} ]</div>"
+        f"text-align:center;'>{student_code}</div>"
         "<p style='color:#475569;font-size:13px;margin:16px 0 0;'>"
-        "<strong>Important:</strong> Keep this 4-Digit Account ID safe. You will use this 4-Digit ID along with your password to log in to your account and reset your password in the future.</p>"
+        "Please save this 4-digit Account ID—you will use it with your password to log in and reset your password in the future.</p>"
         "</div>"
     )
     msg = EmailMultiAlternatives(

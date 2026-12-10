@@ -87,12 +87,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthModal(null);
   }, []);
 
-  useEffect(() => {
-    if (user) {
-      setAuthModal(null);
-    }
-  }, [user]);
-
   const refreshUser = useCallback(async () => {
     const token = getAccessToken();
     if (!token) {
@@ -370,7 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           requestPasswordReset,
           confirmPasswordReset,
           logout,
-          authModal,
+          authModal: user ? null : authModal,
           openAuthModal,
           closeAuthModal,
         }}

@@ -81,18 +81,6 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
   }, []);
 
   useEffect(() => {
-    setActiveView(initialViewForMode(mode));
-    setSwapDirection("forward");
-    resetAllFields(true);
-  }, [mode, resetAllFields]);
-
-  useEffect(() => {
-    if (!loading && !user) {
-      resetAllFields(false);
-    }
-  }, [loading, user, resetAllFields]);
-
-  useEffect(() => {
     if (!loading && user) {
       onClose?.();
       router.replace("/dashboard");

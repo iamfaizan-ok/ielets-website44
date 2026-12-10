@@ -175,7 +175,7 @@ class SignupView(APIView):
 
     def post(self, request):
         email = str(request.data.get("email", "")).strip().lower()
-        existing = User.objects.filter(email=email).first() if email else None
+        existing = User.objects.filter(email__iexact=email).first() if email else None
 
         if existing and existing.is_verified:
             return Response(
@@ -308,7 +308,7 @@ class ResendOTPView(APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].strip().lower()
 
-        user = User.objects.filter(email=email).first()
+        user = User.objects.filter(email__iexact=email).first()
         if not user:
             return Response({"detail": "Account not found."}, status=status.HTTP_404_NOT_FOUND)
         if user.is_verified:
@@ -360,7 +360,7 @@ class AuditedTokenObtainPairView(APIView):
                 )
             lookup_user = User.objects.filter(student_code=student_code).first()
         elif email:
-            lookup_user = User.objects.filter(email=email).first()
+            lookup_user = User.objects.filter(email__iexact=email).first()
         elif username:
             lookup_user = User.objects.filter(username=username).first()
         else:
@@ -426,7 +426,7 @@ class PasswordResetRequestView(APIView):
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].strip().lower()
-        user = User.objects.filter(email=email, is_active=True).first()
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
         if user:
             if smtp_error := _send_otp_or_503(email):
                 return smtp_error

@@ -77,12 +77,12 @@ class PrimeHubEndToEndTests(TestCase):
         self.assertEqual(verify.data["user"]["approval_status"], "pending")
         self.assertEqual(len(mail.outbox), 2)
         self.assertEqual(mail.outbox[0].to, ["sara@primehub.local"])
-        self.assertEqual(mail.outbox[0].subject, "Verify Your Email — 4-Digit Verification Code")
+        self.assertEqual(mail.outbox[0].subject, "Your Bandora IELTS Email Verification Code")
         self.assertNotIn(uid, mail.outbox[0].body)
         self.assertNotIn("SaraPassword123", mail.outbox[0].body)
         self.assertEqual(mail.outbox[1].to, ["sara@primehub.local"])
-        self.assertEqual(mail.outbox[1].subject, "Email Verified — Your Permanent 4-Digit Account ID")
-        self.assertIn(f"[ {uid} ]", mail.outbox[1].body)
+        self.assertEqual(mail.outbox[1].subject, "Your Email Is Verified — Your 4-Digit Account ID")
+        self.assertIn(f"Your 4-digit Account ID is: {uid}", mail.outbox[1].body)
         self.assertNotIn("SaraPassword123", mail.outbox[1].body)
 
     def test_login_brute_force_lockout_after_5_failures(self):
