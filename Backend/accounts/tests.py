@@ -371,6 +371,6 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         email2 = mail.outbox[1]
         self.assertEqual(email2.to, ["student@example.com"])
         self.assertNotIn("fa4756309@gmail.com", email2.to)
-        self.assertEqual(email2.subject, "Your Email Is Verified — Your 4-Digit Account ID")
+        self.assertEqual(email2.subject, "Your Prime IELTS Account ID")
         self.assertIn(f"Your 4-digit Account ID is: {user.student_code}", email2.body)
         self.assertNotIn("StrongPassword123!", email2.body)

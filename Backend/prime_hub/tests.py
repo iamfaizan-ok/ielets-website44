@@ -81,7 +81,7 @@ class PrimeHubEndToEndTests(TestCase):
         self.assertNotIn(uid, mail.outbox[0].body)
         self.assertNotIn("SaraPassword123", mail.outbox[0].body)
         self.assertEqual(mail.outbox[1].to, ["sara@primehub.local"])
-        self.assertEqual(mail.outbox[1].subject, "Your Email Is Verified — Your 4-Digit Account ID")
+        self.assertEqual(mail.outbox[1].subject, "Your Prime IELTS Account ID")
         self.assertIn(f"Your 4-digit Account ID is: {uid}", mail.outbox[1].body)
         self.assertNotIn("SaraPassword123", mail.outbox[1].body)
 

@@ -273,25 +273,29 @@ def send_student_id_email(email: str, student_code: str, full_name: str = "") ->
 
     display_name = full_name.strip() or "Student"
     safe_name = escape(display_name)
-    subject = "Your Email Is Verified — Your 4-Digit Account ID"
+    safe_code = escape(student_code)
+    subject = "Your Prime IELTS Account ID"
     text_body = (
         f"Hi {display_name},\n\n"
-        "Your email address is now verified.\n\n"
+        "Thank you for confirming your email address.\n\n"
         f"Your 4-digit Account ID is: {student_code}\n\n"
-        "Please save this 4-digit Account ID—you will use it with your password to log in and reset your password in the future."
+        "Please keep this Account ID for signing in to your Prime IELTS College student portal.\n\n"
+        "If you did not create this account, you can ignore this email."
     )
     html_body = (
         "<div style='font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;"
         "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
-        "<h2 style='color:#991623;margin:0 0 8px;'>Your Email Is Verified — Your 4-Digit Account ID</h2>"
+        "<h2 style='color:#991623;margin:0 0 8px;'>Your Prime IELTS Account ID</h2>"
         f"<p style='color:#334155;font-size:14px;margin:0 0 12px;'>Hi {safe_name},</p>"
         "<p style='color:#334155;font-size:14px;margin:0 0 16px;'>"
-        "Your email address is now verified. Your 4-digit Account ID is:</p>"
+        "Thank you for confirming your email address. Your 4-digit Account ID is:</p>"
         f"<div style='font-size:32px;font-weight:700;letter-spacing:10px;color:#991623;"
         f"background:#ffffff;border:1px solid #e6e1d6;border-radius:12px;padding:14px;"
-        f"text-align:center;'>{student_code}</div>"
-        "<p style='color:#475569;font-size:13px;margin:16px 0 0;'>"
-        "Please save this 4-digit Account ID—you will use it with your password to log in and reset your password in the future.</p>"
+        f"text-align:center;'>{safe_code}</div>"
+        "<p style='color:#475569;font-size:13px;margin:16px 0 8px;'>"
+        "Please keep this Account ID for signing in to your Prime IELTS College student portal.</p>"
+        "<p style='color:#64748b;font-size:12px;margin:8px 0 0;'>"
+        "If you did not create this account, you can ignore this email.</p>"
         "</div>"
     )
     msg = EmailMultiAlternatives(
@@ -299,6 +303,7 @@ def send_student_id_email(email: str, student_code: str, full_name: str = "") ->
         body=text_body,
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[email],
+        reply_to=[settings.EMAIL_HOST_USER] if settings.EMAIL_HOST_USER else None,
     )
     msg.attach_alternative(html_body, "text/html")
     msg.send(fail_silently=False)
