@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   Activity,
   Calendar,
   CheckCircle2,
   Clock,
   Mail,
+  Plus,
   Wallet,
   X,
   XCircle,
 } from "lucide-react";
-import { fetchStudentStatus, type StudentStatusDetail } from "../api/adminApi";
+import {
+  fetchStudentStatus,
+  recordStudentPayment,
+  type StudentStatusDetail,
+} from "../api/adminApi";
+import { useAdmin } from "../context/AdminContext";
 import type { AdminStudent } from "../data/adminData";
 
 type StatusTab = "performance" | "attendance" | "finance";
@@ -45,46 +51,92 @@ export function StudentStatusModal({
   student: AdminStudent;
   onClose: () => void;
 }) {
+  const { refreshStudents } = useAdmin();
   const [activeTab, setActiveTab] = useState<StatusTab>("performance");
   const [detail, setDetail] = useState<StudentStatusDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [closing, setClosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [feeAmountInput, setFeeAmountInput] = useState("");
+  const [feeNoteInput, setFeeNoteInput] = useState("");
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [savingPayment, setSavingPayment] = useState(false);
+
   const handleAnimatedClose = useCallback(() => {
     setClosing(true);
     window.setTimeout(() => onClose(), 170);
   }, [onClose]);
 
-  useEffect(() => {
-    let active = true;
+  const loadDetail = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setActiveTab("performance");
-    fetchStudentStatus(student.id)
-      .then((res) => {
-        if (active) setDetail(res);
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : "Failed to load student status.");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+    try {
+      const res = await fetchStudentStatus(student.id);
+      setDetail(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load student status.");
+    } finally {
+      setLoading(false);
+    }
   }, [student.id]);
 
   useEffect(() => {
+    setActiveTab("performance");
+    setPaymentModalOpen(false);
+    void loadDetail();
+  }, [loadDetail]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleAnimatedClose();
+      if (e.key === "Escape") {
+        if (paymentModalOpen && !savingPayment) {
+          setPaymentModalOpen(false);
+        } else {
+          handleAnimatedClose();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [handleAnimatedClose]);
+  }, [handleAnimatedClose, paymentModalOpen, savingPayment]);
+
+  function openPaymentModal() {
+    setFeeAmountInput("");
+    setFeeNoteInput("");
+    setPaymentError(null);
+    setPaymentModalOpen(true);
+  }
+
+  async function handleSavePayment(e: FormEvent) {
+    e.preventDefault();
+    if (!detail || savingPayment) return;
+
+    const parsedAmount = Number(feeAmountInput.replace(/,/g, ""));
+    if (!Number.isInteger(parsedAmount) || parsedAmount <= 0) {
+      setPaymentError("Please enter a valid positive fee amount.");
+      return;
+    }
+    if (parsedAmount > detail.finance.balance_due) {
+      setPaymentError(
+        `Amount cannot exceed remaining balance of Rs. ${detail.finance.balance_due.toLocaleString()}.`,
+      );
+      return;
+    }
+
+    setSavingPayment(true);
+    setPaymentError(null);
+    try {
+      await recordStudentPayment(student.id, parsedAmount, feeNoteInput.trim());
+      setPaymentModalOpen(false);
+      await Promise.all([loadDetail(), refreshStudents()]);
+    } catch (err) {
+      setPaymentError(err instanceof Error ? err.message : "Failed to record fee payment.");
+    } finally {
+      setSavingPayment(false);
+    }
+  }
 
   const initials = student.name
     .split(/\s+/)
@@ -107,10 +159,10 @@ export function StudentStatusModal({
         onClick={(e) => e.stopPropagation()}
         className={`${
           closing ? "animate-admin-modal-exit" : "animate-admin-page-swap"
-        } w-full max-w-3xl overflow-hidden rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl`}
+        } w-full max-w-4xl overflow-hidden rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl`}
       >
         {/* Student Header & Login Info */}
-        <div className="border-b border-slate-200/80 bg-white px-6 py-5">
+        <div className="border-b border-slate-200/80 bg-white px-6 py-5 sm:px-7">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-sm font-bold text-[#c41e2e]">
@@ -125,7 +177,7 @@ export function StudentStatusModal({
                     #{student.studentId}
                   </span>
                   <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-[#c41e2e]">
-                    {student.course}
+                    {detail?.student.course || student.course}
                   </span>
                 </div>
 
@@ -185,7 +237,7 @@ export function StudentStatusModal({
         </div>
 
         {/* Tab Body */}
-        <div className="max-h-[60vh] overflow-y-auto p-6">
+        <div className="max-h-[68vh] overflow-y-auto p-6 sm:p-7">
           {loading ? (
             <div className="py-10 text-center text-sm font-medium text-slate-500">
               Loading {student.name}&apos;s records...
@@ -204,17 +256,17 @@ export function StudentStatusModal({
               </div>
 
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <div className="border-b border-slate-100 px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div className="border-b border-slate-100 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-slate-500">
                   Recent Test Attempts ({student.name})
                 </div>
                 {detail.performance.recent_attempts.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-sm text-slate-500">
+                  <p className="px-5 py-7 text-center text-sm text-slate-500">
                     No test attempts recorded yet for {student.name}.
                   </p>
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {detail.performance.recent_attempts.map((a) => (
-                      <div key={a.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                      <div key={a.id} className="flex items-center justify-between px-5 py-3.5 text-sm">
                         <div>
                           <p className="font-semibold text-slate-900">{a.title}</p>
                           <p className="text-xs text-slate-500">
@@ -249,7 +301,7 @@ export function StudentStatusModal({
                 />
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Last 4 Days ({student.name})
                 </p>
@@ -275,8 +327,8 @@ export function StudentStatusModal({
               </div>
             </div>
           ) : detail && activeTab === "finance" ? (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
                 <StatCard
                   label="Standard Fee"
                   value={`Rs. ${detail.finance.standard_fee.toLocaleString()}`}
@@ -293,17 +345,34 @@ export function StudentStatusModal({
               </div>
 
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <div className="border-b border-slate-100 px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Payment History ({student.name})
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Payment History ({student.name})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openPaymentModal}
+                    disabled={detail.finance.balance_due <= 0}
+                    aria-label="Add fee payment"
+                    title={
+                      detail.finance.balance_due <= 0
+                        ? "Fee is already fully paid"
+                        : "Add fee payment"
+                    }
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#c41e2e]/25 bg-rose-50 text-[#c41e2e] transition-colors hover:bg-[#c41e2e] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
                 </div>
+
                 {detail.finance.payments.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-sm text-slate-500">
+                  <p className="px-5 py-7 text-center text-sm text-slate-500">
                     No fee payments recorded yet for {student.name}.
                   </p>
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {detail.finance.payments.map((p) => (
-                      <div key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                      <div key={p.id} className="flex items-center justify-between px-5 py-3.5 text-sm">
                         <div>
                           <p className="font-semibold text-slate-900">
                             Rs. {p.amount.toLocaleString()}
@@ -324,13 +393,121 @@ export function StudentStatusModal({
           ) : null}
         </div>
       </div>
+
+      {paymentModalOpen && detail && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Record fee payment"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!savingPayment) setPaymentModalOpen(false);
+          }}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-admin-page-swap w-full max-w-sm rounded-3xl border border-[#c41e2e]/20 bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#c41e2e]">
+                  Record Fee Payment
+                </p>
+                <h3 className="mt-1 font-serif text-lg font-bold text-slate-900">
+                  {student.name}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  ID: <span className="font-mono font-bold text-slate-700">#{student.studentId}</span>{" "}
+                  · Balance Due:{" "}
+                  <span className="font-semibold text-slate-900">
+                    Rs. {detail.finance.balance_due.toLocaleString()}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingPayment}
+                onClick={() => setPaymentModalOpen(false)}
+                aria-label="Close payment modal"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePayment} className="mt-5 space-y-4">
+              {paymentError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800"
+                >
+                  {paymentError}
+                </p>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Fee Amount (PKR)
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  autoFocus
+                  value={feeAmountInput}
+                  onChange={(e) => {
+                    setPaymentError(null);
+                    const digits = e.target.value.replace(/\D/g, "");
+                    setFeeAmountInput(digits ? Number(digits).toLocaleString("en-US") : "");
+                  }}
+                  placeholder={`Max Rs. ${detail.finance.balance_due.toLocaleString()}`}
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-semibold tabular-nums text-slate-900 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Note (optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={255}
+                  value={feeNoteInput}
+                  onChange={(e) => setFeeNoteInput(e.target.value)}
+                  placeholder="e.g., 1st installment"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={savingPayment}
+                  onClick={() => setPaymentModalOpen(false)}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingPayment}
+                  className="rounded-full bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white hover:bg-[#991623] disabled:opacity-50"
+                >
+                  {savingPayment ? "Saving..." : "Save"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5">
       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
       <p className="mt-1 font-serif text-lg font-bold text-slate-900">{value}</p>
     </div>

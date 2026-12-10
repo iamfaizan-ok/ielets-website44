@@ -87,22 +87,42 @@ class AdminBacSecurityAndApiTests(TestCase):
         self.assertEqual(patch_res.data["name"], "Ali Raza")
         self.assertEqual(patch_res.data["course"], "PTE Academic")
 
-        # 3. Record partial & full finance payments
+        # 3. Record partial & full finance payments (and reject overpayment / <= 0)
+        bad_zero = self.client.post(
+            "/api/admin-bac/finance/payments/",
+            {"student_id": student_pk, "amount": 0},
+            format="json",
+        )
+        self.assertEqual(bad_zero.status_code, status.HTTP_400_BAD_REQUEST)
+
         pay1 = self.client.post(
             "/api/admin-bac/finance/payments/",
             {"student_id": student_pk, "amount": 25000, "note": "1st installment"},
             format="json",
         )
         self.assertEqual(pay1.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(pay1.data["finance"]["paid_amount"], 25000)
+        self.assertEqual(pay1.data["finance"]["balance_due"], 35000)
+        self.assertEqual(pay1.data["finance"]["fee_status"], "Partial")
         self.assertEqual(pay1.data["student"]["paidAmount"], 25000)
         self.assertEqual(pay1.data["student"]["feeStatus"], "Submitted")
 
-        pay2 = self.client.post(
+        overpay = self.client.post(
             "/api/admin-bac/finance/payments/",
             {"student_id": student_pk, "amount": 40000},
             format="json",
         )
+        self.assertEqual(overpay.status_code, status.HTTP_400_BAD_REQUEST)
+
+        pay2 = self.client.post(
+            "/api/admin-bac/finance/payments/",
+            {"student_id": student_pk, "amount": 35000, "note": "Final installment"},
+            format="json",
+        )
         self.assertEqual(pay2.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(pay2.data["finance"]["paid_amount"], 60000)
+        self.assertEqual(pay2.data["finance"]["balance_due"], 0)
+        self.assertEqual(pay2.data["finance"]["fee_status"], "Paid")
         self.assertEqual(pay2.data["student"]["paidAmount"], 60000)
         self.assertEqual(pay2.data["student"]["feeStatus"], "Paid")
 

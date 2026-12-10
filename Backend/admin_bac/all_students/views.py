@@ -169,8 +169,8 @@ class StudentStatusDetailView(APIView):
         balance_due = max(0, student.standard_fee - paid_amount)
         fee_status = (
             "Paid"
-            if paid_amount >= student.standard_fee
-            else ("Submitted" if paid_amount > 0 else "Pending")
+            if balance_due == 0
+            else ("Partial" if paid_amount > 0 else "Pending")
         )
 
         return Response(

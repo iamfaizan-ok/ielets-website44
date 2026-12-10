@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Sum
 from rest_framework import status
 from rest_framework.response import Response
@@ -63,24 +64,49 @@ class RecordPaymentView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        student = AdminStudent.objects.filter(pk=student_pk).first()
-        if student is None:
-            return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
+        with transaction.atomic():
+            student = AdminStudent.objects.select_for_update().filter(pk=student_pk).first()
+            if student is None:
+                return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        paid_so_far = student.payments.aggregate(total=Sum("amount"))["total"] or 0
-        remaining = max(0, student.standard_fee - int(paid_so_far))
-        if remaining == 0:
-            return Response(
-                {"detail": "Student fee is already fully paid."},
-                status=status.HTTP_400_BAD_REQUEST,
+            paid_so_far = int(student.payments.aggregate(total=Sum("amount"))["total"] or 0)
+            remaining = max(0, int(student.standard_fee) - paid_so_far)
+            if remaining == 0:
+                return Response(
+                    {"detail": "Student fee is already fully paid."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if amount > remaining:
+                return Response(
+                    {
+                        "detail": f"Payment amount cannot exceed remaining balance of Rs. {remaining:,}."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            payment = FeePayment.objects.create(
+                student=student,
+                amount=amount,
+                note=note,
             )
 
-        applied_amount = min(amount, remaining)
-        payment = FeePayment.objects.create(
-            student=student,
-            amount=applied_amount,
-            note=note,
+        paid_amount = paid_so_far + amount
+        balance_due = max(0, int(student.standard_fee) - paid_amount)
+        fee_status = (
+            "Paid"
+            if balance_due == 0
+            else ("Partial" if paid_amount > 0 else "Pending")
         )
+        payments_list = [
+            {
+                "id": p.id,
+                "amount": p.amount,
+                "note": p.note,
+                "paid_at": p.paid_at.isoformat(),
+            }
+            for p in student.payments.all().order_by("-paid_at", "-id")
+        ]
 
         return Response(
             {
@@ -89,6 +115,13 @@ class RecordPaymentView(APIView):
                     "amount": payment.amount,
                     "note": payment.note,
                     "paid_at": payment.paid_at,
+                },
+                "finance": {
+                    "standard_fee": student.standard_fee,
+                    "paid_amount": paid_amount,
+                    "balance_due": balance_due,
+                    "fee_status": fee_status,
+                    "payments": payments_list,
                 },
                 "student": AdminStudentSerializer(
                     student, context=_build_serializer_context([student])
