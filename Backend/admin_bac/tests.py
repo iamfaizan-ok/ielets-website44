@@ -250,12 +250,22 @@ class StudentVerificationFlowTests(TestCase):
             # Approved student is now visible in All Students directory
             all_students_res = self.client.get("/api/admin-bac/all-students/")
             self.assertEqual(all_students_res.status_code, 200)
-            self.assertTrue(
-                any(
-                    s["studentId"] == student.student_code and s["name"] == "Zainab Tariq"
-                    for s in all_students_res.data["students"]
-                )
-            )
+            matched = [
+                s
+                for s in all_students_res.data["students"]
+                if s["studentId"] == student.student_code and s["name"] == "Zainab Tariq"
+            ]
+            self.assertEqual(len(matched), 1)
+
+            # Student Status detail returns login time, performance, attendance, finance for this student only
+            self._auth_admin()
+            status_res = self.client.get(f"/api/admin-bac/all-students/{matched[0]['id']}/status/")
+            self.assertEqual(status_res.status_code, 200)
+            self.assertEqual(status_res.data["account"]["email"], "zainab@example.com")
+            self.assertIsNotNone(status_res.data["account"]["last_login"])
+            self.assertIn("performance", status_res.data)
+            self.assertIn("attendance", status_res.data)
+            self.assertIn("finance", status_res.data)
 
             # Approved user can now log in
             self.client.credentials()

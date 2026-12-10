@@ -1,15 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import {
-  Activity,
-  Calendar,
   Pencil,
   Plus,
   Search,
   Trash2,
-  Wallet,
 } from "lucide-react";
 import { AddStudentModal } from "../components/AddStudentModal";
+import { StudentStatusModal } from "../components/StudentStatusModal";
 import { useAdmin } from "../context/AdminContext";
 import type { AdminStudent } from "../data/adminData";
 
@@ -27,6 +24,7 @@ export function StudentsPage() {
   const [courseFilter, setCourseFilter] = useState("All");
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<AdminStudent | null>(null);
+  const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
 
   const query = search.trim().toLowerCase();
   const filtered = students.filter((s) => {
@@ -108,7 +106,7 @@ export function StudentsPage() {
                 <th className="px-5 py-3.5">#</th>
                 <th className="px-5 py-3.5">STUDENT</th>
                 <th className="px-5 py-3.5">STUDENT ID</th>
-                <th className="px-5 py-3.5">QUICK LINKS</th>
+                <th className="px-5 py-3.5">STUDENT STATUS</th>
                 <th className="px-5 py-3.5 text-right">ACTIONS</th>
               </tr>
             </thead>
@@ -146,29 +144,15 @@ export function StudentsPage() {
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          to="/students"
-                          className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-[#c41e2e] hover:bg-rose-100"
-                        >
-                          <Activity className="h-3.5 w-3.5" />
-                          Tests
-                        </Link>
-                        <Link
-                          to="/attendance"
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                        >
-                          <Calendar className="h-3.5 w-3.5" />
-                          Attendance
-                        </Link>
-                        <Link
-                          to="/finance"
-                          className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100"
-                        >
-                          <Wallet className="h-3.5 w-3.5" />
-                          Finance
-                        </Link>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setStatusStudent(student)}
+                        aria-label={`View status for ${student.name}`}
+                        title="View student performance, attendance & finance"
+                        className="rounded-full p-2 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#c41e2e]"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
@@ -214,6 +198,13 @@ export function StudentsPage() {
           }}
           onClose={() => setEditing(null)}
           onSave={(payload) => updateStudent(editing.id, payload)}
+        />
+      )}
+
+      {statusStudent && (
+        <StudentStatusModal
+          student={statusStudent}
+          onClose={() => setStatusStudent(null)}
         />
       )}
     </div>

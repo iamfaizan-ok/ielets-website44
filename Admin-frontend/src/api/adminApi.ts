@@ -227,3 +227,54 @@ export function deletePendingUser(id: number): Promise<void> {
     method: "DELETE",
   });
 }
+
+export interface StudentStatusDetail {
+  student: AdminStudent;
+  account: {
+    email: string;
+    last_login: string | null;
+    date_joined: string | null;
+    is_verified: boolean;
+    is_approved: boolean;
+    plan_tier: string;
+    ai_credits: number;
+    target_band: number;
+  } | null;
+  performance: {
+    total_attempts: number;
+    completed_attempts: number;
+    average_band: number | null;
+    reading_submissions: number;
+    writing_submissions: number;
+    recent_attempts: Array<{
+      id: number;
+      module: string;
+      title: string;
+      status: string;
+      band_score: number;
+      created_at: string;
+    }>;
+  };
+  attendance: {
+    rolling_days: Array<{ date: string; present: boolean }>;
+    present_count: number;
+    absent_count: number;
+    history: Array<{ date: string; is_present: boolean }>;
+  };
+  finance: {
+    standard_fee: number;
+    paid_amount: number;
+    balance_due: number;
+    fee_status: string;
+    payments: Array<{
+      id: number;
+      amount: number;
+      note: string;
+      paid_at: string;
+    }>;
+  };
+}
+
+export function fetchStudentStatus(id: number): Promise<StudentStatusDetail> {
+  return apiRequest<StudentStatusDetail>(`/all-students/${id}/status/`);
+}

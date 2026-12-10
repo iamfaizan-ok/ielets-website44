@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex w-full max-w-[1760px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1760px] items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden min-w-0 items-center gap-1 xl:gap-2 lg:ml-6 xl:ml-10 lg:mt-2 lg:flex">
+        <nav className="hidden shrink-0 items-center gap-0.5 xl:gap-1.5 lg:mt-1 lg:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -258,7 +258,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:ml-auto lg:mt-1 lg:flex shrink-0">
+        <div className="hidden items-center gap-2 lg:mt-1 lg:flex shrink-0">
           {isDashboard || user ? (
             <div ref={accountRef} className="relative">
               <button
