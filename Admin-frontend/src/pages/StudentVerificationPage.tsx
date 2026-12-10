@@ -27,7 +27,7 @@ export function StudentVerificationPage() {
     setError(null);
     try {
       const list = await fetchPendingUsers();
-      setUsers(list);
+      setUsers(list.filter((u) => u.is_verified && Boolean(u.student_code)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load pending users.");
     } finally {
@@ -162,7 +162,6 @@ export function StudentVerificationPage() {
                   <th className="px-6 py-4">Name</th>
                   <th className="px-6 py-4">ID</th>
                   <th className="px-6 py-4">Email</th>
-                  <th className="px-6 py-4">Email Status</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -174,21 +173,10 @@ export function StudentVerificationPage() {
                       <td className="px-6 py-4 font-semibold text-slate-900">{u.name}</td>
                       <td className="px-6 py-4">
                         <span className="inline-flex items-center rounded-lg bg-rose-50 px-2.5 py-1 font-mono text-xs font-bold text-[#991623]">
-                          {u.student_code ? `#${u.student_code}` : `UID-${u.id}`}
+                          #{u.student_code}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-slate-600">{u.email}</td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            u.is_verified
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-amber-50 text-amber-700"
-                          }`}
-                        >
-                          {u.is_verified ? "Email Verified" : "OTP Pending"}
-                        </span>
-                      </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
                           <button

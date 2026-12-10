@@ -141,11 +141,17 @@ class PendingStudentListView(APIView):
     permission_classes = [IsAdminStaff]
 
     def get(self, _request):
-        pending_users = User.objects.filter(
-            is_staff=False,
-            is_superuser=False,
-            is_approved=False,
-        ).order_by("-date_joined")
+        pending_users = (
+            User.objects.filter(
+                is_staff=False,
+                is_superuser=False,
+                is_verified=True,
+                is_approved=False,
+                student_code__isnull=False,
+            )
+            .exclude(student_code="")
+            .order_by("-date_joined")
+        )
         serialized = [_serialize_pending_user(u) for u in pending_users]
         return Response({"users": serialized, "count": len(serialized)})
 

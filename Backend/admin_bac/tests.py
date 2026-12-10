@@ -218,7 +218,16 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(blocked_login.status_code, 403)
             self.assertTrue(blocked_login.data.get("approval_pending"))
 
-            # Admin lists pending user with Name and ID
+            # Create an unverified OTP-pending user -> must NOT appear in verification queue
+            User.objects.create_user(
+                username="unverified_pending",
+                email="otppending@example.com",
+                password="StrongPassword123!",
+                is_verified=False,
+                is_approved=False,
+            )
+
+            # Admin lists pending users -> only OTP-verified user with ID appears
             self._auth_admin()
             pending_res = self.client.get("/api/admin-bac/verification/")
             self.assertEqual(pending_res.status_code, 200)
