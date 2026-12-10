@@ -70,6 +70,15 @@ function formatDate(iso: string | null | undefined): string {
   });
 }
 
+function formatShortMonthDay(iso: string): string {
+  const dt = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return dt.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
 function StudentAcademicContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -320,27 +329,23 @@ function StudentAcademicContent() {
                   No attendance sessions have been marked yet.
                 </div>
               ) : (
-                <div className="divide-y divide-border/70">
+                <div className="grid grid-cols-2 gap-2.5 p-5 sm:grid-cols-4 md:grid-cols-6">
                   {report.attendance.history.map((row) => (
                     <div
                       key={row.date}
-                      className="flex items-center justify-between px-6 py-3.5 text-sm"
+                      title={`${formatDate(row.date)} · ${row.status}`}
+                      className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold ${
+                        row.is_present
+                          ? "border border-emerald-300 bg-emerald-50 text-emerald-800"
+                          : "border-2 border-[#991623] bg-rose-50 text-[#991623]"
+                      }`}
                     >
-                      <span className="font-semibold text-ink">{formatDate(row.date)}</span>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                          row.is_present
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-rose-50 text-[#c41e2e]"
-                        }`}
-                      >
-                        {row.is_present ? (
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5" />
-                        )}
-                        {row.status}
-                      </span>
+                      <span>{formatShortMonthDay(row.date)}</span>
+                      {row.is_present ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      ) : (
+                        <XCircle className="h-4 w-4 shrink-0 text-[#991623]" />
+                      )}
                     </div>
                   ))}
                 </div>
