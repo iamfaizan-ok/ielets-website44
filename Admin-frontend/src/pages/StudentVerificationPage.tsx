@@ -13,8 +13,10 @@ import {
   fetchPendingUsers,
   type PendingVerificationUser,
 } from "../api/adminApi";
+import { useAdmin } from "../context/AdminContext";
 
 export function StudentVerificationPage() {
+  const { refreshStudents } = useAdmin();
   const [users, setUsers] = useState<PendingVerificationUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -59,6 +61,7 @@ export function StudentVerificationPage() {
     try {
       await approvePendingUser(target.id);
       setUsers((prev) => prev.filter((u) => u.id !== target.id));
+      await refreshStudents();
       setStatusMessage(
         `${target.name} (ID: ${target.student_code || target.id}) approved! Approval email sent to ${target.email}.`,
       );

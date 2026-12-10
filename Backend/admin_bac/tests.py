@@ -247,6 +247,16 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(mail.outbox[0].subject, "Your Bandora IELTS Account Has Been Approved")
             self.assertNotIn("StrongPassword123!", mail.outbox[0].body)
 
+            # Approved student is now visible in All Students directory
+            all_students_res = self.client.get("/api/admin-bac/all-students/")
+            self.assertEqual(all_students_res.status_code, 200)
+            self.assertTrue(
+                any(
+                    s["studentId"] == student.student_code and s["name"] == "Zainab Tariq"
+                    for s in all_students_res.data["students"]
+                )
+            )
+
             # Approved user can now log in
             self.client.credentials()
             ok_login = self.client.post(

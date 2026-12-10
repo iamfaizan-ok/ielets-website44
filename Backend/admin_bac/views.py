@@ -11,6 +11,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts.models import EmailOTP
 from accounts.services import dispatch_email_async, send_account_approved_email
+from admin_bac.all_students.models import AdminStudent
 
 from .permissions import AdminAuthThrottle, IsAdminStaff
 
@@ -176,8 +177,14 @@ class ApprovePendingStudentView(APIView):
             user.is_active = True
             user.save(update_fields=["is_approved", "is_active"])
 
+            full_name = (user.get_full_name() or "").strip() or user.username
+            if user.student_code:
+                AdminStudent.objects.get_or_create(
+                    student_id=user.student_code,
+                    defaults={"name": full_name},
+                )
+
             if not was_approved and user.email:
-                full_name = (user.get_full_name() or "").strip() or user.username
                 target_email = user.email
                 student_code = user.student_code or ""
                 transaction.on_commit(
