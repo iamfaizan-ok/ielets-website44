@@ -5,17 +5,15 @@ import {
   CalendarCheck,
   CheckCircle2,
   Sparkles,
-  UserPlus,
+  UserCheck,
   Users,
   Wallet,
   XCircle,
 } from "lucide-react";
-import { AddStudentModal } from "../components/AddStudentModal";
 import { useAdmin } from "../context/AdminContext";
 
 export function DashboardPage() {
-  const { students, addStudent } = useAdmin();
-  const [modalOpen, setModalOpen] = useState(false);
+  const { students } = useAdmin();
 
   const totalStudents = students.length;
   const todayPresent = students.filter((s) => s.attendance[3]).length;
@@ -45,14 +43,13 @@ export function DashboardPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
+          <Link
+            to="/verification"
             className="inline-flex items-center gap-2 rounded-full bg-[#c41e2e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
           >
-            <UserPlus className="h-4 w-4" />
-            Add New Student
-          </button>
+            <UserCheck className="h-4 w-4" />
+            Student Verification
+          </Link>
         </div>
       </section>
 
@@ -153,13 +150,6 @@ export function DashboardPage() {
           );
         })}
       </section>
-
-      {modalOpen && (
-        <AddStudentModal
-          onClose={() => setModalOpen(false)}
-          onSave={addStudent}
-        />
-      )}
     </div>
   );
 }

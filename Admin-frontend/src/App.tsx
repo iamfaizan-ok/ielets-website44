@@ -5,6 +5,7 @@ import { AdminProvider, useAdmin } from "./context/AdminContext";
 import { AttendancePage } from "./pages/AttendancePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { FinancePage } from "./pages/FinancePage";
+import { StudentVerificationPage } from "./pages/StudentVerificationPage";
 import { StudentsPage } from "./pages/StudentsPage";
 
 function AdminShell() {
@@ -26,6 +27,7 @@ function AdminShell() {
     <AdminLayout>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/verification" element={<StudentVerificationPage />} />
         <Route path="/students" element={<StudentsPage />} />
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/finance" element={<FinancePage />} />

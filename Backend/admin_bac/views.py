@@ -1,12 +1,16 @@
 import uuid
 
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from accounts.models import EmailOTP
+from accounts.services import dispatch_email_async, send_account_approved_email
 
 from .permissions import AdminAuthThrottle, IsAdminStaff
 
@@ -117,3 +121,88 @@ class AdminMeView(APIView):
                 "is_staff": user.is_staff,
             }
         )
+
+
+def _serialize_pending_user(user) -> dict:
+    return {
+        "id": user.id,
+        "student_code": user.student_code or "",
+        "name": (user.get_full_name() or "").strip() or user.username,
+        "email": user.email,
+        "is_verified": bool(user.is_verified),
+        "is_approved": bool(user.is_approved),
+        "date_joined": user.date_joined.isoformat() if user.date_joined else None,
+    }
+
+
+class PendingStudentListView(APIView):
+    """Admin-only list of newly signed-up students awaiting admin approval."""
+
+    permission_classes = [IsAdminStaff]
+
+    def get(self, _request):
+        pending_users = User.objects.filter(
+            is_staff=False,
+            is_superuser=False,
+            is_approved=False,
+        ).order_by("-date_joined")
+        serialized = [_serialize_pending_user(u) for u in pending_users]
+        return Response({"users": serialized, "count": len(serialized)})
+
+
+class ApprovePendingStudentView(APIView):
+    """Atomically approves a pending student and emails an approval confirmation."""
+
+    permission_classes = [IsAdminStaff]
+
+    def post(self, _request, pk: int):
+        with transaction.atomic():
+            user = (
+                User.objects.select_for_update()
+                .filter(pk=pk, is_staff=False, is_superuser=False)
+                .first()
+            )
+            if user is None:
+                return Response({"detail": "Student account not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            was_approved = user.is_approved
+            user.is_approved = True
+            user.is_active = True
+            user.save(update_fields=["is_approved", "is_active"])
+
+            if not was_approved and user.email:
+                full_name = (user.get_full_name() or "").strip() or user.username
+                target_email = user.email
+                student_code = user.student_code or ""
+                transaction.on_commit(
+                    lambda: dispatch_email_async(
+                        send_account_approved_email,
+                        target_email,
+                        student_code,
+                        full_name,
+                    )
+                )
+
+        return Response({"user": _serialize_pending_user(user)}, status=status.HTTP_200_OK)
+
+
+class DeletePendingStudentView(APIView):
+    """Atomically deletes a non-staff student account and associated auth/activity records."""
+
+    permission_classes = [IsAdminStaff]
+
+    def delete(self, _request, pk: int):
+        with transaction.atomic():
+            user = (
+                User.objects.select_for_update()
+                .filter(pk=pk, is_staff=False, is_superuser=False)
+                .first()
+            )
+            if user is None:
+                return Response({"detail": "Student account not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            if user.email:
+                EmailOTP.objects.filter(email__iexact=user.email).delete()
+            user.delete()
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

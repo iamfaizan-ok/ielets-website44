@@ -28,6 +28,7 @@ class User(AbstractUser):
     daily_ai_reset_date = models.DateField(null=True, blank=True)
     target_band = models.DecimalField(max_digits=2, decimal_places=1, default=7.5)
     is_verified = models.BooleanField(default=False)
+    is_approved = models.BooleanField(default=True, db_index=True)
     active_session_id = models.CharField(
         max_length=64, blank=True, default="", db_index=True
     )

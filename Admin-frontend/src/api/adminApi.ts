@@ -196,3 +196,34 @@ export async function toggleStudentAttendance(
   });
   return data.student;
 }
+
+export interface PendingVerificationUser {
+  id: number;
+  student_code: string;
+  name: string;
+  email: string;
+  is_verified: boolean;
+  is_approved: boolean;
+  date_joined: string | null;
+}
+
+export async function fetchPendingUsers(): Promise<PendingVerificationUser[]> {
+  const data = await apiRequest<{ users: PendingVerificationUser[]; count: number }>(
+    "/verification/",
+  );
+  return data.users;
+}
+
+export async function approvePendingUser(id: number): Promise<PendingVerificationUser> {
+  const data = await apiRequest<{ user: PendingVerificationUser }>(
+    `/verification/${id}/approve/`,
+    { method: "POST" },
+  );
+  return data.user;
+}
+
+export function deletePendingUser(id: number): Promise<void> {
+  return apiRequest<void>(`/verification/${id}/`, {
+    method: "DELETE",
+  });
+}

@@ -197,8 +197,9 @@ class SignupView(APIView):
                 return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
             existing.first_name = str(request.data.get("first_name", existing.first_name))
             existing.last_name = str(request.data.get("last_name", existing.last_name))
+            existing.is_approved = False
             existing.set_password(password)
-            existing.save(update_fields=["first_name", "last_name", "password"])
+            existing.save(update_fields=["first_name", "last_name", "is_approved", "password"])
             user = existing
         else:
             serializer = RegisterSerializer(data={**request.data, "email": email})
@@ -397,6 +398,15 @@ class AuditedTokenObtainPairView(APIView):
                     "detail": "Email not verified. Please verify your 4-digit code.",
                     "needs_verification": True,
                     "email": user.email,
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if not user.is_approved and not (user.is_staff or user.is_superuser):
+            return Response(
+                {
+                    "detail": "Your account is pending admin approval. You will receive an email once an administrator approves your account.",
+                    "approval_pending": True,
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )

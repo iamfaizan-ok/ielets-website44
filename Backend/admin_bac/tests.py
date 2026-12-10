@@ -133,3 +133,130 @@ class AdminBacSecurityAndApiTests(TestCase):
             format="json",
         )
         self.assertEqual(logout_res.status_code, status.HTTP_200_OK)
+
+
+class StudentVerificationFlowTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.admin_password = "StrongAdminPassword!123"
+        self.admin_user = User.objects.create_user(
+            username="verify_admin",
+            email="verifyadmin@primeielts.local",
+            password=self.admin_password,
+            is_staff=True,
+        )
+        self.non_staff = User.objects.create_user(
+            username="regular_student",
+            email="regular@primeielts.local",
+            password="StrongPassword123!",
+            is_staff=False,
+        )
+
+    def _auth_admin(self):
+        res = self.client.post(
+            "/api/admin-bac/auth/login/",
+            {"email": "verifyadmin@primeielts.local", "password": self.admin_password},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
+
+    def test_verification_endpoints_require_staff_admin(self):
+        self.assertEqual(self.client.get("/api/admin-bac/verification/").status_code, 401)
+        self.client.force_authenticate(user=self.non_staff)
+        self.assertEqual(self.client.get("/api/admin-bac/verification/").status_code, 403)
+        self.assertEqual(
+            self.client.post(f"/api/admin-bac/verification/{self.non_staff.id}/approve/").status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.delete(f"/api/admin-bac/verification/{self.non_staff.id}/").status_code,
+            403,
+        )
+
+    def test_signup_blocked_until_admin_approves_then_can_login_and_delete(self):
+        from django.contrib.auth.hashers import make_password
+        from django.core import mail
+        from django.test import override_settings
+        from accounts.models import EmailOTP
+
+        with override_settings(
+            EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+            EMAIL_HOST_USER="noreply@primeielts.local",
+            EMAIL_HOST_PASSWORD="app-password",
+        ):
+            signup = self.client.post(
+                "/api/accounts/signup/",
+                {
+                    "first_name": "Zainab",
+                    "last_name": "Tariq",
+                    "email": "zainab@example.com",
+                    "password": "StrongPassword123!",
+                    "confirm_password": "StrongPassword123!",
+                },
+                format="json",
+            )
+            self.assertEqual(signup.status_code, 201)
+            student = User.objects.get(email="zainab@example.com")
+            self.assertFalse(student.is_approved)
+
+            EmailOTP.objects.filter(email="zainab@example.com").update(otp_hash=make_password("2468"))
+            with self.captureOnCommitCallbacks(execute=True):
+                verify = self.client.post(
+                    "/api/accounts/verify-otp/",
+                    {"email": "zainab@example.com", "otp": "2468"},
+                    format="json",
+                )
+            self.assertEqual(verify.status_code, 200)
+
+            # Login blocked before admin approval
+            blocked_login = self.client.post(
+                "/api/accounts/login/",
+                {"student_code": student.student_code, "password": "StrongPassword123!"},
+                format="json",
+            )
+            self.assertEqual(blocked_login.status_code, 403)
+            self.assertTrue(blocked_login.data.get("approval_pending"))
+
+            # Admin lists pending user with Name and ID
+            self._auth_admin()
+            pending_res = self.client.get("/api/admin-bac/verification/")
+            self.assertEqual(pending_res.status_code, 200)
+            self.assertEqual(pending_res.data["count"], 1)
+            self.assertEqual(pending_res.data["users"][0]["name"], "Zainab Tariq")
+            self.assertEqual(pending_res.data["users"][0]["student_code"], student.student_code)
+
+            # Admin approves -> sends approval email and enables login
+            mail.outbox.clear()
+            with self.captureOnCommitCallbacks(execute=True):
+                approve_res = self.client.post(f"/api/admin-bac/verification/{student.id}/approve/")
+            self.assertEqual(approve_res.status_code, 200)
+            student.refresh_from_db()
+            self.assertTrue(student.is_approved)
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(mail.outbox[0].to, ["zainab@example.com"])
+            self.assertEqual(mail.outbox[0].subject, "Your Bandora IELTS Account Has Been Approved")
+            self.assertNotIn("StrongPassword123!", mail.outbox[0].body)
+
+            # Approved user can now log in
+            self.client.credentials()
+            ok_login = self.client.post(
+                "/api/accounts/login/",
+                {"student_code": student.student_code, "password": "StrongPassword123!"},
+                format="json",
+            )
+            self.assertEqual(ok_login.status_code, 200)
+
+            # Create a second pending user and delete via admin endpoint
+            second = User.objects.create_user(
+                username="delete_me",
+                email="deleteme@example.com",
+                password="StrongPassword123!",
+                is_approved=False,
+            )
+            EmailOTP.objects.create(email="deleteme@example.com", otp_hash="hash", expires_at=student.date_joined)
+            self._auth_admin()
+            del_res = self.client.delete(f"/api/admin-bac/verification/{second.id}/")
+            self.assertEqual(del_res.status_code, 204)
+            self.assertFalse(User.objects.filter(pk=second.id).exists())
+            self.assertFalse(EmailOTP.objects.filter(email="deleteme@example.com").exists())

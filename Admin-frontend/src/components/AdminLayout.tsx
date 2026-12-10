@@ -10,6 +10,7 @@ import {
   Mail,
   Menu,
   ShieldCheck,
+  UserCheck,
   Users,
   Wallet,
   X,
@@ -17,6 +18,7 @@ import {
 
 const SIDEBAR_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutGrid, end: true },
+  { to: "/verification", label: "Student Verification", icon: UserCheck, end: false },
   { to: "/students", label: "All Students", icon: Users, end: false },
   { to: "/attendance", label: "Attendance", icon: Calendar, end: false },
   { to: "/finance", label: "Finance Report", icon: Wallet, end: false },

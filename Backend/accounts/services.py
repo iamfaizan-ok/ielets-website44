@@ -304,3 +304,57 @@ def send_student_id_email(email: str, student_code: str, full_name: str = "") ->
     msg.send(fail_silently=False)
     logger.info("Dispatched Permanent 4-Digit Account ID email to %s", _mask_email(email))
     return True
+
+
+def send_account_approved_email(email: str, student_code: str = "", full_name: str = "") -> bool:
+    """Notifies a user via email that an administrator has approved their account."""
+    if not email:
+        logger.error("Cannot send account approval email: missing email.")
+        return False
+    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
+        not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
+    ):
+        logger.error("Cannot send account approval email to %s: SMTP credentials missing.", _mask_email(email))
+        return False
+
+    display_name = full_name.strip() or "Student"
+    safe_name = escape(display_name)
+    subject = "Your Bandora IELTS Account Has Been Approved"
+    id_line = (
+        f"You can now log in using your 4-digit Account ID ({student_code}) and password.\n\n"
+        if student_code
+        else "You can now log in using your account credentials.\n\n"
+    )
+    text_body = (
+        f"Hi {display_name},\n\n"
+        "Good news! Your Bandora IELTS account has been approved by an administrator.\n\n"
+        f"{id_line}"
+        "Welcome to Prime IELTS College."
+    )
+    id_html = (
+        f"<p style='color:#334155;font-size:14px;margin:0 0 16px;'>"
+        f"You can now log in using your 4-digit Account ID (<strong>{escape(student_code)}</strong>) and password.</p>"
+        if student_code
+        else "<p style='color:#334155;font-size:14px;margin:0 0 16px;'>You can now log in using your account credentials.</p>"
+    )
+    html_body = (
+        "<div style='font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;"
+        "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
+        "<h2 style='color:#991623;margin:0 0 8px;'>Account Approved</h2>"
+        f"<p style='color:#334155;font-size:14px;margin:0 0 12px;'>Hi {safe_name},</p>"
+        "<p style='color:#334155;font-size:14px;margin:0 0 14px;'>"
+        "Good news! Your Bandora IELTS account has been approved by an administrator.</p>"
+        f"{id_html}"
+        "<p style='color:#64748b;font-size:12px;margin:0;'>Welcome to Prime IELTS College.</p>"
+        "</div>"
+    )
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[email],
+    )
+    msg.attach_alternative(html_body, "text/html")
+    msg.send(fail_silently=False)
+    logger.info("Dispatched account approval email to %s", _mask_email(email))
+    return True
