@@ -1,7 +1,10 @@
 """PostgreSQL models for Bandora IELTS Reading & Writing Test Bank."""
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import models
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
 
 
 class TestCategory(models.Model):
@@ -235,3 +238,25 @@ class ReadingSubmission(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} · {self.reading_test.slug} ({self.score}/{self.total_questions})"
+
+
+TESTS_BANK_CACHE_VERSION_KEY = "tests_bank:cache_version"
+
+
+def get_tests_bank_cache_version() -> int:
+    ver = cache.get(TESTS_BANK_CACHE_VERSION_KEY)
+    if ver is None:
+        cache.set(TESTS_BANK_CACHE_VERSION_KEY, 1, timeout=None)
+        return 1
+    return int(ver)
+
+
+@receiver([post_save, post_delete], sender=TestCategory)
+@receiver([post_save, post_delete], sender=ReadingTest)
+@receiver([post_save, post_delete], sender=ReadingPassage)
+@receiver([post_save, post_delete], sender=WritingTest)
+def invalidate_tests_bank_cache(**_kwargs) -> None:
+    try:
+        cache.incr(TESTS_BANK_CACHE_VERSION_KEY)
+    except ValueError:
+        cache.set(TESTS_BANK_CACHE_VERSION_KEY, 2, timeout=None)

@@ -1,0 +1,125 @@
+from django.db.models import Sum
+from rest_framework import status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from admin_bac.all_students.models import AdminStudent
+from admin_bac.all_students.serializers import AdminStudentSerializer
+from admin_bac.all_students.views import _build_serializer_context
+from admin_bac.permissions import IsAdminStaff
+
+from .models import FeePayment
+
+
+class FinanceHealthView(APIView):
+    permission_classes = [IsAdminStaff]
+
+    def get(self, _request):
+        return Response({"status": "ok", "app": "finance"})
+
+
+class FinanceSummaryView(APIView):
+    permission_classes = [IsAdminStaff]
+
+    def get(self, _request):
+        students = list(AdminStudent.objects.annotate(paid_total=Sum("payments__amount")))
+        expected_total = sum(s.standard_fee for s in students)
+        total_collected = sum(int(s.paid_total or 0) for s in students)
+        pending_receivables = max(0, expected_total - total_collected)
+
+        serializer = AdminStudentSerializer(
+            students, many=True, context=_build_serializer_context(students)
+        )
+        return Response(
+            {
+                "total_collected": total_collected,
+                "pending_receivables": pending_receivables,
+                "expected_total": expected_total,
+                "registered_students": len(students),
+                "students": serializer.data,
+            }
+        )
+
+
+class RecordPaymentView(APIView):
+    permission_classes = [IsAdminStaff]
+
+    def post(self, request):
+        student_pk = request.data.get("student_id")
+        raw_amount = request.data.get("amount")
+        note = (request.data.get("note") or "").strip()[:255]
+
+        try:
+            amount = int(raw_amount)
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "Payment amount must be a positive integer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if amount <= 0:
+            return Response(
+                {"detail": "Payment amount must be greater than zero."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        student = AdminStudent.objects.filter(pk=student_pk).first()
+        if student is None:
+            return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        paid_so_far = student.payments.aggregate(total=Sum("amount"))["total"] or 0
+        remaining = max(0, student.standard_fee - int(paid_so_far))
+        if remaining == 0:
+            return Response(
+                {"detail": "Student fee is already fully paid."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        applied_amount = min(amount, remaining)
+        payment = FeePayment.objects.create(
+            student=student,
+            amount=applied_amount,
+            note=note,
+        )
+
+        return Response(
+            {
+                "payment": {
+                    "id": payment.id,
+                    "amount": payment.amount,
+                    "note": payment.note,
+                    "paid_at": payment.paid_at,
+                },
+                "student": AdminStudentSerializer(
+                    student, context=_build_serializer_context([student])
+                ).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class StudentStatementView(APIView):
+    permission_classes = [IsAdminStaff]
+
+    def get(self, _request, student_pk: int):
+        student = AdminStudent.objects.filter(pk=student_pk).first()
+        if student is None:
+            return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        payments = [
+            {
+                "id": p.id,
+                "amount": p.amount,
+                "note": p.note,
+                "paid_at": p.paid_at,
+            }
+            for p in student.payments.all()
+        ]
+        return Response(
+            {
+                "student": AdminStudentSerializer(
+                    student, context=_build_serializer_context([student])
+                ).data,
+                "payments": payments,
+            }
+        )

@@ -1,0 +1,46 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AdminLayout } from "./components/AdminLayout";
+import { AdminLoginPage } from "./components/AdminLoginPage";
+import { AdminProvider, useAdmin } from "./context/AdminContext";
+import { AttendancePage } from "./pages/AttendancePage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { FinancePage } from "./pages/FinancePage";
+import { StudentsPage } from "./pages/StudentsPage";
+
+function AdminShell() {
+  const { user, authChecked } = useAdmin();
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#eaecef] text-sm font-semibold text-slate-600">
+        Verifying admin session...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AdminLoginPage />;
+  }
+
+  return (
+    <AdminLayout>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/students" element={<StudentsPage />} />
+        <Route path="/attendance" element={<AttendancePage />} />
+        <Route path="/finance" element={<FinancePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AdminLayout>
+  );
+}
+
+export function App() {
+  return (
+    <AdminProvider>
+      <AdminShell />
+    </AdminProvider>
+  );
+}
+
+export default App;

@@ -1,0 +1,102 @@
+import { useState, type FormEvent } from "react";
+import { X } from "lucide-react";
+
+export function AddStudentModal({
+  onClose,
+  onSave,
+  initial,
+}: {
+  onClose: () => void;
+  onSave: (payload: { name: string; studentId: string; course: string }) => void;
+  initial?: { name: string; studentId: string; course: string };
+}) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [studentId, setStudentId] = useState(initial?.studentId ?? "");
+  const [course, setCourse] = useState(initial?.course ?? "IELTS Academic");
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim() || !studentId.trim()) return;
+    onSave({ name, studentId, course });
+    onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-md rounded-2xl bg-[#f5f6f8] p-6 shadow-xl">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h2 className="text-base font-bold text-slate-900">
+            {initial ? "Edit Student" : "Add New Student"}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Student Name
+            </label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Ali Khan"
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#c41e2e] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Student ID
+            </label>
+            <input
+              type="text"
+              required
+              value={studentId}
+              onChange={(e) => setStudentId(e.target.value)}
+              placeholder="e.g. 1234"
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#c41e2e] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Course
+            </label>
+            <select
+              value={course}
+              onChange={(e) => setCourse(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#c41e2e] focus:outline-none"
+            >
+              <option value="IELTS Academic">IELTS Academic</option>
+              <option value="IELTS General">IELTS General</option>
+              <option value="Spoken English & Fluency">Spoken English & Fluency</option>
+              <option value="PTE Academic">PTE Academic</option>
+            </select>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-300/70 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eaecef]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-xl bg-[#c41e2e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#991623]"
+            >
+              {initial ? "Save Changes" : "Add Student"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

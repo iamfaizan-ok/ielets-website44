@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #eaecef;
+  color: #0f172a;
+  font-family: var(--font-sans);
+}
+
+@property --admin-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes admin-shimmer-spin {
+  to {
+    --admin-angle: 360deg;
+  }
+}
+
+@keyframes admin-tab-shiner {
+  0% {
+    stroke-dashoffset: 30;
+  }
+  100% {
+    stroke-dashoffset: -102;
+  }
+}
+
+.admin-tab-shiner-path {
+  stroke-dasharray: 28 132;
+  stroke-dashoffset: 30;
+  animation: admin-tab-shiner 2.2s ease-in-out infinite alternate;
+}
+
+button:not(:disabled):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):hover,
+a[class*="rounded-"]:not(.sidebar-active-tab):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):hover {
+  position: relative;
+}
+
+button:not(:disabled):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):hover::before,
+a[class*="rounded-"]:not(.sidebar-active-tab):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--admin-angle),
+    transparent 0deg,
+    transparent 240deg,
+    rgba(196, 30, 46, 0.75) 285deg,
+    rgba(255, 255, 255, 0.9) 315deg,
+    rgba(239, 68, 68, 0.65) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: admin-shimmer-spin 2.2s linear infinite;
+}

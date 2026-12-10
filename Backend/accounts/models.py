@@ -1,5 +1,7 @@
 """Accounts models: custom User, subscription expiry, fair-use caps, and audit log."""
 
+import secrets
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
@@ -29,6 +31,23 @@ class User(AbstractUser):
     active_session_id = models.CharField(
         max_length=64, blank=True, default="", db_index=True
     )
+    student_code = models.CharField(
+        max_length=4, unique=True, null=True, blank=True, db_index=True
+    )
+
+    def save(self, *args, **kwargs):
+        if not self.student_code:
+            existing = set(
+                User.objects.exclude(pk=self.pk)
+                .exclude(student_code__isnull=True)
+                .values_list("student_code", flat=True)
+            )
+            for _ in range(200):
+                candidate = str(1000 + secrets.randbelow(9000))
+                if candidate not in existing:
+                    self.student_code = candidate
+                    break
+        super().save(*args, **kwargs)
 
     def has_active_pro(self) -> bool:
         if self.plan_tier != self.PlanTier.PRO:

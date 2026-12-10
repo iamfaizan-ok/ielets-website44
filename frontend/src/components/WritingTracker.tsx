@@ -3,12 +3,10 @@
 import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { buildWeeklyPracticeGrid, type WeekOffset } from "@/lib/performanceData";
+import { buildWeeklyPracticeGrid } from "@/lib/performanceData";
 import {
   fetchMyReadingSubmissions,
   fetchMyWritingSubmissions,
-  type ReadingHistoryResponse,
-  type WritingHistoryResponse,
 } from "@/services/testBankService";
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -44,21 +42,22 @@ export function WritingTracker({
     let active = true;
     const loadHistory =
       moduleType === "reading"
-        ? fetchMyReadingSubmissions().then((reading) => ({
-            reading: reading as ReadingHistoryResponse | null,
-            writing: null as WritingHistoryResponse | null,
+        ? fetchMyReadingSubmissions().then((res) => ({
+            reading: res,
+            writing: null,
           }))
-        : fetchMyWritingSubmissions().then((writing) => ({
-            reading: null as ReadingHistoryResponse | null,
-            writing: writing as WritingHistoryResponse | null,
+        : fetchMyWritingSubmissions().then((res) => ({
+            reading: null,
+            writing: res,
           }));
 
     loadHistory
       .then(({ reading, writing }) => {
         if (!active) return;
+        const offsets = [3, 2, 1, 0] as const;
         const now = new Date();
         const activeIndices: number[] = [];
-        ([3, 2, 1, 0] as WeekOffset[]).forEach((weekOffset, rowIdx) => {
+        offsets.forEach((weekOffset, rowIdx) => {
           const grid = buildWeeklyPracticeGrid({
             reading,
             writing,
@@ -67,8 +66,8 @@ export function WritingTracker({
             weekOffset,
             now,
           });
-          grid.days.forEach((day, colIdx) => {
-            if (day.practiced) {
+          grid.days.forEach((cell, colIdx) => {
+            if (cell.practiced) {
               activeIndices.push(rowIdx * 7 + colIdx);
             }
           });

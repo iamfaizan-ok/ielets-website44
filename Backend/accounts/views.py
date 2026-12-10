@@ -14,6 +14,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import update_last_login
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.utils import timezone
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -27,13 +28,15 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .models import EmailOTP, UserActivityLog, log_user_activity
+from .models import EmailOTP, UserActivityLog, get_client_ip, log_user_activity
 from .permissions import AuthIPRateThrottle
 from .serializers import RegisterSerializer, UserActivityLogSerializer, UserProfileSerializer
 from .services import (
     EmailNotConfiguredError,
+    dispatch_email_async,
     get_or_create_google_user,
     issue_and_send_email_otp,
+    send_student_id_email,
     validate_balanced_password,
 )
 
@@ -56,6 +59,7 @@ class ResendOTPSerializer(serializers.Serializer):
 
 
 class LoginSerializer(serializers.Serializer):
+    student_code = serializers.RegexField(regex=r"^\d{4}$", required=False)
     email = serializers.EmailField(required=False)
     username = serializers.CharField(required=False)
     password = serializers.CharField(write_only=True)
@@ -67,6 +71,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
     email = serializers.EmailField()
+    student_code = serializers.RegexField(regex=r"^\d{4}$")
     otp = serializers.RegexField(regex=r"^\d{4}$")
     password = serializers.CharField(write_only=True, min_length=8)
     confirm_password = serializers.CharField(write_only=True)
@@ -83,9 +88,9 @@ class GoogleCredentialSerializer(serializers.Serializer):
     credential = serializers.CharField(required=True, allow_blank=False)
 
 
-def _send_otp_or_503(email: str) -> Response | None:
+def _send_otp_or_503(email: str, full_name: str = "") -> Response | None:
     try:
-        issue_and_send_email_otp(email)
+        issue_and_send_email_otp(email, full_name=full_name)
     except EmailNotConfiguredError as exc:
         logger.warning("Gmail SMTP not configured for %s: %s", email, exc)
         return Response(
@@ -200,7 +205,8 @@ class SignupView(APIView):
             serializer.is_valid(raise_exception=True)
             user = serializer.save()
 
-        if smtp_error := _send_otp_or_503(user.email):
+        full_name = f"{user.first_name} {user.last_name}".strip()
+        if smtp_error := _send_otp_or_503(user.email, full_name=full_name):
             return smtp_error
         log_user_activity(user, UserActivityLog.Action.REGISTER, request)
         return Response(
@@ -245,29 +251,49 @@ class VerifyOTPView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        user = User.objects.filter(email=email).first()
+        user = User.objects.filter(email__iexact=email).first()
         if not user:
             return Response(
                 {"valid": False, "message": "Account not found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        record.delete()
-        user.is_verified = True
-        user.is_active = True
-        user.save(update_fields=["is_verified", "is_active"])
-        update_last_login(None, user)
-        log_user_activity(user, UserActivityLog.Action.EMAIL_VERIFIED, request)
+        verified_email = email or (user.email or "").strip().lower()
+        full_name = f"{user.first_name} {user.last_name}".strip()
+        with transaction.atomic():
+            record.delete()
+            was_already_verified = user.is_verified
+            user.is_verified = True
+            user.is_active = True
+            update_fields = ["is_verified", "is_active"]
+            if verified_email and user.email != verified_email:
+                user.email = verified_email
+                update_fields.append("email")
+            if not user.student_code:
+                update_fields.append("student_code")
+            user.save(update_fields=update_fields)
+            update_last_login(None, user)
+            log_user_activity(user, UserActivityLog.Action.EMAIL_VERIFIED, request)
+            if not was_already_verified and verified_email and user.student_code:
+                transaction.on_commit(
+                    lambda: dispatch_email_async(
+                        send_student_id_email,
+                        verified_email,
+                        user.student_code,
+                        full_name,
+                    )
+                )
 
-        refresh = _issue_single_session_tokens(user)
-        user_data = UserProfileSerializer(user).data
-        access_token = str(refresh.access_token)
         return Response(
             {
                 "valid": True,
-                "access": access_token,
-                "refresh": str(refresh),
-                "user": user_data,
+                "requires_login": True,
+                "student_code": user.student_code,
+                "email": verified_email,
+                "message": (
+                    f"Email verified! Your permanent 4-digit Account ID ({user.student_code}) "
+                    f"has been sent to {verified_email}."
+                ),
             },
             status=status.HTTP_200_OK,
         )
@@ -298,7 +324,8 @@ class ResendOTPView(APIView):
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
 
-        if smtp_error := _send_otp_or_503(email):
+        full_name = f"{user.first_name} {user.last_name}".strip()
+        if smtp_error := _send_otp_or_503(email, full_name=full_name):
             return smtp_error
         cache.set(cooldown_key, 1, timeout=OTP_RESEND_COOLDOWN_SECONDS)
         return Response(
@@ -317,28 +344,51 @@ class AuditedTokenObtainPairView(APIView):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        student_code = str(serializer.validated_data.get("student_code", "")).strip()
         email = str(serializer.validated_data.get("email", "")).strip().lower()
         username = str(serializer.validated_data.get("username", "")).strip()
         password = serializer.validated_data["password"]
 
-        lookup_user = (
-            User.objects.filter(email=email).first()
-            if email
-            else User.objects.filter(username=username).first()
-        )
+        lock_key = None
+        if student_code:
+            ip = get_client_ip(request) or "unknown"
+            lock_key = f"accounts:login_fail:code:{student_code}:{ip}"
+            if int(cache.get(lock_key) or 0) >= 5:
+                return Response(
+                    {"detail": "Too many failed login attempts. Please wait 15 minutes and try again."},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            lookup_user = User.objects.filter(student_code=student_code).first()
+        elif email:
+            lookup_user = User.objects.filter(email=email).first()
+        elif username:
+            lookup_user = User.objects.filter(username=username).first()
+        else:
+            return Response(
+                {"detail": "Please enter your 4-digit ID and password."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if lookup_user is None:
             # Constant-time hash work prevents timing-based user enumeration without a 2nd DB query
             make_password(password)
+            if lock_key:
+                cache.set(lock_key, int(cache.get(lock_key) or 0) + 1, timeout=900)
             return Response(
-                {"detail": "Invalid credentials."},
+                {"detail": "Invalid 4-digit ID or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
         if not lookup_user.check_password(password) or not lookup_user.is_active:
+            if lock_key:
+                cache.set(lock_key, int(cache.get(lock_key) or 0) + 1, timeout=900)
             return Response(
-                {"detail": "Invalid credentials."},
+                {"detail": "Invalid 4-digit ID or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
+
+        if lock_key:
+            cache.delete(lock_key)
 
         user = lookup_user
         if not user.is_verified:
@@ -395,6 +445,7 @@ class PasswordResetConfirmView(APIView):
         serializer.is_valid(raise_exception=True)
 
         email = serializer.validated_data["email"].strip().lower()
+        student_code = serializer.validated_data["student_code"].strip()
         otp = serializer.validated_data["otp"]
         password = serializer.validated_data["password"]
         confirm = serializer.validated_data["confirm_password"]
@@ -405,33 +456,55 @@ class PasswordResetConfirmView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        record = EmailOTP.objects.filter(email=email).first()
-        if not record or record.attempts >= OTP_MAX_ATTEMPTS or timezone.now() > record.expires_at:
-            if record:
-                record.delete()
+        ip = get_client_ip(request) or "unknown"
+        reset_lock_key = f"accounts:reset_fail:{email}:{ip}"
+        if int(cache.get(reset_lock_key) or 0) >= 5:
             return Response(
-                {"detail": "Reset code expired or too many attempts."},
-                status=status.HTTP_400_BAD_REQUEST,
+                {"detail": "Too many failed reset attempts. Please wait 15 minutes and try again."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
 
-        if not check_password(otp, record.otp_hash):
-            record.attempts += 1
-            record.save(update_fields=["attempts"])
-            return Response({"detail": "Invalid reset code."}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            record = EmailOTP.objects.select_for_update().filter(email=email).first()
+            if not record or record.attempts >= OTP_MAX_ATTEMPTS or timezone.now() > record.expires_at:
+                if record:
+                    record.delete()
+                return Response(
+                    {"detail": "Reset code expired or too many attempts."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        user = User.objects.filter(email=email, is_active=True).first()
-        if not user:
-            return Response({"detail": "Invalid reset request."}, status=status.HTTP_400_BAD_REQUEST)
+            if not check_password(otp, record.otp_hash):
+                record.attempts += 1
+                record.save(update_fields=["attempts"])
+                cache.set(reset_lock_key, int(cache.get(reset_lock_key) or 0) + 1, timeout=900)
+                return Response({"detail": "Invalid reset code."}, status=status.HTTP_400_BAD_REQUEST)
 
-        try:
-            validate_balanced_password(password, user)
-        except DjangoValidationError as exc:
-            return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+            user = User.objects.select_for_update().filter(
+                email=email,
+                student_code=student_code,
+                is_active=True,
+                is_verified=True,
+            ).first()
+            if not user:
+                cache.set(reset_lock_key, int(cache.get(reset_lock_key) or 0) + 1, timeout=900)
+                return Response(
+                    {"detail": "Email or 4-Digit ID does not exist."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        record.delete()
-        user.set_password(password)
-        user.save(update_fields=["password"])
-        log_user_activity(user, UserActivityLog.Action.PASSWORD_RESET, request)
+            try:
+                validate_balanced_password(password, user)
+            except DjangoValidationError as exc:
+                return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
+            record.delete()
+            user.set_password(password)
+            user.active_session_id = ""
+            user.save(update_fields=["password", "active_session_id"])
+            log_user_activity(user, UserActivityLog.Action.PASSWORD_RESET, request)
+            cache.delete(reset_lock_key)
+
         return Response({"detail": "Password reset successful. Please log in."}, status=status.HTTP_200_OK)
 
 

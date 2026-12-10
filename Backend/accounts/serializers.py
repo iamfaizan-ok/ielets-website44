@@ -82,6 +82,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "ai_credits",
             "target_band",
             "is_verified",
+            "student_code",
             "date_joined",
         )
         read_only_fields = (
@@ -93,6 +94,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "plan_tier",
             "ai_credits",
             "is_verified",
+            "student_code",
             "date_joined",
         )
 

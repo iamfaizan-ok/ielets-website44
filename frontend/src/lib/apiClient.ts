@@ -141,21 +141,9 @@ export async function apiFetch<T>(
       headers: reqHeaders,
     });
   } catch {
-    const isDeployedBrowser =
-      typeof window !== "undefined" &&
-      !["localhost", "127.0.0.1"].includes(window.location.hostname);
-    const activeApiUrl = getApiBaseUrl();
-    const isLocalApi =
-      activeApiUrl.includes("127.0.0.1") || activeApiUrl.includes("localhost");
-    if (isDeployedBrowser && isLocalApi) {
-      throw new ApiError(
-        503,
-        "Backend API is still pointing to localhost. Set NEXT_PUBLIC_API_BASE_URL in Vercel Environment Variables to your live Django API URL and redeploy."
-      );
-    }
     throw new ApiError(
       503,
-      "Unable to reach the PRIME IELTS COLLEGE API server. Please check that the backend is online."
+      "I'm sorry, our service is temporarily unavailable or not responding right now. Please try again in a moment."
     );
   }
 

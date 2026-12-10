@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Clock } from "lucide-react";
@@ -60,7 +60,7 @@ function HeroIllustration() {
 }
 
 export function Hero() {
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
 
   function scrollToModules() {
     document
@@ -105,13 +105,14 @@ export function Hero() {
               </>
             ) : (
               <>
-                <Link
-                  href="/signup"
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("signup")}
                   className="inline-flex items-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest"
                 >
                   Free Login
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </button>
                 <Link
                   href="#modules"
                   className="inline-flex items-center rounded-full border border-border bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"

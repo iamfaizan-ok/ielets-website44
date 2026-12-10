@@ -30,6 +30,7 @@ export interface UserProfile {
   ai_credits: number;
   target_band: string;
   is_verified: boolean;
+  student_code?: string | null;
   date_joined?: string;
 }
 
@@ -45,7 +46,10 @@ interface AuthContextValue {
     password: string;
     confirmPassword: string;
   }) => Promise<{ email: string; message: string }>;
-  verifyOtp: (email: string, otp: string) => Promise<void>;
+  verifyOtp: (
+    email: string,
+    otp: string
+  ) => Promise<{ student_code?: string; email?: string; message?: string }>;
   resendOtp: (email: string) => Promise<void>;
   startGoogleAuth: () => Promise<void>;
   loginWithGoogleCredential: (credential: string) => Promise<void>;
@@ -57,11 +61,15 @@ interface AuthContextValue {
   requestPasswordReset: (email: string) => Promise<string>;
   confirmPasswordReset: (payload: {
     email: string;
+    studentCode: string;
     otp: string;
     password: string;
     confirmPassword: string;
   }) => Promise<string>;
   logout: () => Promise<void>;
+  authModal: "login" | "signup" | "forgot-password" | null;
+  openAuthModal: (mode?: "login" | "signup" | "forgot-password") => void;
+  closeAuthModal: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -69,6 +77,21 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authModal, setAuthModal] = useState<"login" | "signup" | "forgot-password" | null>(null);
+
+  const openAuthModal = useCallback((mode: "login" | "signup" | "forgot-password" = "login") => {
+    setAuthModal(mode);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModal(null);
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      setAuthModal(null);
+    }
+  }, [user]);
 
   const refreshUser = useCallback(async () => {
     const token = getAccessToken();
@@ -130,7 +153,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (identifier: string, password: string) => {
+      const cleaned = identifier.trim();
+      const payload = /^\d{4}$/.test(cleaned)
+        ? { student_code: cleaned, password }
+        : { email: cleaned.toLowerCase(), password };
       const tokens = await apiFetch<{
         access: string;
         refresh: string;
@@ -138,7 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }>("/accounts/login/", {
         method: "POST",
         auth: false,
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        body: JSON.stringify(payload),
       });
       setTokens(tokens.access, tokens.refresh);
       if (tokens.user) {
@@ -249,6 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const confirmPasswordReset = useCallback(
     async (payload: {
       email: string;
+      studentCode: string;
       otp: string;
       password: string;
       confirmPassword: string;
@@ -260,6 +288,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           auth: false,
           body: JSON.stringify({
             email: payload.email.trim().toLowerCase(),
+            student_code: payload.studentCode.trim(),
             otp: payload.otp,
             password: payload.password,
             confirm_password: payload.confirmPassword,
@@ -274,17 +303,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyOtp = useCallback(async (email: string, otp: string) => {
     const res = await apiFetch<{
       valid: boolean;
-      access: string;
-      refresh: string;
-      user: UserProfile;
+      requires_login?: boolean;
+      student_code?: string;
+      email?: string;
+      message?: string;
+      access?: string;
+      refresh?: string;
+      user?: UserProfile;
     }>("/accounts/verify-otp/", {
       method: "POST",
       auth: false,
       body: JSON.stringify({ email, otp }),
     });
-    setTokens(res.access, res.refresh);
-    setCachedUser(res.user);
-    setUser(res.user);
+    if (res.access && res.refresh && res.user && !res.requires_login) {
+      setTokens(res.access, res.refresh);
+      setCachedUser(res.user);
+      setUser(res.user);
+    }
+    return {
+      student_code: res.student_code,
+      email: res.email || email,
+      message: res.message,
+    };
   }, []);
 
   const resendOtp = useCallback(async (email: string) => {
@@ -309,6 +349,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearTokens();
       setUser(null);
+      setAuthModal(null);
     }
   }, []);
 
@@ -329,6 +370,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           requestPasswordReset,
           confirmPasswordReset,
           logout,
+          authModal,
+          openAuthModal,
+          closeAuthModal,
         }}
       >
         {children}
@@ -394,4 +438,17 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
 
   return <>{children}</>;
+}
+
+export function RedirectAuthenticatedToDashboard() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace("/dashboard");
+    }
+  }, [loading, user, router]);
+
+  return null;
 }

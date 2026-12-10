@@ -311,3 +311,66 @@ class LoginPerformanceContractTests(TestCase):
         self.client.force_authenticate(user=None)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
         self.assertEqual(self.client.get("/api/accounts/me/").status_code, 401)
+
+
+class TwoStepSignupAndAccountIdEmailTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        EMAIL_HOST_USER="fa4756309@gmail.com",
+        EMAIL_HOST_PASSWORD="app-password",
+        DEFAULT_FROM_EMAIL="Bandora IELTS <fa4756309@gmail.com>",
+    )
+    def test_signup_sends_only_otp_and_verify_otp_sends_permanent_account_id(self):
+        from django.contrib.auth.hashers import make_password
+        from django.core import mail
+        from .models import EmailOTP
+
+        signup_res = self.client.post(
+            "/api/accounts/signup/",
+            {
+                "first_name": "Ayesha",
+                "last_name": "Malik",
+                "email": "student@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(signup_res.status_code, 201)
+        user = User.objects.get(email="student@example.com")
+        self.assertRegex(user.student_code, r"^\d{4}$")
+        self.assertFalse(user.is_verified)
+
+        # Email 1: OTP only — must go strictly to student@example.com (never sender/admin)
+        self.assertEqual(len(mail.outbox), 1)
+        email1 = mail.outbox[0]
+        self.assertEqual(email1.to, ["student@example.com"])
+        self.assertNotIn("fa4756309@gmail.com", email1.to)
+        self.assertEqual(email1.subject, "Verify Your Email — 4-Digit Verification Code")
+        self.assertNotIn(user.student_code, email1.body)
+        self.assertNotIn("StrongPassword123!", email1.body)
+
+        # Verify OTP -> triggers Email 2 via transaction.on_commit
+        EmailOTP.objects.filter(email="student@example.com").update(otp_hash=make_password("7391"))
+        with self.captureOnCommitCallbacks(execute=True):
+            verify_res = self.client.post(
+                "/api/accounts/verify-otp/",
+                {"email": "student@example.com", "otp": "7391"},
+                format="json",
+            )
+        self.assertEqual(verify_res.status_code, 200)
+        self.assertTrue(verify_res.data["valid"])
+        self.assertEqual(verify_res.data["student_code"], user.student_code)
+        self.assertEqual(verify_res.data["email"], "student@example.com")
+
+        # Email 2: Permanent 4-Digit Account ID delivered strictly to student@example.com
+        self.assertEqual(len(mail.outbox), 2)
+        email2 = mail.outbox[1]
+        self.assertEqual(email2.to, ["student@example.com"])
+        self.assertNotIn("fa4756309@gmail.com", email2.to)
+        self.assertEqual(email2.subject, "Email Verified — Your Permanent 4-Digit Account ID")
+        self.assertIn(f"[ {user.student_code} ]", email2.body)
+        self.assertNotIn("StrongPassword123!", email2.body)

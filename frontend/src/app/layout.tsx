@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
+import { AuthModalHost } from "@/components/AuthCard";
 import { GlobalLoadingHost } from "@/components/BrandLoadingOverlay";
 import "./globals.css";
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-cream text-ink font-sans flex flex-col">
         <AuthProvider>
           {children}
+          <AuthModalHost />
           <GlobalLoadingHost />
         </AuthProvider>
       </body>

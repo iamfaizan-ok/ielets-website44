@@ -1,0 +1,198 @@
+import type { AdminStudent } from "../data/adminData";
+
+export const ADMIN_API_BASE =
+  (import.meta.env.VITE_ADMIN_API_URL as string | undefined)?.replace(/\/+$/, "") ||
+  "http://127.0.0.1:8000/api/admin-bac";
+
+const ACCESS_KEY = "prime_admin_access";
+const REFRESH_KEY = "prime_admin_refresh";
+const USER_KEY = "prime_admin_user";
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  email: string;
+  full_name: string;
+  is_staff: boolean;
+}
+
+export interface AdminAuthSession {
+  access: string;
+  refresh: string;
+  user: AdminUser;
+}
+
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
+}
+
+export function getStoredAccessToken(): string | null {
+  return sessionStorage.getItem(ACCESS_KEY);
+}
+
+export function getStoredRefreshToken(): string | null {
+  return sessionStorage.getItem(REFRESH_KEY);
+}
+
+export function getStoredAdminUser(): AdminUser | null {
+  const raw = sessionStorage.getItem(USER_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AdminUser;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAdminSession(session: AdminAuthSession) {
+  sessionStorage.setItem(ACCESS_KEY, session.access);
+  sessionStorage.setItem(REFRESH_KEY, session.refresh);
+  sessionStorage.setItem(USER_KEY, JSON.stringify(session.user));
+}
+
+export function clearAdminSession() {
+  sessionStorage.removeItem(ACCESS_KEY);
+  sessionStorage.removeItem(REFRESH_KEY);
+  sessionStorage.removeItem(USER_KEY);
+}
+
+async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+  { auth = true }: { auth?: boolean } = {},
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type") && options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (auth) {
+    const token = getStoredAccessToken();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${ADMIN_API_BASE}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      "Unable to reach the admin backend server. Please verify Django is running.",
+    );
+  }
+
+  if (auth && (response.status === 401 || response.status === 403)) {
+    clearAdminSession();
+    unauthorizedHandler?.();
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  let data: unknown = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const detail =
+      data && typeof data === "object" && "detail" in data
+        ? String((data as { detail: unknown }).detail)
+        : `Request failed (${response.status})`;
+    throw new Error(detail);
+  }
+
+  return data as T;
+}
+
+export function adminLogin(username: string, password: string) {
+  return apiRequest<AdminAuthSession>(
+    "/auth/login/",
+    {
+      method: "POST",
+      body: JSON.stringify({ username: username.trim(), password }),
+    },
+    { auth: false },
+  );
+}
+
+export async function adminLogout() {
+  const refresh = getStoredRefreshToken();
+  try {
+    if (getStoredAccessToken()) {
+      await apiRequest<void>("/auth/logout/", {
+        method: "POST",
+        body: JSON.stringify({ refresh: refresh ?? "" }),
+      });
+    }
+  } finally {
+    clearAdminSession();
+  }
+}
+
+export function fetchAdminMe() {
+  return apiRequest<AdminUser>("/auth/me/");
+}
+
+export async function fetchStudents(): Promise<AdminStudent[]> {
+  const data = await apiRequest<{ students: AdminStudent[] }>("/all-students/");
+  return data.students;
+}
+
+export function createStudent(payload: {
+  name: string;
+  studentId: string;
+  course: string;
+}) {
+  return apiRequest<AdminStudent>("/all-students/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function patchStudent(
+  id: number,
+  payload: { name: string; studentId: string; course: string },
+) {
+  return apiRequest<AdminStudent>(`/all-students/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function removeStudent(id: number) {
+  return apiRequest<void>(`/all-students/${id}/`, {
+    method: "DELETE",
+  });
+}
+
+export async function recordStudentPayment(
+  studentId: number,
+  amount: number,
+  note = "",
+): Promise<AdminStudent> {
+  const data = await apiRequest<{ student: AdminStudent }>("/finance/payments/", {
+    method: "POST",
+    body: JSON.stringify({ student_id: studentId, amount, note }),
+  });
+  return data.student;
+}
+
+export async function toggleStudentAttendance(
+  studentId: number,
+  dayIndex: number,
+): Promise<AdminStudent> {
+  const data = await apiRequest<{ student: AdminStudent }>("/attendance/toggle/", {
+    method: "POST",
+    body: JSON.stringify({ student_id: studentId, day_index: dayIndex }),
+  });
+  return data.student;
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AuthCard } from "@/components/AuthCard";
+import { AuthRouteShell } from "@/components/AuthCard";
+import HomePage from "@/app/page";
 
 export const metadata: Metadata = {
   title: "Sign Up — PRIME IELTS COLLEGE",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function SignupPage() {
-  return <AuthCard mode="signup" />;
+  return (
+    <AuthRouteShell mode="signup">
+      <HomePage />
+    </AuthRouteShell>
+  );
 }

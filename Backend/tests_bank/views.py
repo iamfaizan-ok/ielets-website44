@@ -13,8 +13,16 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import UserActivityLog, log_user_activity
+from accounts.permissions import AIHourThrottle, AIMinuteThrottle
 
-from .models import ReadingSubmission, ReadingTest, TestCategory, WritingSubmission, WritingTest
+from .models import (
+    ReadingSubmission,
+    ReadingTest,
+    TestCategory,
+    WritingSubmission,
+    WritingTest,
+    get_tests_bank_cache_version,
+)
 from .reading_evaluator import grade_reading_submission, run_reading_ai_review
 from .serializers import (
     ReadingSubmissionCreateSerializer,
@@ -261,8 +269,12 @@ class ReadingTestDetailView(generics.RetrieveAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         _start_bank_timer("reading", request.user.id, instance.id, instance.duration_minutes)
-        serializer = self.get_serializer(instance)
-        return Response(serializer.data)
+        cache_key = f"tests_bank:reading:v{get_tests_bank_cache_version()}:{instance.slug}"
+        payload = cache.get(cache_key)
+        if payload is None:
+            payload = self.get_serializer(instance).data
+            cache.set(cache_key, payload, timeout=300)
+        return Response(payload)
 
 
 class ReadingRandomTestView(APIView):
@@ -364,6 +376,7 @@ class ReadingAIReviewView(APIView):
     """On-demand Gemini AI mistake analysis for a user-owned ReadingSubmission."""
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [AIMinuteThrottle, AIHourThrottle]
 
     def post(self, request, submission_id: int):
         submission = get_object_or_404(
@@ -479,8 +492,12 @@ class WritingTestDetailView(generics.RetrieveAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         _start_bank_timer("writing", request.user.id, instance.id, instance.duration_minutes)
-        serializer = self.get_serializer(instance)
-        return Response(serializer.data)
+        cache_key = f"tests_bank:writing:v{get_tests_bank_cache_version()}:{instance.slug}"
+        payload = cache.get(cache_key)
+        if payload is None:
+            payload = self.get_serializer(instance).data
+            cache.set(cache_key, payload, timeout=300)
+        return Response(payload)
 
 
 class WritingRandomTestView(APIView):
@@ -590,6 +607,7 @@ class WritingRetryAIView(APIView):
     """Retries Gemini AI evaluation for a user-owned WritingSubmission."""
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [AIMinuteThrottle, AIHourThrottle]
 
     def post(self, request, submission_id: int):
         submission = get_object_or_404(

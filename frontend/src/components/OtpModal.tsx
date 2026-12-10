@@ -18,7 +18,7 @@ export function OtpModal({
 }: {
   email: string;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (result?: { studentCode?: string; email?: string }) => void;
 }) {
   const { verifyOtp, resendOtp } = useAuth();
   const [digits, setDigits] = useState(["", "", "", ""]);
@@ -33,6 +33,12 @@ export function OtpModal({
   }, []);
 
   useEffect(() => {
+    if (!error) return;
+    const timer = window.setTimeout(() => setError(""), 4500);
+    return () => window.clearTimeout(timer);
+  }, [error]);
+
+  useEffect(() => {
     if (cooldown <= 0) return;
     const id = setInterval(() => setCooldown((c) => c - 1), 1000);
     return () => clearInterval(id);
@@ -42,8 +48,8 @@ export function OtpModal({
     setVerifying(true);
     setError("");
     try {
-      await verifyOtp(email, code);
-      onSuccess();
+      const res = await verifyOtp(email, code);
+      onSuccess({ studentCode: res?.student_code, email: res?.email || email });
     } catch {
       setError("Incorrect code — check your Gmail and try again");
       setShake(true);
@@ -104,7 +110,7 @@ export function OtpModal({
       aria-label="Verify Gmail 4-digit code"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-xs px-4"
     >
-      <div className="relative w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-xl sm:p-7">
+      <div className="animate-auth-swap-forward relative w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-xl sm:p-7">
         <button
           type="button"
           onClick={onClose}

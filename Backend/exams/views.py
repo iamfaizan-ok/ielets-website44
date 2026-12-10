@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 from evaluations.models import TestAttempt
 
 from .lessons import PROTECTED_LESSONS, PROTECTED_TEACHER_URLS
-from .models import IELTSTest, Question
+from .models import IELTSTest, Question, get_exams_cache_version
 from .serializers import IELTSTestSummarySerializer, IELTSTestTakeSerializer
 from .services import (
     ALLOWED_UPLOAD_MIME_EXT,
@@ -32,7 +32,16 @@ class ExamListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = IELTSTest.objects.filter(is_active=True)
+        qs = IELTSTest.objects.filter(is_active=True).only(
+            "id",
+            "title",
+            "module",
+            "book_series",
+            "category",
+            "duration_minutes",
+            "is_active",
+            "created_at",
+        )
         module = self.request.query_params.get("module")
         book = self.request.query_params.get("book")
         if module:
@@ -97,7 +106,7 @@ class NextUnattemptedExamView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        cache_key = f"exam_take_payload:{selected.id}"
+        cache_key = f"exam_take_payload:v{get_exams_cache_version()}:{selected.id}"
         payload = cache.get(cache_key)
         if payload is None:
             payload = IELTSTestTakeSerializer(selected).data

@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Avg
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
@@ -174,19 +175,23 @@ class SubmitWritingView(APIView):
             request.user, request, {"test_id": test.id, "module": "writing"}
         )
 
-        attempt = TestAttempt.objects.create(
-            user=request.user,
-            test=test,
-            module=IELTSTest.Module.WRITING,
-            status=TestAttempt.Status.PROCESSING,
-            user_answers={
-                "task1": serializer.validated_data["task1_response"],
-                "task2": serializer.validated_data["task2_response"],
-            },
-        )
-        task = process_writing_evaluation.delay(attempt.id, deducted)
-        attempt.task_id = str(task.id)
-        attempt.save(update_fields=["task_id"])
+        with transaction.atomic():
+            attempt = TestAttempt.objects.create(
+                user=request.user,
+                test=test,
+                module=IELTSTest.Module.WRITING,
+                status=TestAttempt.Status.PROCESSING,
+                user_answers={
+                    "task1": serializer.validated_data["task1_response"],
+                    "task2": serializer.validated_data["task2_response"],
+                },
+            )
+
+            def _queue_writing():
+                task = process_writing_evaluation.delay(attempt.id, deducted)
+                TestAttempt.objects.filter(pk=attempt.id).update(task_id=str(task.id))
+
+            transaction.on_commit(_queue_writing)
 
         log_user_activity(
             request.user,
@@ -195,6 +200,7 @@ class SubmitWritingView(APIView):
             {"attempt_id": attempt.id, "module": "writing", "task_id": attempt.task_id},
         )
 
+        attempt.refresh_from_db(fields=["task_id"])
         return Response(
             {
                 "attempt_id": attempt.id,
@@ -235,22 +241,27 @@ class SubmitSpeakingView(APIView):
 
         base = settings.R2_PUBLIC_BASE_URL.rstrip("/")
         audio_url = f"{base}/{audio_key}" if base else audio_key
-        attempt = TestAttempt.objects.create(
-            user=request.user,
-            test=test,
-            module=IELTSTest.Module.SPEAKING,
-            status=TestAttempt.Status.PROCESSING,
-            speaking_audio_url=audio_url,
-            user_answers={"audio_key": audio_key},
-        )
-        task = process_speaking_evaluation.delay(
-            attempt.id,
-            audio_key,
-            serializer.validated_data["mime_type"],
-            deducted,
-        )
-        attempt.task_id = str(task.id)
-        attempt.save(update_fields=["task_id"])
+        with transaction.atomic():
+            attempt = TestAttempt.objects.create(
+                user=request.user,
+                test=test,
+                module=IELTSTest.Module.SPEAKING,
+                status=TestAttempt.Status.PROCESSING,
+                speaking_audio_url=audio_url,
+                user_answers={"audio_key": audio_key},
+            )
+            mime_type = serializer.validated_data["mime_type"]
+
+            def _queue_speaking():
+                task = process_speaking_evaluation.delay(
+                    attempt.id,
+                    audio_key,
+                    mime_type,
+                    deducted,
+                )
+                TestAttempt.objects.filter(pk=attempt.id).update(task_id=str(task.id))
+
+            transaction.on_commit(_queue_speaking)
 
         log_user_activity(
             request.user,
@@ -259,6 +270,7 @@ class SubmitSpeakingView(APIView):
             {"attempt_id": attempt.id, "module": "speaking", "task_id": attempt.task_id},
         )
 
+        attempt.refresh_from_db(fields=["task_id"])
         return Response(
             {
                 "attempt_id": attempt.id,

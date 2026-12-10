@@ -16,4 +16,6 @@ urlpatterns = [
     path("api/exams/", include("exams.urls")),
     path("api/evaluations/", include("evaluations.urls")),
     path("api/tests/", include("tests_bank.urls")),
+    path("api/admin-bac/", include("admin_bac.urls")),
+    path("api/prime-hub/", include("prime_hub.urls")),
 ]

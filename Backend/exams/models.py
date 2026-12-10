@@ -1,6 +1,9 @@
 """Exams models: structured IELTS tests (PostgreSQL) + R2 media references."""
 
+from django.core.cache import cache
 from django.db import models
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
 
 
 class IELTSTest(models.Model):
@@ -59,3 +62,23 @@ class Question(models.Model):
 
     def __str__(self) -> str:
         return f"Q{self.order} ({self.question_type}) · Test {self.test_id}"
+
+
+EXAMS_CACHE_VERSION_KEY = "exams:cache_version"
+
+
+def get_exams_cache_version() -> int:
+    ver = cache.get(EXAMS_CACHE_VERSION_KEY)
+    if ver is None:
+        cache.set(EXAMS_CACHE_VERSION_KEY, 1, timeout=None)
+        return 1
+    return int(ver)
+
+
+@receiver([post_save, post_delete], sender=IELTSTest)
+@receiver([post_save, post_delete], sender=Question)
+def invalidate_exams_cache(**_kwargs) -> None:
+    try:
+        cache.incr(EXAMS_CACHE_VERSION_KEY)
+    except ValueError:
+        cache.set(EXAMS_CACHE_VERSION_KEY, 2, timeout=None)

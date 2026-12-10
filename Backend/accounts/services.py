@@ -1,9 +1,12 @@
 """Atomic eligibility, credit-locking, refund, Google user provisioning, and 4-digit Gmail OTP engine."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import logging
 import secrets
 import smtplib
+import sys
+import threading
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -11,7 +14,7 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import EmailMultiAlternatives
-from django.db import transaction
+from django.db import close_old_connections, transaction
 from django.db.models import F
 from django.utils import timezone
 from rest_framework import status
@@ -81,6 +84,10 @@ def get_or_create_google_user(id_info: dict) -> User:
     )
     user.set_unusable_password()
     user.save()
+    if user.email and user.student_code:
+        dispatch_email_async(
+            send_student_id_email, user.email, user.student_code, f"{first_name} {last_name}".strip()
+        )
     return user
 
 
@@ -141,7 +148,43 @@ class EmailNotConfiguredError(smtplib.SMTPException):
     """Raised when Gmail SMTP credentials are missing on the server."""
 
 
-def issue_and_send_email_otp(email: str) -> None:
+_EMAIL_EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="prime-email")
+_EMAIL_SEMAPHORE = threading.BoundedSemaphore(64)
+
+
+def dispatch_email_async(fn, *args, **kwargs) -> None:
+    """Runs SMTP dispatch in a bounded background executor (synchronous during tests)."""
+    if (
+        "test" in sys.argv
+        or settings.EMAIL_BACKEND == "django.core.mail.backends.locmem.EmailBackend"
+    ):
+        fn(*args, **kwargs)
+        return
+
+    if not _EMAIL_SEMAPHORE.acquire(blocking=False):
+        logger.warning("Email executor queue full; dropping non-critical background email.")
+        return
+
+    def _runner():
+        fn_name = getattr(fn, "__qualname__", repr(fn))
+        try:
+            result = fn(*args, **kwargs)
+            logger.info("Background email dispatch succeeded (%s -> %s).", fn_name, result)
+        except Exception as exc:
+            logger.exception(
+                "Background email dispatch failed (%s, %s: %s).",
+                fn_name,
+                type(exc).__name__,
+                exc,
+            )
+        finally:
+            close_old_connections()
+            _EMAIL_SEMAPHORE.release()
+
+    _EMAIL_EXECUTOR.submit(_runner)
+
+
+def issue_and_send_email_otp(email: str, full_name: str = "") -> None:
     """Generates a cryptographically secure 4-digit OTP, stores its hash, and emails it via SMTP."""
     if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
         not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
@@ -155,7 +198,7 @@ def issue_and_send_email_otp(email: str) -> None:
         email=email,
         defaults={
             "otp_hash": make_password(code),
-            "expires_at": timezone.now() + timedelta(minutes=5),
+            "expires_at": timezone.now() + timedelta(minutes=10),
             "attempts": 0,
         },
     )
@@ -168,21 +211,75 @@ def issue_and_send_email_otp(email: str) -> None:
             _mask_email(email),
         )
 
-    subject = "Your Bandora IELTS 4-Digit Verification Code"
+    display_name = full_name.strip() or "Student"
+    subject = "Verify Your Email — 4-Digit Verification Code"
     text_body = (
-        f"Your Bandora verification code is: {code}\n\n"
-        "This code expires in 5 minutes. If you did not request this, ignore this email."
+        f"Hello {display_name},\n\n"
+        "Your 4-Digit Email Verification Code is:\n\n"
+        f"[ {code} ]\n\n"
+        "Please enter this verification code on the website to verify your email address.\n"
+        "This code will expire in 10 minutes. Do not share this code with anyone.\n\n"
+        "Note: Once your email is verified, we will send your permanent 4-Digit Account ID to this email address for future logins."
     )
     html_body = (
-        "<div style='font-family:sans-serif;max-width:420px;margin:0 auto;padding:24px;"
+        "<div style='font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;"
         "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
-        "<h2 style='color:#113b30;margin:0 0 8px;'>Verify your Bandora account</h2>"
-        "<p style='color:#5e6b66;font-size:14px;margin:0 0 20px;'>"
-        "Enter this 4-digit code to unlock your IELTS practice tests and lessons:</p>"
-        f"<div style='font-size:32px;font-weight:700;letter-spacing:10px;color:#113b30;"
+        "<h2 style='color:#991623;margin:0 0 8px;'>Verify Your Email</h2>"
+        f"<p style='color:#334155;font-size:14px;margin:0 0 14px;'>Hello {display_name},</p>"
+        "<p style='color:#334155;font-size:14px;margin:0 0 16px;'>"
+        "Your 4-Digit Email Verification Code is:</p>"
+        f"<div style='font-size:32px;font-weight:700;letter-spacing:10px;color:#991623;"
         f"background:#ffffff;border:1px solid #e6e1d6;border-radius:12px;padding:14px;"
-        f"text-align:center;'>{code}</div>"
-        "<p style='color:#5e6b66;font-size:12px;margin:16px 0 0;'>Expires in 5 minutes.</p>"
+        f"text-align:center;'>[ {code} ]</div>"
+        "<p style='color:#475569;font-size:13px;margin:16px 0 8px;'>"
+        "Please enter this verification code on the website to verify your email address. "
+        "This code will expire in 10 minutes. Do not share this code with anyone.</p>"
+        "<p style='color:#64748b;font-size:12px;margin:8px 0 0;'>"
+        "Note: Once your email is verified, we will send your permanent 4-Digit Account ID to this email address for future logins.</p>"
+        "</div>"
+    )
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[email],
+    )
+    msg.attach_alternative(html_body, "text/html")
+    dispatch_email_async(msg.send, fail_silently=False)
+
+
+def send_student_id_email(email: str, student_code: str, full_name: str = "") -> bool:
+    """Emails the newly verified user's permanent 4-digit Account ID."""
+    if not email or not student_code:
+        logger.error("Cannot send Account ID email: missing email or student_code.")
+        return False
+    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
+        not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
+    ):
+        logger.error("Cannot send Account ID email to %s: SMTP credentials missing.", _mask_email(email))
+        return False
+
+    display_name = full_name.strip() or "Student"
+    subject = "Email Verified — Your Permanent 4-Digit Account ID"
+    text_body = (
+        f"Hello {display_name},\n\n"
+        "Your email address has been successfully verified!\n\n"
+        "Your Permanent 4-Digit Account ID is:\n\n"
+        f"[ {student_code} ]\n\n"
+        "Important: Keep this 4-Digit Account ID safe. You will use this 4-Digit ID along with your password to log in to your account and reset your password in the future."
+    )
+    html_body = (
+        "<div style='font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;"
+        "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
+        "<h2 style='color:#991623;margin:0 0 8px;'>Email Verified — Your Permanent 4-Digit Account ID</h2>"
+        f"<p style='color:#334155;font-size:14px;margin:0 0 12px;'>Hello {display_name},</p>"
+        "<p style='color:#334155;font-size:14px;margin:0 0 16px;'>"
+        "Your email address has been successfully verified! Your Permanent 4-Digit Account ID is:</p>"
+        f"<div style='font-size:32px;font-weight:700;letter-spacing:10px;color:#991623;"
+        f"background:#ffffff;border:1px solid #e6e1d6;border-radius:12px;padding:14px;"
+        f"text-align:center;'>[ {student_code} ]</div>"
+        "<p style='color:#475569;font-size:13px;margin:16px 0 0;'>"
+        "<strong>Important:</strong> Keep this 4-Digit Account ID safe. You will use this 4-Digit ID along with your password to log in to your account and reset your password in the future.</p>"
         "</div>"
     )
     msg = EmailMultiAlternatives(
@@ -193,3 +290,5 @@ def issue_and_send_email_otp(email: str) -> None:
     )
     msg.attach_alternative(html_body, "text/html")
     msg.send(fail_silently=False)
+    logger.info("Dispatched Permanent 4-Digit Account ID email to %s", _mask_email(email))
+    return True

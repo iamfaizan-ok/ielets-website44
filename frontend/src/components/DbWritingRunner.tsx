@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -247,7 +247,8 @@ export function DbWritingRunner({ slug }: { slug: string }) {
 
   const [task1Text, setTask1Text] = useState("");
   const [task2Text, setTask2Text] = useState("");
-  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
+  const secondsLeftRef = useRef(60 * 60);
+  const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [retryingAI, setRetryingAI] = useState(false);
   useGlobalLoading("writing-runner", loading || submitting || retryingAI);
@@ -267,7 +268,8 @@ export function DbWritingRunner({ slug }: { slug: string }) {
       .then((data) => {
         if (!active) return;
         setTest(data);
-        setSecondsLeft((data.duration_minutes || 60) * 60);
+        secondsLeftRef.current = (data.duration_minutes || 60) * 60;
+        setElapsedMinutes(0);
         try {
           const saved = localStorage.getItem(draftKey);
           if (saved) {
@@ -308,8 +310,11 @@ export function DbWritingRunner({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (loading || !test || result) return;
+    const totalSeconds = (test.duration_minutes || 60) * 60;
     const id = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      secondsLeftRef.current = secondsLeftRef.current > 0 ? secondsLeftRef.current - 1 : 0;
+      const mins = Math.floor(Math.max(0, totalSeconds - secondsLeftRef.current) / 60);
+      setElapsedMinutes((prev) => (prev === mins ? prev : mins));
     }, 1000);
     return () => clearInterval(id);
   }, [loading, test, result]);
@@ -331,7 +336,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
     setSubmitting(true);
     try {
       const totalSeconds = (test.duration_minutes || 60) * 60;
-      const spent = Math.max(0, totalSeconds - secondsLeft);
+      const spent = Math.max(0, totalSeconds - secondsLeftRef.current);
       const res = await submitWritingTest(test.slug, {
         task1_response: task1Text,
         task2_response: task2Text,
@@ -592,7 +597,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
           <WritingLiveProgress
             task1Text={task1Text}
             task2Text={task2Text}
-            secondsElapsed={Math.max(0, (test.duration_minutes || 60) * 60 - secondsLeft)}
+            secondsElapsed={elapsedMinutes * 60}
           />
         )}
       </div>

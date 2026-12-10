@@ -8,6 +8,7 @@ import { BrandLogo } from "./Navbar";
 const CTA_PERKS = ["Free modules", "Daily challenges", "Progress tracking"];
 
 export function CtaFooter() {
+  const { openAuthModal } = useAuth();
   return (
     <>
       <section id="get-started" className="site-container pb-16 sm:px-6 lg:px-10 xl:px-12">
@@ -35,13 +36,14 @@ export function CtaFooter() {
           </div>
 
           <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
-            <Link
-              href="/signup"
+            <button
+              type="button"
+              onClick={() => openAuthModal("signup")}
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-forest shadow-sm transition-colors hover:bg-slate-100"
             >
               Create free account
               <ArrowRight className="h-4 w-4" />
-            </Link>
+            </button>
             <span className="text-xs text-slate-300">
               Free forever plan. Upgrade anytime.
             </span>

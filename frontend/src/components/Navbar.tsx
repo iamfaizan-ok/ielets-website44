@@ -88,7 +88,7 @@ const WRITING_EXAM_SECONDS = 60 * 60;
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, openAuthModal } = useAuth();
   const isDashboard = pathname?.startsWith("/dashboard");
   const isTestTaking = Boolean(
     pathname?.startsWith("/practice/writing/") ||
@@ -115,7 +115,7 @@ export function Navbar() {
   async function handleLogout() {
     await logout();
     setOpen(false);
-    router.push("/");
+    router.replace("/");
   }
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -288,9 +288,12 @@ export function Navbar() {
                       <p className="truncate text-sm font-bold text-ink">
                         {accountName}
                       </p>
-                      {user?.email && (
-                        <p className="truncate text-xs text-muted">
-                          {user.email}
+                      {user?.student_code && (
+                        <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-forest/20 bg-cream-dark px-2.5 py-1 text-xs font-semibold text-ink">
+                          <span className="font-medium text-muted">Your ID:</span>
+                          <span className="font-mono text-sm font-extrabold tracking-wider text-forest">
+                            #{user.student_code}
+                          </span>
                         </p>
                       )}
                     </div>
@@ -379,12 +382,13 @@ export function Navbar() {
               )}
             </div>
           ) : (
-            <Link
-              href="/login"
+            <button
+              type="button"
+              onClick={() => openAuthModal("login")}
               className="whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
-            </Link>
+            </button>
           )}
         </div>
 
@@ -534,13 +538,16 @@ export function Navbar() {
                   Log out
                 </button>
               ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="text-sm font-medium text-ink py-1.5"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    openAuthModal("login");
+                  }}
+                  className="text-left text-sm font-medium text-ink py-1.5"
                 >
                   Login Free
-                </Link>
+                </button>
               )}
             </div>
           </nav>

@@ -137,14 +137,15 @@ class IELTSHighConcurrencySecurityTests(APITestCase):
         self.client.force_authenticate(user=self.user_a)
 
         with patch("evaluations.views.process_writing_evaluation.delay") as mock_delay:
-            res = self.client.post(
-                reverse("evaluations:submit-writing"),
-                {
-                    "test_id": self.writing_test.id,
-                    "task2_response": "Public libraries remain vital community hubs in digital cities.",
-                },
-                format="json",
-            )
+            with self.captureOnCommitCallbacks(execute=True):
+                res = self.client.post(
+                    reverse("evaluations:submit-writing"),
+                    {
+                        "test_id": self.writing_test.id,
+                        "task2_response": "Public libraries remain vital community hubs in digital cities.",
+                    },
+                    format="json",
+                )
             self.assertEqual(res.status_code, status.HTTP_202_ACCEPTED)
             self.assertEqual(res.data["status"], TestAttempt.Status.PROCESSING)
             attempt_id = res.data["attempt_id"]
@@ -206,7 +207,7 @@ class IELTSHighConcurrencySecurityTests(APITestCase):
         self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(bad_res.data["valid"])
 
-        # Valid 4-digit OTP issues JWT tokens & verifies user
+        # Valid 4-digit OTP verifies user, emails 4-digit ID, and requires explicit login
         ok_res = self.client.post(
             reverse("accounts:verify-otp"),
             {"email": "otp_user@gmail.com", "otp": real_otp},
@@ -214,7 +215,7 @@ class IELTSHighConcurrencySecurityTests(APITestCase):
         )
         self.assertEqual(ok_res.status_code, status.HTTP_200_OK)
         self.assertTrue(ok_res.data["valid"])
-        self.assertIn("access", ok_res.data)
+        self.assertTrue(ok_res.data["requires_login"])
         self.assertTrue(User.objects.get(email="otp_user@gmail.com").is_verified)
 
     @override_settings(
@@ -302,6 +303,7 @@ class IELTSHighConcurrencySecurityTests(APITestCase):
                 reverse("accounts:password-reset-confirm"),
                 {
                     "email": "a@example.com",
+                    "student_code": self.user_a.student_code,
                     "otp": reset_otp,
                     "password": "NewStrongPass456!",
                     "confirm_password": "NewStrongPass456!",

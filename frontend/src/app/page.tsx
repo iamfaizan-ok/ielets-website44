@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/Navbar";
+import { RedirectAuthenticatedToDashboard } from "@/context/AuthContext";
 import { Hero } from "@/components/Hero";
 import { ModulesSection } from "@/components/ModulesSection";
 import { PracticeSection } from "@/components/PracticeSection";
@@ -10,6 +11,7 @@ import { CtaFooter } from "@/components/CtaFooter";
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <RedirectAuthenticatedToDashboard />
       <Navbar />
       <main className="flex-1">
         <Hero />

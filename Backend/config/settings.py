@@ -48,6 +48,11 @@ INSTALLED_APPS = [
     "exams",
     "evaluations",
     "tests_bank",
+    "admin_bac",
+    "admin_bac.all_students",
+    "admin_bac.finance",
+    "admin_bac.attendance",
+    "prime_hub",
 ]
 
 MIDDLEWARE = [
@@ -81,13 +86,14 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Database: DATABASE_URL (cloud/PgBouncer) -> PostgreSQL env vars -> SQLite fallback
+DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "60"))
 DATABASE_URL = os.getenv("DATABASE_URL")
 DB_NAME = os.getenv("DB_NAME")
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=DB_CONN_MAX_AGE,
             ssl_require=True,
         )
     }
@@ -101,7 +107,7 @@ elif DB_NAME:
             "PASSWORD": os.getenv("DB_PASSWORD", ""),
             "HOST": os.getenv("DB_HOST", "localhost"),
             "PORT": os.getenv("DB_PORT", "5432"),
-            "CONN_MAX_AGE": 600,
+            "CONN_MAX_AGE": DB_CONN_MAX_AGE,
             "DISABLE_SERVER_SIDE_CURSORS": os.getenv("DB_POOLED", "False").lower()
             in ("1", "true", "yes"),
         }
@@ -178,7 +184,7 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_THROTTLE_RATES": {
         "anon": "30/minute",
-        "user": "60/minute",
+        "user": "120/minute",
         "auth_burst": "10/minute",
         "ai_eval_min": "5/minute",
         "ai_eval_hour": "30/hour",
@@ -206,6 +212,19 @@ CSRF_TRUSTED_ORIGINS = _split_env(
     "CSRF_TRUSTED_ORIGINS",
     "https://ielets-website44.vercel.app",
 )
+if DEBUG:
+    for _dev_origin in (
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    ):
+        if _dev_origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(_dev_origin)
+        if _dev_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_dev_origin)
 
 # Security Hardening
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -249,11 +268,13 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_TIMEOUT = 15
+EMAIL_TIMEOUT = 10
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").replace(" ", "").strip()
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "").strip() or (
-    f"Bandora IELTS <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Bandora IELTS <noreply@bandora.local>"
+DEFAULT_FROM_EMAIL = (
+    os.getenv("DEFAULT_FROM_EMAIL", "").strip()
+    or EMAIL_HOST_USER
+    or "noreply@bandora.local"
 )
 
 # Google OAuth 2.0 (server-side verification; never expose secret to frontend)
@@ -264,3 +285,30 @@ GOOGLE_OAUTH_REDIRECT_URI = os.getenv(
     "GOOGLE_OAUTH_REDIRECT_URI",
     "https://ielets-website44.vercel.app/auth/google/callback",
 )
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "accounts": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "prime_hub": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "django.core.mail": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}

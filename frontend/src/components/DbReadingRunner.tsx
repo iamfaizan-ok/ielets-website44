@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -44,7 +44,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
 
   const [activePassageIdx, setActivePassageIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
+  const secondsLeftRef = useRef(60 * 60);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -64,7 +64,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
       .then((data) => {
         if (!active) return;
         setTest(data);
-        setSecondsLeft((data.duration_minutes || 60) * 60);
+        secondsLeftRef.current = (data.duration_minutes || 60) * 60;
         try {
           const saved = localStorage.getItem(draftKey);
           if (saved) setAnswers(JSON.parse(saved) as Record<string, string>);
@@ -99,7 +99,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
   useEffect(() => {
     if (loading || !test || result) return;
     const id = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      secondsLeftRef.current = secondsLeftRef.current > 0 ? secondsLeftRef.current - 1 : 0;
     }, 1000);
     return () => clearInterval(id);
   }, [loading, test, result]);
@@ -110,7 +110,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
     setSubmitting(true);
     try {
       const totalSeconds = (test.duration_minutes || 60) * 60;
-      const spent = Math.max(0, totalSeconds - secondsLeft);
+      const spent = Math.max(0, totalSeconds - secondsLeftRef.current);
       const res = await submitReadingTest(test.slug, {
         answers,
         time_spent_seconds: spent,
