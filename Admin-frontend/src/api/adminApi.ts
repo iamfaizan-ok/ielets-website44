@@ -278,3 +278,27 @@ export interface StudentStatusDetail {
 export function fetchStudentStatus(id: number): Promise<StudentStatusDetail> {
   return apiRequest<StudentStatusDetail>(`/all-students/${id}/status/`);
 }
+
+export interface AttendanceTimeSlot {
+  start: string;
+  end: string;
+}
+
+export interface AttendanceSettings {
+  open_windows: AttendanceTimeSlot[];
+  message_delay_minutes: number;
+  updated_at?: string;
+}
+
+export function fetchAttendanceSettings(): Promise<AttendanceSettings> {
+  return apiRequest<AttendanceSettings>("/attendance/settings/");
+}
+
+export function saveAttendanceSettings(
+  payload: AttendanceSettings,
+): Promise<AttendanceSettings> {
+  return apiRequest<AttendanceSettings>("/attendance/settings/", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}

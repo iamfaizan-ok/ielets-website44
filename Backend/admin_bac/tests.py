@@ -289,3 +289,54 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(del_res.status_code, 204)
             self.assertFalse(User.objects.filter(pk=second.id).exists())
             self.assertFalse(EmailOTP.objects.filter(email="deleteme@example.com").exists())
+
+    def test_attendance_settings_requires_admin_and_persists_slots_and_delay(self):
+        self.assertEqual(self.client.get("/api/admin-bac/attendance/settings/").status_code, 401)
+        self.client.force_authenticate(user=self.non_staff)
+        self.assertEqual(self.client.get("/api/admin-bac/attendance/settings/").status_code, 403)
+        self.client.force_authenticate(user=None)
+
+        self._auth_admin()
+        get_res = self.client.get("/api/admin-bac/attendance/settings/")
+        self.assertEqual(get_res.status_code, 200)
+        self.assertEqual(get_res.data["message_delay_minutes"], 30)
+
+        bad_slot = self.client.put(
+            "/api/admin-bac/attendance/settings/",
+            {
+                "open_windows": [{"start": "18:00", "end": "09:00"}],
+                "message_delay_minutes": 40,
+            },
+            format="json",
+        )
+        self.assertEqual(bad_slot.status_code, 400)
+
+        ok_save = self.client.put(
+            "/api/admin-bac/attendance/settings/",
+            {
+                "open_windows": [
+                    {"start": "08:00", "end": "12:00"},
+                    {"start": "14:00", "end": "18:30"},
+                ],
+                "message_delay_minutes": 60,
+            },
+            format="json",
+        )
+        self.assertEqual(ok_save.status_code, 200)
+        self.assertEqual(len(ok_save.data["open_windows"]), 2)
+        self.assertEqual(ok_save.data["message_delay_minutes"], 60)
+
+        # Verify attendance toggle enforces configured open_windows
+        from unittest.mock import patch
+        from datetime import datetime, timezone as dt_tz
+        from admin_bac.all_students.models import AdminStudent
+
+        st = AdminStudent.objects.create(name="Window Test", student_id="9988")
+        # 10:00 (inside 08:00-12:00) -> allowed
+        with patch("admin_bac.attendance.models.timezone.localtime", return_value=datetime(2026, 12, 11, 10, 0, tzinfo=dt_tz.utc)):
+            open_res = self.client.post("/api/admin-bac/attendance/toggle/", {"student_id": st.id, "day_index": 3}, format="json")
+            self.assertEqual(open_res.status_code, 200)
+        # 13:00 (between 12:00 and 14:00) -> closed (400)
+        with patch("admin_bac.attendance.models.timezone.localtime", return_value=datetime(2026, 12, 11, 13, 0, tzinfo=dt_tz.utc)):
+            closed_res = self.client.post("/api/admin-bac/attendance/toggle/", {"student_id": st.id, "day_index": 3}, format="json")
+            self.assertEqual(closed_res.status_code, 400)
