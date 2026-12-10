@@ -84,9 +84,9 @@ export function DashboardHero() {
               {academicOpen && (
                 <div className="mt-2.5 space-y-1.5 rounded-2xl border border-border bg-surface p-2 shadow-md">
                   {[
-                    { label: "Student Mocktest-progress", href: "/performance" },
-                    { label: "Student Finance", href: "#history-analytics" },
-                    { label: "Student Attendance", href: "#modules" },
+                    { label: "Student Mocktest-progress", href: "/student-academic?tab=mock-test" },
+                    { label: "Student Finance", href: "/student-academic?tab=finance" },
+                    { label: "Student Attendance", href: "/student-academic?tab=attendance" },
                   ].map((item) => (
                     <Link
                       key={item.label}

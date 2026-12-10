@@ -15,6 +15,7 @@ from .views import (
     ProfileView,
     ResendOTPView,
     SignupView,
+    StudentAcademicView,
     ThrottledTokenRefreshView,
     VerifyOTPView,
 )
@@ -35,6 +36,7 @@ urlpatterns = [
     path("google/callback/", GoogleAuthCallbackView.as_view(), name="google-callback"),
     path("token/refresh/", ThrottledTokenRefreshView.as_view(), name="token-refresh"),
     path("me/", ProfileView.as_view(), name="profile"),
+    path("student-academic/", StudentAcademicView.as_view(), name="student-academic"),
     path("activity/", ActivityLogListView.as_view(), name="activity"),
     path(
         "admin/reset-session/<int:user_id>/",

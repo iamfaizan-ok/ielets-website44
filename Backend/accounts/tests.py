@@ -374,3 +374,70 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         self.assertEqual(email2.subject, "Your Prime IELTS Account ID")
         self.assertIn(f"Your 4-digit Account ID is: {user.student_code}", email2.body)
         self.assertNotIn("StrongPassword123!", email2.body)
+
+
+class StudentAcademicSelfReportTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.student1 = User.objects.create_user(
+            username="acad_s1",
+            email="s1@example.com",
+            password="StrongPassword123!",
+            first_name="Ali",
+            last_name="Raza",
+            is_verified=True,
+            is_approved=True,
+        )
+        self.student2 = User.objects.create_user(
+            username="acad_s2",
+            email="s2@example.com",
+            password="StrongPassword123!",
+            first_name="Sara",
+            last_name="Khan",
+            is_verified=True,
+            is_approved=True,
+        )
+
+    def test_unauthenticated_blocked_and_student_only_sees_own_finance_and_attendance(self):
+        from datetime import date
+        from admin_bac.all_students.models import AdminStudent
+        from admin_bac.attendance.models import AttendanceRecord
+        from admin_bac.finance.models import FeePayment
+
+        self.assertEqual(self.client.get("/api/accounts/student-academic/").status_code, 401)
+
+        enroll1 = AdminStudent.objects.create(
+            name="Ali Raza",
+            student_id=self.student1.student_code,
+            course="IELTS",
+            standard_fee=60000,
+            start_date=date(2026, 12, 11),
+        )
+        FeePayment.objects.create(student=enroll1, amount=25000, note="1st installment")
+        AttendanceRecord.objects.create(student=enroll1, date=date(2026, 12, 10), is_present=True)
+        AttendanceRecord.objects.create(student=enroll1, date=date(2026, 12, 11), is_present=False)
+
+        enroll2 = AdminStudent.objects.create(
+            name="Sara Khan",
+            student_id=self.student2.student_code,
+            course="PTE",
+            standard_fee=45000,
+        )
+        FeePayment.objects.create(student=enroll2, amount=45000, note="Full")
+
+        # Authenticate as student1 and attempt ?student_id override -> must still only return student1
+        self.client.force_authenticate(user=self.student1)
+        res = self.client.get(
+            f"/api/accounts/student-academic/?student_id={self.student2.student_code}"
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data["student"]["student_code"], self.student1.student_code)
+        self.assertEqual(res.data["finance"]["total_fee"], 60000)
+        self.assertEqual(res.data["finance"]["paid_amount"], 25000)
+        self.assertEqual(res.data["finance"]["remaining_balance"], 35000)
+        self.assertEqual(res.data["finance"]["payment_status"], "Partial")
+        self.assertEqual(res.data["finance"]["course"], "IELTS")
+        self.assertEqual(res.data["attendance"]["total_sessions"], 2)
+        self.assertEqual(res.data["attendance"]["present_count"], 1)
+        self.assertEqual(res.data["attendance"]["absent_count"], 1)
+        self.assertEqual(res.data["attendance"]["attendance_percentage"], 50)

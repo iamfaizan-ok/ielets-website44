@@ -343,9 +343,9 @@ export function Navbar() {
                     {academicOpen && (
                       <div className="mt-1.5 space-y-1 rounded-xl border border-border bg-cream/60 p-1.5">
                         {[
-                          { label: "Student Mocktest-progress", href: "/performance" },
-                          { label: "Student Finance", href: "/dashboard" },
-                          { label: "Student Attendance", href: "/dashboard" },
+                          { label: "Student Mocktest-progress", href: "/student-academic?tab=mock-test" },
+                          { label: "Student Finance", href: "/student-academic?tab=finance" },
+                          { label: "Student Attendance", href: "/student-academic?tab=attendance" },
                         ].map((item) => (
                           <Link
                             key={item.label}

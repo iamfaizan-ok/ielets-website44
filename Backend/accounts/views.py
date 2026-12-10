@@ -760,6 +760,108 @@ class ActivityLogListView(generics.ListAPIView):
         return UserActivityLog.objects.filter(user=self.request.user)
 
 
+class StudentAcademicView(APIView):
+    """Authenticated student's own Finance & Attendance report (strictly scoped to request.user)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from admin_bac.all_students.models import AdminStudent
+        from admin_bac.attendance.models import AttendanceRecord
+        from admin_bac.finance.models import FeePayment
+
+        user = request.user
+        full_name = f"{user.first_name} {user.last_name}".strip() or user.username
+
+        admin_student = None
+        if getattr(user, "student_code", None):
+            admin_student = AdminStudent.objects.filter(student_id=user.student_code).first()
+
+        if admin_student is None:
+            finance_payload = {
+                "total_fee": 0,
+                "paid_amount": 0,
+                "remaining_balance": 0,
+                "payment_status": "Pending",
+                "course": None,
+                "start_date": None,
+                "payments": [],
+            }
+            attendance_payload = {
+                "total_sessions": 0,
+                "present_count": 0,
+                "absent_count": 0,
+                "attendance_percentage": 0,
+                "history": [],
+            }
+        else:
+            payments_qs = FeePayment.objects.filter(student=admin_student).order_by("-paid_at", "-id")
+            payments_list = [
+                {
+                    "id": p.id,
+                    "amount": p.amount,
+                    "note": p.note,
+                    "paid_at": p.paid_at.isoformat(),
+                }
+                for p in payments_qs
+            ]
+            total_fee = int(admin_student.standard_fee)
+            paid_amount = sum(p["amount"] for p in payments_list)
+            remaining_balance = max(0, total_fee - paid_amount)
+            payment_status = (
+                "Paid"
+                if paid_amount >= total_fee and total_fee > 0
+                else ("Partial" if paid_amount > 0 else "Pending")
+            )
+            finance_payload = {
+                "total_fee": total_fee,
+                "paid_amount": paid_amount,
+                "remaining_balance": remaining_balance,
+                "payment_status": payment_status,
+                "course": admin_student.course,
+                "start_date": (
+                    admin_student.start_date.isoformat() if admin_student.start_date else None
+                ),
+                "payments": payments_list,
+            }
+
+            records = list(
+                AttendanceRecord.objects.filter(student=admin_student).order_by("-date")
+            )
+            total_sessions = len(records)
+            present_count = sum(1 for r in records if r.is_present)
+            absent_count = total_sessions - present_count
+            attendance_percentage = (
+                round((present_count / total_sessions) * 100) if total_sessions > 0 else 0
+            )
+            attendance_payload = {
+                "total_sessions": total_sessions,
+                "present_count": present_count,
+                "absent_count": absent_count,
+                "attendance_percentage": attendance_percentage,
+                "history": [
+                    {
+                        "date": r.date.isoformat(),
+                        "is_present": r.is_present,
+                        "status": "Present" if r.is_present else "Absent",
+                    }
+                    for r in records[:30]
+                ],
+            }
+
+        return Response(
+            {
+                "student": {
+                    "name": admin_student.name if admin_student else full_name,
+                    "student_code": user.student_code or "",
+                    "email": user.email,
+                },
+                "finance": finance_payload,
+                "attendance": attendance_payload,
+            }
+        )
+
+
 __all__ = [
     "SignupView",
     "VerifyOTPView",
@@ -776,4 +878,5 @@ __all__ = [
     "AdminResetSessionView",
     "ProfileView",
     "ActivityLogListView",
+    "StudentAcademicView",
 ]
