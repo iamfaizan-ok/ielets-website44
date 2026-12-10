@@ -9,11 +9,11 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
-  GraduationCap,
   Sparkles,
   Wallet,
   XCircle,
 } from "lucide-react";
+import { BrandLogo } from "@/components/Navbar";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/apiClient";
 
@@ -145,60 +145,60 @@ function StudentAcademicContent() {
         : "border-rose-200 bg-rose-50 text-[#c41e2e]";
 
   return (
-    <main className="min-h-screen bg-cream py-8 sm:py-10">
-      <div className="site-container space-y-6">
-        {/* Top Back + Title + 3 Tab Switcher Buttons */}
-        <section className="rounded-3xl border border-border bg-surface p-6 shadow-xs sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:text-amber"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Dashboard
-              </Link>
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-forest">
-                  <GraduationCap className="h-5 w-5" />
-                </span>
-                <div>
-                  <h1 className="font-serif text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    Student Academic Report
-                  </h1>
-                  <p className="text-xs text-muted">
-                    {report?.student.name || user.first_name || user.username}
-                    {(report?.student.student_code || user.student_code) && (
-                      <span className="ml-2 rounded-md bg-rose-50 px-2 py-0.5 font-mono font-bold text-forest">
-                        #{report?.student.student_code || user.student_code}
-                      </span>
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
+    <main className="min-h-screen bg-cream pb-10">
+      {/* Dedicated Header: Logo/Name Left, 3 Academic Tab Buttons Right */}
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-md">
+        <div className="site-container flex flex-wrap items-center justify-between gap-4 py-3.5">
+          <BrandLogo href="/dashboard" />
 
-            <div className="flex flex-wrap items-center gap-2">
-              {tabs.map(({ id, label, icon: Icon }) => {
-                const active = activeTab === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => selectTab(id)}
-                    aria-pressed={active}
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
-                      active
-                        ? "bg-forest text-white shadow-xs"
-                        : "border border-border bg-cream/70 text-ink hover:bg-cream-dark hover:text-forest"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+          <nav aria-label="Student Academic Sections" className="flex flex-wrap items-center gap-2">
+            {tabs.map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => selectTab(id)}
+                  aria-pressed={active}
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
+                    active
+                      ? "bg-forest text-white shadow-xs"
+                      : "border border-border bg-cream/70 text-ink hover:bg-cream-dark hover:text-forest"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <div className="site-container space-y-6 pt-6 sm:pt-8">
+        {/* Centered Student Academic Report Title & Student Name + ID */}
+        <section className="relative rounded-3xl border border-border bg-surface px-6 py-6 text-center shadow-xs sm:px-8 sm:py-7">
+          <div className="mb-3 flex justify-center sm:mb-0 sm:justify-start">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-cream/70 px-3 py-1 text-xs font-semibold text-forest transition-colors hover:bg-cream-dark hover:text-amber sm:absolute sm:left-6 sm:top-6"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Dashboard
+            </Link>
+          </div>
+          <h1 className="font-serif text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            Student Academic Report
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-muted">
+            <span className="uppercase tracking-wide text-ink">
+              {report?.student.name || user.first_name || user.username}
+            </span>
+            {(report?.student.student_code || user.student_code) && (
+              <span className="rounded-md bg-rose-50 px-2.5 py-0.5 font-mono text-xs font-bold text-forest">
+                #{report?.student.student_code || user.student_code}
+              </span>
+            )}
           </div>
         </section>
 
