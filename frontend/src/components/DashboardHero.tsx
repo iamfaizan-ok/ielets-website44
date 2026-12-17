@@ -15,7 +15,7 @@ function IeltsDashboardIllustration() {
         width={980}
         height={576}
         priority
-        className="h-auto w-full mix-blend-multiply"
+        className="h-auto w-full select-none mix-blend-multiply brightness-[1.04] contrast-[1.06]"
       />
     </div>
   );
