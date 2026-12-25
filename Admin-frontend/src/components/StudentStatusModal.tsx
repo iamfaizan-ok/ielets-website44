@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   Calendar,
@@ -195,7 +196,7 @@ export function StudentStatusModal({
     .slice(0, 2)
     .toUpperCase();
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -209,7 +210,7 @@ export function StudentStatusModal({
         onClick={(e) => e.stopPropagation()}
         className={`${
           closing ? "animate-admin-modal-exit" : "animate-admin-page-swap"
-        } w-full max-w-4xl overflow-hidden rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl`}
+        } max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl`}
       >
         {/* Student Header & Login Info */}
         <div className="border-b border-slate-200/80 bg-white px-6 py-5 sm:px-7">
@@ -629,7 +630,8 @@ export function StudentStatusModal({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
