@@ -30,6 +30,19 @@ export function StudentsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<AdminStudent | null>(null);
   const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminStudent | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDeleteStudent() {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteStudent(deleteTarget.id);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const query = search.trim().toLowerCase();
   const filtered = students.filter((s) => {
@@ -172,7 +185,7 @@ export function StudentsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => deleteStudent(student.id)}
+                          onClick={() => setDeleteTarget(student)}
                           aria-label={`Delete ${student.name}`}
                           title="Delete student"
                           className="rounded-full p-2 text-rose-500 transition-colors hover:bg-rose-50"
@@ -213,6 +226,50 @@ export function StudentsPage() {
           student={statusStudent}
           onClose={() => setStatusStudent(null)}
         />
+      )}
+
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-delete-student-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+        >
+          <div className="animate-admin-page-swap w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <h2
+              id="confirm-delete-student-title"
+              className="font-serif text-lg font-bold text-slate-900"
+            >
+              Delete Permanently?
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Delete{" "}
+              <span className="font-semibold text-slate-900">{deleteTarget.name}</span>{" "}
+              <span className="font-mono text-xs text-slate-500">
+                (#{deleteTarget.studentId})
+              </span>{" "}
+              permanently from the database?
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmDeleteStudent()}
+                disabled={deleting}
+                className="rounded-xl bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deleting ? "Deleting..." : "Yes"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
