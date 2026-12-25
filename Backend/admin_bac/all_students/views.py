@@ -566,20 +566,33 @@ class AlumniExportView(APIView):
 
         _base, filtered_qs, date_basis, year_val, month_vals = _filter_alumni_queryset(request)
         students = list(filtered_qs.order_by("-graduated_at", "-id"))
+
+        emails = [s.linked_user_email.lower() for s in students if s.linked_user_email]
+        score_by_email: dict[str, str] = {}
+        if emails:
+            for row in (
+                TestAttempt.objects.filter(
+                    user__email__in=emails,
+                    status=TestAttempt.Status.COMPLETED,
+                )
+                .values("user__email")
+                .annotate(avg=Avg("band_score"))
+            ):
+                if row["avg"] is not None:
+                    score_by_email[row["user__email"].lower()] = f"{float(row['avg']):.1f}"
+
         headers = [
             "Archived ID",
             "Name",
             "Course",
             "Enrolled Date",
             "Graduated Date",
-            "Fee Paid (PKR)",
-            "Fee Status",
+            "Score",
             "Notes",
         ]
         rows: list[list[object]] = []
         for s in students:
-            paid = int(getattr(s, "paid_total", 0) or 0)
-            fee_status = "Paid" if paid >= s.standard_fee else ("Partial" if paid > 0 else "Pending")
+            score_label = score_by_email.get((s.linked_user_email or "").lower(), "—")
             rows.append(
                 [
                     f"#{s.display_student_id}" if s.display_student_id else "—",
@@ -587,8 +600,7 @@ class AlumniExportView(APIView):
                     s.course,
                     s.enrolled_at.isoformat() if s.enrolled_at else "—",
                     s.graduated_at.isoformat() if s.graduated_at else "—",
-                    paid,
-                    fee_status,
+                    score_label,
                     s.graduation_notes or "",
                 ]
             )
@@ -609,7 +621,7 @@ class AlumniExportView(APIView):
             return resp
 
         pdf_lines = [
-            f"{'ID':<8} {'Name':<24} {'Course':<18} {'Enrolled':<12} {'Graduated':<12} {'Paid':>9}",
+            f"{'ID':<8} {'Name':<24} {'Course':<18} {'Enrolled':<12} {'Graduated':<12} {'Score':>9}",
             "-" * 88,
         ]
         for row in rows:
