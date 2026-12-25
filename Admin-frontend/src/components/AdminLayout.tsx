@@ -10,7 +10,6 @@ import {
   LogOut,
   Mail,
   Menu,
-  ShieldCheck,
   UserCheck,
   Users,
   Wallet,
@@ -287,15 +286,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 truncate rounded-full bg-rose-50 px-3 py-1.5 text-xs font-bold tracking-wide text-[#c41e2e] ring-1 ring-[#c41e2e]/15 sm:px-3.5 sm:text-sm">
-                  <ShieldCheck className="h-4 w-4 shrink-0" />
-                  <span className="truncate">
-                    Prime IELTS College
-                    <span className="hidden sm:inline"> · Management Portal</span>
-                  </span>
-                </span>
-              </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5">
