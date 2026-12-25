@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAdmin } from "../context/AdminContext";
 import {
@@ -28,10 +28,30 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, logout, apiError, clearApiError } = useAdmin();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarHovered, setSidebarHovered] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const isExpanded = mobileOpen || sidebarHovered;
   const { pathname } = useLocation();
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setProfileMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [profileMenuOpen]);
 
   const activeIndex = SIDEBAR_ITEMS.findIndex(({ to, end }) =>
     end ? pathname === to : pathname.startsWith(to),
@@ -265,35 +285,77 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               <Menu className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-2.5">
-              <span className="hidden rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-[#c41e2e] ring-1 ring-[#c41e2e]/15 sm:inline-flex items-center gap-1.5">
+              <span className="hidden rounded-full bg-rose-50 px-3.5 py-1 text-[11px] font-bold tracking-wide text-[#c41e2e] ring-1 ring-[#c41e2e]/15 sm:inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                IELTS Management Portal
+                Prime IELTS College · Management Portal
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Notifications"
+            <NavLink
+              to="/verification"
+              aria-label="Student Verification Notifications"
+              title="Student Verification"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300/70 bg-[#f5f6f8] text-slate-600 transition-colors hover:bg-[#eaecef] hover:text-slate-900"
             >
               <Bell className="h-4 w-4" />
-            </button>
-            <div className="flex items-center gap-2.5 rounded-full border border-slate-300/70 bg-[#f5f6f8] py-1 pl-1.5 pr-3 shadow-2xs">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#c41e2e] text-[11px] font-bold text-white">
-                AD
-              </span>
-              <div className="hidden leading-tight sm:block">
-                <p className="text-xs font-bold text-slate-900">
-                  {user?.full_name || "Administrator"}
-                </p>
-                <p className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Active Session
-                </p>
-              </div>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+            </NavLink>
+
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                className="flex items-center gap-2.5 rounded-full border border-slate-300/70 bg-[#f5f6f8] py-1 pl-1.5 pr-3 shadow-2xs transition-colors hover:bg-[#eaecef]"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#c41e2e] text-[11px] font-bold text-white">
+                  AD
+                </span>
+                <div className="hidden text-left leading-tight sm:block">
+                  <p className="text-xs font-bold text-slate-900">
+                    {user?.full_name || "Administrator"}
+                  </p>
+                  <p className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Active Session
+                  </p>
+                </div>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
+                    profileMenuOpen ? "rotate-180 text-[#c41e2e]" : ""
+                  }`}
+                />
+              </button>
+
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  className="animate-admin-page-swap absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                >
+                  <div className="border-b border-slate-100 px-3 py-2.5">
+                    <p className="font-serif text-xs font-bold text-[#991623]">
+                      Prime IELTS College
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
+                      {user?.email || "Administrator"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      void logout();
+                    }}
+                    className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-[#c41e2e] transition-colors hover:bg-rose-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" />
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
