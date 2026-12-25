@@ -367,8 +367,8 @@ export function AttendancePage() {
           )}
         </form>
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 sm:px-6">
+        <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/60 pb-4">
           <form onSubmit={handleSearch} className="flex w-full max-w-md items-center gap-2">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -380,7 +380,7 @@ export function AttendancePage() {
                   if (!e.target.value.trim()) setAppliedQuery("");
                 }}
                 placeholder="Search by Name or ID..."
-                className="w-full rounded-full border border-slate-300/70 bg-[#eaecef]/80 py-2 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:bg-[#f5f6f8] focus:outline-none"
+                className="h-10 w-full rounded-full border border-slate-300/70 bg-white pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
               />
             </div>
             <button
@@ -445,33 +445,21 @@ export function AttendancePage() {
                 })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((student) => {
-                const initials = student.name
-                  .split(/\s+/)
-                  .map((p) => p[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
-                return (
-                  <tr key={student.id} className="hover:bg-rose-50/25">
-                    <td className="px-6 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[11px] font-bold text-[#c41e2e]">
-                          {initials}
-                        </span>
-                        <div>
-                          <Link
-                            to="/students"
-                            className="inline-flex items-center gap-1 font-semibold text-slate-900 hover:text-[#c41e2e]"
-                          >
-                            {student.name}
-                            <ExternalLink className="h-3 w-3 text-slate-400" />
-                          </Link>
-                          <p className="text-[11px] font-medium text-slate-400">
-                            ID: {student.studentId}
-                          </p>
-                        </div>
+            <tbody className="divide-y divide-slate-200/70">
+              {filtered.map((student) => (
+                  <tr key={student.id} className="hover:bg-white/60">
+                    <td className="px-4 py-3">
+                      <div>
+                        <Link
+                          to="/students"
+                          className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:text-[#c41e2e]"
+                        >
+                          {student.name}
+                          <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                        </Link>
+                        <p className="text-xs font-medium text-slate-500">
+                          ID: {student.studentId}
+                        </p>
                       </div>
                     </td>
                     {ATTENDANCE_DAYS.map((day, idx) => {
@@ -506,8 +494,7 @@ export function AttendancePage() {
                       );
                     })}
                   </tr>
-                );
-              })}
+              ))}
             </tbody>
           </table>
         </div>
