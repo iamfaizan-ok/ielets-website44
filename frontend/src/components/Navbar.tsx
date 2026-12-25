@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1.5 text-[15px] lg:text-[16px] font-medium text-ink transition-colors hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1.5 text-[16px] 2xl:text-[17px] font-medium text-ink transition-colors hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -56,7 +56,7 @@ export function BrandLogo({
         width={isLg ? 64 : 48}
         height={isLg ? 64 : 48}
         className={`${
-          isLg ? "h-16 w-16" : "h-11 w-11 lg:h-12 lg:w-12"
+          isLg ? "h-16 w-16" : "h-[42px] w-[42px] lg:h-[48px] lg:w-[48px]"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,7 +64,7 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-lg lg:text-xl"
+            isLg ? "text-xl sm:text-2xl" : "text-[18px] lg:text-[22px]"
           } font-bold tracking-tight leading-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-8">
+      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[80px] lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden shrink-0 items-center gap-6 xl:flex 2xl:gap-8">
+        <nav className="hidden shrink-0 items-center gap-5 xl:flex 2xl:gap-7">
           <div
             ref={dropdownRef}
             className="relative"
@@ -385,7 +385,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="inline-flex h-[48px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-[24px] text-[16px] font-semibold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
             </button>

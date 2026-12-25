@@ -75,30 +75,30 @@ export function Hero() {
           <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-crimson sm:text-[13px]">
             Online IELTS Preparation
           </p>
-          <h1 className="mt-3.5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
+          <h1 className="mt-3.5 font-serif text-[36px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[48px] lg:text-[62px]">
             Big ambitions.
             <br />
             Better English.
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted sm:text-[19px] lg:text-[20px]">
             Meet PRIME IELTS COLLEGE. Your structured space to train English
             skills, build daily study habits, and move from prep to perfect.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3.5">
             {user ? (
               <>
                 <button
                   type="button"
                   onClick={scrollToModules}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest sm:h-[50px] sm:px-7 sm:text-base"
+                  className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-[32px] text-[17px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
                 >
                   Start Daily Practice
-                  <ArrowRight className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
+                  <ArrowRight className="h-[20px] w-[20px]" />
                 </button>
                 <Link
                   href="/performance"
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark sm:h-[50px] sm:px-7 sm:text-base"
+                  className="inline-flex h-[54px] items-center justify-center rounded-full border border-border bg-surface px-[32px] text-[17px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
                 >
                   My Progress
                 </Link>
@@ -108,14 +108,14 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest sm:h-[50px] sm:px-7 sm:text-base"
+                  className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-[32px] text-[17px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
                 >
                   Free Login
-                  <ArrowRight className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
+                  <ArrowRight className="h-[20px] w-[20px]" />
                 </button>
                 <Link
                   href="#modules"
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark sm:h-[50px] sm:px-7 sm:text-base"
+                  className="inline-flex h-[54px] items-center justify-center rounded-full border border-border bg-surface px-[32px] text-[17px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
                 >
                   Explore our modules
                 </Link>
@@ -153,12 +153,12 @@ export function Hero() {
           const Icon = FEATURE_ICONS[idx];
           return (
             <div key={feat.title} className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-forest sm:h-12 sm:w-12">
-                <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+              <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-forest">
+                <Icon className="h-[24px] w-[24px]" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-ink sm:text-[17px]">{feat.title}</h2>
-                <p className="mt-0.5 text-sm text-muted sm:text-[15px]">{feat.description}</p>
+                <h2 className="text-[19px] font-semibold text-ink">{feat.title}</h2>
+                <p className="mt-0.5 text-[16px] text-muted">{feat.description}</p>
               </div>
             </div>
           );

@@ -19,12 +19,9 @@
   --font-sans: var(--font-sans), system-ui, sans-serif;
 }
 
-html {
-  font-size: 16px;
-}
-
 html,
 body {
+  font-size: 16px;
   max-width: 100%;
   overflow-x: clip;
 }
@@ -32,7 +29,6 @@ body {
 body {
   background-color: var(--color-cream);
   color: var(--color-ink);
-  font-size: 1rem;
   line-height: 1.55;
 }
 
