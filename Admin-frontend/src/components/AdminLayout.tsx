@@ -227,47 +227,26 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Bottom Card */}
-        <div className="p-3.5 space-y-2.5">
+        {/* Bottom Credit */}
+        <div className="p-3">
           <div
-            className={`rounded-2xl border border-white/15 bg-white/10 text-xs whitespace-nowrap transition-all duration-200 ${
+            className={`rounded-xl border border-white/15 bg-white/10 text-[11px] leading-snug whitespace-nowrap transition-all duration-200 ${
               isExpanded
-                ? "p-3.5 opacity-100"
+                ? "px-3 py-2 opacity-100"
                 : "pointer-events-none max-h-0 overflow-hidden border-0 p-0 opacity-0"
             }`}
           >
-            <p className="text-rose-100/85">
-              Developed by <span className="font-bold text-white">M. Faizan</span>
+            <p className="text-rose-100/80">
+              Developed by <span className="font-semibold text-white">M. Faizan</span>
             </p>
             <a
               href="mailto:iamf4faizan@gmail.com"
-              className="mt-1 inline-flex items-center gap-1.5 font-medium text-rose-200 hover:text-white hover:underline"
+              className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-200/90 hover:text-white hover:underline"
             >
-              <Mail className="h-3.5 w-3.5 shrink-0" />
+              <Mail className="h-3 w-3 shrink-0" />
               iamf4faizan@gmail.com
             </a>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              void logout();
-            }}
-            title={!isExpanded ? "Logout" : undefined}
-            className={`flex w-full items-center justify-center rounded-2xl border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-[#991623] ${
-              isExpanded ? "gap-2 px-3.5" : "px-2"
-            }`}
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            <span
-              className={`whitespace-nowrap transition-all duration-200 ${
-                isExpanded
-                  ? "w-auto opacity-100"
-                  : "pointer-events-none w-0 overflow-hidden opacity-0"
-              }`}
-            >
-              Logout
-            </span>
-          </button>
         </div>
       </aside>
 
@@ -275,7 +254,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[84px]">
         <header className="sticky top-0 z-30 border-b border-slate-300/60 bg-[#f5f6f8]/90 backdrop-blur-md">
           <div className="admin-container flex h-[68px] items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
@@ -284,6 +263,17 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               >
                 <Menu className="h-5 w-5" />
               </button>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="hidden h-6 w-1 shrink-0 rounded-full bg-[#c41e2e] sm:block" />
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate font-serif text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                    Prime IELTS College
+                  </p>
+                  <p className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-[#c41e2e] sm:block">
+                    Academic Administration
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5">
