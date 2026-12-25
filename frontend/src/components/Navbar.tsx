@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1.5 text-[16px] 2xl:text-[17px] font-medium text-ink transition-colors hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[14px] lg:text-[14.5px] font-medium text-ink transition-colors hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -49,14 +49,14 @@ export function BrandLogo({
 }) {
   const isLg = size === "lg";
   return (
-    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3 group shrink-0 max-w-full">
+    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 group shrink-0 max-w-full">
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 64 : 48}
-        height={isLg ? 64 : 48}
+        width={isLg ? 64 : 40}
+        height={isLg ? 64 : 40}
         className={`${
-          isLg ? "h-16 w-16" : "h-[42px] w-[42px] lg:h-[48px] lg:w-[48px]"
+          isLg ? "h-16 w-16" : "h-9 w-9 lg:h-10 lg:w-10"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,14 +64,14 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-[18px] lg:text-[22px]"
+            isLg ? "text-xl sm:text-2xl" : "text-[16px] lg:text-[18px]"
           } font-bold tracking-tight leading-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
         </span>
         <span
           className={`mt-0.5 truncate ${
-            isLg ? "text-[11px]" : "text-[10.5px] sm:text-[11px]"
+            isLg ? "text-[11px]" : "text-[9.5px] sm:text-[10px]"
           } font-semibold uppercase tracking-widest ${
             light ? "text-slate-300" : "text-crimson"
           }`}
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[80px] lg:px-8">
+      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[68px] lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden shrink-0 items-center gap-5 xl:flex 2xl:gap-7">
+        <nav className="hidden shrink-0 items-center gap-5 xl:flex 2xl:gap-6">
           <div
             ref={dropdownRef}
             className="relative"
@@ -385,7 +385,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="inline-flex h-[48px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-[24px] text-[16px] font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="inline-flex h-[40px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
             </button>
