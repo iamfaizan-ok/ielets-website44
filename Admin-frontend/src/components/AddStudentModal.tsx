@@ -1,6 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 
+function normalizeModalCourse(course?: string): string {
+  const c = (course ?? "").trim().toLowerCase();
+  if (c.startsWith("pte")) return "PTE";
+  if (c.includes("duolingo")) return "Duolingo";
+  if (c.includes("spoken")) return "Spoken English";
+  return "IELTS";
+}
+
 export function AddStudentModal({
   onClose,
   onSave,
@@ -12,7 +20,7 @@ export function AddStudentModal({
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [studentId, setStudentId] = useState(initial?.studentId ?? "");
-  const [course, setCourse] = useState(initial?.course ?? "IELTS Academic");
+  const [course, setCourse] = useState(() => normalizeModalCourse(initial?.course));
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -73,10 +81,10 @@ export function AddStudentModal({
               onChange={(e) => setCourse(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#c41e2e] focus:outline-none"
             >
-              <option value="IELTS Academic">IELTS Academic</option>
-              <option value="IELTS General">IELTS General</option>
-              <option value="Spoken English & Fluency">Spoken English & Fluency</option>
-              <option value="PTE Academic">PTE Academic</option>
+              <option value="IELTS">IELTS</option>
+              <option value="PTE">PTE</option>
+              <option value="Duolingo">Duolingo</option>
+              <option value="Spoken English">Spoken English</option>
             </select>
           </div>
 

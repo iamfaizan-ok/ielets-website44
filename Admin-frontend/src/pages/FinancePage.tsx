@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
+  ExternalLink,
   Eye,
   Plus,
   Search,
@@ -9,6 +10,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { StudentStatusModal } from "../components/StudentStatusModal";
 import { useAdmin } from "../context/AdminContext";
 import { STANDARD_FEE, type AdminStudent } from "../data/adminData";
 
@@ -18,6 +20,7 @@ export function FinancePage() {
   const [appliedQuery, setAppliedQuery] = useState("");
   const [statementStudent, setStatementStudent] = useState<AdminStudent | null>(null);
   const [paymentStudent, setPaymentStudent] = useState<AdminStudent | null>(null);
+  const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
   const [paymentAmount, setPaymentAmount] = useState("15000");
 
   function handleSearch(e: FormEvent) {
@@ -121,8 +124,8 @@ export function FinancePage() {
       </div>
 
       {/* Student Fee Management Table */}
-      <div className="overflow-hidden rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 sm:px-6">
+      <div className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
           <div>
             <h2 className="font-serif text-base font-bold text-slate-900">
               Student Fee Management
@@ -159,7 +162,6 @@ export function FinancePage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200/80 bg-[#eceef2] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="px-6 py-3.5">#</th>
                 <th className="px-6 py-3.5">STUDENT</th>
                 <th className="px-6 py-3.5">STUDENT ID</th>
                 <th className="px-6 py-3.5">STATUS</th>
@@ -167,27 +169,19 @@ export function FinancePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((student, index) => {
-                const initials = student.name
-                  .split(/\s+/)
-                  .map((p) => p[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
+              {filtered.map((student) => {
                 return (
                   <tr key={student.id} className="hover:bg-rose-50/25">
-                    <td className="px-6 py-3.5 text-xs font-medium text-slate-400">
-                      {index + 1}
-                    </td>
                     <td className="px-6 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[11px] font-bold text-[#c41e2e]">
-                          {initials}
-                        </span>
-                        <span className="font-semibold text-slate-900">
-                          {student.name}
-                        </span>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setStatusStudent(student)}
+                        title={`View ${student.name}'s full report`}
+                        className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-900 hover:text-[#c41e2e]"
+                      >
+                        {student.name}
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      </button>
                     </td>
                     <td className="px-6 py-3.5">
                       <span className="inline-block rounded-full border border-slate-300/70 bg-[#eaecef] px-3 py-1 text-xs font-semibold text-slate-700">
@@ -332,6 +326,13 @@ export function FinancePage() {
             </form>
           </div>
         </div>
+      )}
+
+      {statusStudent && (
+        <StudentStatusModal
+          student={statusStudent}
+          onClose={() => setStatusStudent(null)}
+        />
       )}
     </div>
   );

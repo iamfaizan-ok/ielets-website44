@@ -321,7 +321,7 @@ export async function fetchPendingUsers(): Promise<PendingVerificationUser[]> {
 export interface ApprovePendingPayload {
   name: string;
   start_date: string;
-  course: "IELTS" | "PTE" | "English Spoken" | "Duolingo";
+  course: "IELTS" | "PTE" | "Duolingo" | "Spoken English";
   fees: number;
 }
 

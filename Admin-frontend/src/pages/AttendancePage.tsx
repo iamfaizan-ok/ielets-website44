@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
@@ -19,8 +18,9 @@ import {
   saveAttendanceSettings,
   type AttendanceTimeSlot,
 } from "../api/adminApi";
+import { StudentStatusModal } from "../components/StudentStatusModal";
 import { useAdmin } from "../context/AdminContext";
-import { ATTENDANCE_DAYS } from "../data/adminData";
+import { ATTENDANCE_DAYS, type AdminStudent } from "../data/adminData";
 
 const MESSAGE_DELAY_OPTIONS = [
   { minutes: 30, label: "After 30 mins" },
@@ -32,6 +32,7 @@ export function AttendancePage() {
   const { students, toggleAttendance } = useAdmin();
   const [searchInput, setSearchInput] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
+  const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [openWindows, setOpenWindows] = useState<AttendanceTimeSlot[]>([
     { start: "00:00", end: "23:59" },
@@ -451,13 +452,15 @@ export function AttendancePage() {
                   <tr key={student.id} className="group hover:bg-white/60">
                     <td className="sticky left-0 z-10 min-w-[155px] border-r border-slate-200/80 bg-[#eaecef] px-4 py-3 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.12)] group-hover:bg-[#f2f4f7]">
                       <div>
-                        <Link
-                          to="/students"
-                          className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:text-[#c41e2e]"
+                        <button
+                          type="button"
+                          onClick={() => setStatusStudent(student)}
+                          title={`View ${student.name}'s full report`}
+                          className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-900 hover:text-[#c41e2e]"
                         >
                           {student.name}
                           <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                        </Link>
+                        </button>
                         <p className="text-xs font-medium text-slate-500">
                           ID: {student.studentId}
                         </p>
@@ -501,6 +504,13 @@ export function AttendancePage() {
           </table>
         </div>
       </div>
+      )}
+
+      {statusStudent && (
+        <StudentStatusModal
+          student={statusStudent}
+          onClose={() => setStatusStudent(null)}
+        />
       )}
     </div>
   );

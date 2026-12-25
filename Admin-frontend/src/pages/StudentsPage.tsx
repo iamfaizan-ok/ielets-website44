@@ -16,13 +16,18 @@ const COURSES = [
   "All",
   "IELTS",
   "PTE",
-  "English Spoken",
   "Duolingo",
-  "IELTS Academic",
-  "IELTS General",
-  "Spoken English & Fluency",
-  "PTE Academic",
+  "Spoken English",
 ];
+
+function normalizeCourseGroup(course: string): string {
+  const c = course.trim().toLowerCase();
+  if (c.startsWith("ielts")) return "IELTS";
+  if (c.startsWith("pte")) return "PTE";
+  if (c.includes("duolingo")) return "Duolingo";
+  if (c.includes("spoken") || c.includes("english spoken")) return "Spoken English";
+  return course.trim();
+}
 
 export function StudentsPage() {
   const { students, addStudent, updateStudent, refreshStudents } = useAdmin();
@@ -72,7 +77,8 @@ export function StudentsPage() {
       !query ||
       s.name.toLowerCase().includes(query) ||
       s.studentId.toLowerCase().includes(query);
-    const matchesCourse = courseFilter === "All" || s.course === courseFilter;
+    const matchesCourse =
+      courseFilter === "All" || normalizeCourseGroup(s.course) === courseFilter;
     return matchesQuery && matchesCourse;
   });
 
@@ -143,7 +149,6 @@ export function StudentsPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200/80 bg-[#eceef2] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="px-5 py-3.5">#</th>
                 <th className="px-5 py-3.5">STUDENT</th>
                 <th className="px-5 py-3.5">STUDENT ID</th>
                 <th className="px-5 py-3.5">STUDENT STATUS</th>
@@ -151,31 +156,17 @@ export function StudentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((student, index) => {
-                const initials = student.name
-                  .split(/\s+/)
-                  .map((p) => p[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
+              {filtered.map((student) => {
                 return (
                   <tr key={student.id} className="hover:bg-rose-50/25">
-                    <td className="px-5 py-3.5 text-xs font-medium text-slate-400">
-                      {index + 1}
-                    </td>
                     <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-xs font-bold text-[#c41e2e]">
-                          {initials}
+                      <div>
+                        <p className="font-semibold text-slate-900">
+                          {student.name}
+                        </p>
+                        <span className="mt-0.5 inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#c41e2e]">
+                          {student.course}
                         </span>
-                        <div>
-                          <p className="font-semibold text-slate-900">
-                            {student.name}
-                          </p>
-                          <span className="mt-0.5 inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#c41e2e]">
-                            {student.course}
-                          </span>
-                        </div>
                       </div>
                     </td>
                     <td className="px-5 py-3.5">

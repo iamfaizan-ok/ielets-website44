@@ -1,5 +1,5 @@
 from rest_framework.permissions import BasePermission
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 
 class IsAdminStaff(BasePermission):
@@ -14,3 +14,7 @@ class IsAdminStaff(BasePermission):
 
 class AdminAuthThrottle(AnonRateThrottle):
     scope = "auth_burst"
+
+
+class AdminMutationThrottle(UserRateThrottle):
+    rate = "30/minute"

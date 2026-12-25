@@ -15,7 +15,7 @@ from accounts.models import EmailOTP
 from accounts.services import dispatch_email_async, send_account_approved_email
 from admin_bac.all_students.models import AdminStudent, DEFAULT_STANDARD_FEE
 
-from .permissions import AdminAuthThrottle, IsAdminStaff
+from .permissions import AdminAuthThrottle, AdminMutationThrottle, IsAdminStaff
 
 User = get_user_model()
 
@@ -159,13 +159,15 @@ class PendingStudentListView(APIView):
         return Response({"users": serialized, "count": len(serialized)})
 
 
-ALLOWED_VERIFICATION_COURSES = ("IELTS", "PTE", "English Spoken", "Duolingo")
+ALLOWED_VERIFICATION_COURSES = ("IELTS", "PTE", "Duolingo", "Spoken English")
+LEGACY_COURSE_ALIASES = {"English Spoken": "Spoken English"}
 
 
 class ApprovePendingStudentView(APIView):
     """Atomically approves a pending student, enrolls into All Students/Finance, and emails approval."""
 
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def post(self, request, pk: int):
         data = request.data if isinstance(request.data, dict) else {}
@@ -192,10 +194,11 @@ class ApprovePendingStudentView(APIView):
         raw_course = data.get("course")
         if raw_course is not None and str(raw_course).strip():
             resolved_course = str(raw_course).strip()
+            resolved_course = LEGACY_COURSE_ALIASES.get(resolved_course, resolved_course)
             if resolved_course not in ALLOWED_VERIFICATION_COURSES:
                 return Response(
                     {
-                        "detail": "Course must be one of: IELTS, PTE, English Spoken, Duolingo.",
+                        "detail": "Course must be one of: IELTS, PTE, Duolingo, Spoken English.",
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
@@ -286,6 +289,7 @@ class DeletePendingStudentView(APIView):
     """Atomically deletes a non-staff student account and associated auth/activity records."""
 
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def delete(self, _request, pk: int):
         with transaction.atomic():

@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from admin_bac.all_students.models import AdminStudent
 from admin_bac.all_students.serializers import AdminStudentSerializer, rolling_four_days
 from admin_bac.all_students.views import _build_serializer_context
-from admin_bac.permissions import IsAdminStaff
+from admin_bac.permissions import AdminMutationThrottle, IsAdminStaff
 
 from .models import AttendanceRecord, AttendanceSettings
 
@@ -58,6 +58,7 @@ class AttendanceOverviewView(APIView):
 
 class AttendanceToggleView(APIView):
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def post(self, request):
         student_pk = request.data.get("student_id")
@@ -196,6 +197,7 @@ class AttendanceRollingUpdateView(APIView):
     """Admin-only atomic update for a student's Last 4 Days attendance records."""
 
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}

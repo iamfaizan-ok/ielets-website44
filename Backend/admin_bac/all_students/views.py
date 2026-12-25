@@ -14,7 +14,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 
 from accounts.models import EmailOTP, UserActivityLog, log_user_activity
 from admin_bac.attendance.models import AttendanceRecord
-from admin_bac.permissions import IsAdminStaff
+from admin_bac.permissions import AdminMutationThrottle, IsAdminStaff
 from evaluations.models import TestAttempt
 from tests_bank.models import ReadingSubmission, WritingSubmission
 
@@ -284,6 +284,7 @@ class StudentPassOutView(APIView):
     """Atomically transitions an active student to graduated alumni & releases their 4-digit PIN."""
 
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def post(self, request, pk: int):
         data = request.data if isinstance(request.data, dict) else {}
@@ -382,6 +383,7 @@ class StudentRestoreView(APIView):
     """Restores a graduated alumni student back to Active and issues a fresh 4-digit ID."""
 
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def post(self, request, pk: int):
         with transaction.atomic():
@@ -554,7 +556,7 @@ class AlumniExportView(APIView):
     """Server-side sanitized CSV, XLSX, and PDF export for authenticated admins."""
 
     permission_classes = [IsAdminStaff]
-    throttle_classes = [UserRateThrottle]
+    throttle_classes = [AdminMutationThrottle]
 
     def get(self, request):
         fmt = (request.query_params.get("export_format") or "xlsx").strip().lower()

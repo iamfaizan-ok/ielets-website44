@@ -3,6 +3,7 @@ import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthModalHost } from "@/components/AuthCard";
 import { GlobalLoadingHost } from "@/components/BrandLoadingOverlay";
+import { GlobalButtonCooldown } from "@/components/GlobalButtonCooldown";
 import { PageMascotHost } from "@/components/PageMascotHost";
 import { PageSwapTransition } from "@/components/PageSwapTransition";
 import "./globals.css";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <PageSwapTransition>{children}</PageSwapTransition>
           <AuthModalHost />
           <GlobalLoadingHost />
+          <GlobalButtonCooldown />
           <PageMascotHost />
         </AuthProvider>
       </body>

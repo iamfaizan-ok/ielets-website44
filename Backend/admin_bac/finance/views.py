@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from admin_bac.all_students.models import AdminStudent
 from admin_bac.all_students.serializers import AdminStudentSerializer
 from admin_bac.all_students.views import _build_serializer_context
-from admin_bac.permissions import IsAdminStaff
+from admin_bac.permissions import AdminMutationThrottle, IsAdminStaff
 
 from .models import FeePayment
 
@@ -48,6 +48,7 @@ class FinanceSummaryView(APIView):
 
 class RecordPaymentView(APIView):
     permission_classes = [IsAdminStaff]
+    throttle_classes = [AdminMutationThrottle]
 
     def post(self, request):
         student_pk = request.data.get("student_id")

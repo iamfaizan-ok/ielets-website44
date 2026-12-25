@@ -20,8 +20,8 @@ import { useAdmin } from "../context/AdminContext";
 const COURSE_OPTIONS: ApprovePendingPayload["course"][] = [
   "IELTS",
   "PTE",
-  "English Spoken",
   "Duolingo",
+  "Spoken English",
 ];
 
 function getTodayIsoDate(): string {
