@@ -408,13 +408,14 @@ export function AttendancePage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[540px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200/80 bg-[#eceef2]">
-                <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th className="sticky left-0 z-20 min-w-[155px] border-r border-slate-200/80 bg-[#eceef2] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.12)]">
                   STUDENT
                 </th>
-                {ATTENDANCE_DAYS.map((d, idx) => {
+                {[3, 2, 1, 0].map((idx) => {
+                  const d = ATTENDANCE_DAYS[idx];
                   const isToday = idx === 3;
                   const badgeLabel = isToday ? (isOpenNow ? "OPEN" : "CLOSED") : d.badge;
                   const badgeClass = isToday
@@ -423,7 +424,7 @@ export function AttendancePage() {
                       : "bg-amber-100 text-amber-800"
                     : "bg-slate-100 text-slate-500";
                   return (
-                    <th key={d.date} className="px-4 py-3 text-center">
+                    <th key={d.date} className="min-w-[105px] px-4 py-3 text-center">
                       <p className="text-xs font-bold uppercase text-slate-800">
                         {d.day}
                       </p>
@@ -447,22 +448,23 @@ export function AttendancePage() {
             </thead>
             <tbody className="divide-y divide-slate-200/70">
               {filtered.map((student) => (
-                  <tr key={student.id} className="hover:bg-white/60">
-                    <td className="px-4 py-3">
+                  <tr key={student.id} className="group hover:bg-white/60">
+                    <td className="sticky left-0 z-10 min-w-[155px] border-r border-slate-200/80 bg-[#eaecef] px-4 py-3 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.12)] group-hover:bg-[#f2f4f7]">
                       <div>
                         <Link
                           to="/students"
                           className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:text-[#c41e2e]"
                         >
                           {student.name}
-                          <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                         </Link>
                         <p className="text-xs font-medium text-slate-500">
                           ID: {student.studentId}
                         </p>
                       </div>
                     </td>
-                    {ATTENDANCE_DAYS.map((day, idx) => {
+                    {[3, 2, 1, 0].map((idx) => {
+                      const day = ATTENDANCE_DAYS[idx];
                       const isPresent = student.attendance[idx];
                       const isDisabled = day.locked || !isOpenNow;
                       return (
