@@ -6,7 +6,6 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
-  RotateCcw,
   Search,
   Users,
   X,
@@ -14,15 +13,12 @@ import {
 import {
   downloadAlumniExport,
   fetchAlumniReport,
-  restoreAlumniStudent,
   type AlumniReportResponse,
 } from "../api/adminApi";
 import { StudentStatusModal } from "../components/StudentStatusModal";
-import { useAdmin } from "../context/AdminContext";
 import type { AdminStudent } from "../data/adminData";
 
 export function AlumniPage() {
-  const { refreshStudents } = useAdmin();
   const [report, setReport] = useState<AlumniReportResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,12 +26,9 @@ export function AlumniPage() {
   const [yearFilter, setYearFilter] = useState<number | "">("");
   const [selectedMonths, setSelectedMonths] = useState<number[]>([]);
   const [courseFilter, setCourseFilter] = useState("All");
-  const [dateBasis, setDateBasis] = useState<"graduated_at" | "enrolled_at">("graduated_at");
   const [search, setSearch] = useState("");
 
   const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
-  const [restoringId, setRestoringId] = useState<number | null>(null);
-  const [restoreBanner, setRestoreBanner] = useState<string | null>(null);
   const [exporting, setExporting] = useState<"csv" | "xlsx" | "pdf" | null>(null);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const datePickerRef = useRef<HTMLDivElement | null>(null);
@@ -66,7 +59,7 @@ export function AlumniPage() {
         year: yearFilter,
         months: selectedMonths,
         course: courseFilter,
-        date_basis: dateBasis,
+        date_basis: "graduated_at",
         search,
       });
       setReport(data);
@@ -75,7 +68,7 @@ export function AlumniPage() {
     } finally {
       setLoading(false);
     }
-  }, [yearFilter, selectedMonths, courseFilter, dateBasis, search]);
+  }, [yearFilter, selectedMonths, courseFilter, search]);
 
   useEffect(() => {
     void loadAlumni();
@@ -90,29 +83,13 @@ export function AlumniPage() {
         year: yearFilter,
         months: selectedMonths,
         course: courseFilter,
-        date_basis: dateBasis,
+        date_basis: "graduated_at",
         search,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed.");
     } finally {
       setExporting(null);
-    }
-  }
-
-  async function handleRestore(student: AdminStudent) {
-    if (restoringId !== null) return;
-    setRestoringId(student.id);
-    setError(null);
-    setRestoreBanner(null);
-    try {
-      const res = await restoreAlumniStudent(student.id);
-      setRestoreBanner(res.detail);
-      await Promise.all([loadAlumni(), refreshStudents()]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to restore student.");
-    } finally {
-      setRestoringId(null);
     }
   }
 
@@ -185,11 +162,6 @@ export function AlumniPage() {
         </div>
       </div>
 
-      {restoreBanner && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
-          {restoreBanner}
-        </div>
-      )}
       {error && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
           {error}
@@ -241,15 +213,6 @@ export function AlumniPage() {
             className="w-full rounded-full border border-slate-300/70 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
           />
         </div>
-
-        <select
-          value={dateBasis}
-          onChange={(e) => setDateBasis(e.target.value as "graduated_at" | "enrolled_at")}
-          className="rounded-full border border-slate-300/70 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-[#c41e2e] focus:outline-none"
-        >
-          <option value="graduated_at">Basis: Graduated Date</option>
-          <option value="enrolled_at">Basis: Enrolled Date</option>
-        </select>
 
         {/* Compact Calendar Icon Month-Year Picker */}
         <div className="relative" ref={datePickerRef}>
@@ -383,28 +346,26 @@ export function AlumniPage() {
 
       {/* Alumni Table */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[780px] text-left text-sm">
+        <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <th className="px-5 py-3.5">Student</th>
               <th className="px-5 py-3.5">Archived ID</th>
               <th className="px-5 py-3.5">Enrolled</th>
               <th className="px-5 py-3.5">Graduated</th>
-              <th className="px-5 py-3.5">Fee Paid</th>
               <th className="px-5 py-3.5">Report</th>
-              <th className="px-5 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70">
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500">
                   Loading alumni directory...
                 </td>
               </tr>
             ) : alumni.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500">
                   No alumni records found for the selected filters.
                 </td>
               </tr>
@@ -431,9 +392,6 @@ export function AlumniPage() {
                   <td className="px-5 py-3.5 text-xs font-semibold text-slate-800">
                     {student.graduatedAt || "—"}
                   </td>
-                  <td className="px-5 py-3.5 text-xs font-semibold text-slate-800">
-                    Rs. {student.paidAmount.toLocaleString()}
-                  </td>
                   <td className="px-5 py-3.5">
                     <button
                       type="button"
@@ -442,17 +400,6 @@ export function AlumniPage() {
                       className="rounded-full p-2 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#c41e2e]"
                     >
                       <FileText className="h-4 w-4" />
-                    </button>
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => void handleRestore(student)}
-                      disabled={restoringId === student.id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#c41e2e]/40 hover:bg-rose-50 hover:text-[#c41e2e] disabled:opacity-60"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      {restoringId === student.id ? "Restoring..." : "Restore to Active"}
                     </button>
                   </td>
                 </tr>
