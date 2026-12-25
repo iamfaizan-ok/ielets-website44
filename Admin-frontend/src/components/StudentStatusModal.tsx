@@ -306,18 +306,18 @@ export function StudentStatusModal({
                 <StatCard label="Writing Tests" value={String(detail.performance.writing_submissions)} />
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <div className="border-b border-slate-100 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="pt-1">
+                <div className="border-b border-slate-200/80 pb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">
                   Recent Test Attempts ({student.name})
                 </div>
                 {detail.performance.recent_attempts.length === 0 ? (
-                  <p className="px-5 py-7 text-center text-sm text-slate-500">
+                  <p className="py-6 text-center text-sm text-slate-500">
                     No test attempts recorded yet for {student.name}.
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-slate-200/70">
                     {detail.performance.recent_attempts.map((a) => (
-                      <div key={a.id} className="flex items-center justify-between px-5 py-3.5 text-sm">
+                      <div key={a.id} className="flex items-center justify-between py-3 text-sm">
                         <div>
                           <p className="font-semibold text-slate-900">{a.title}</p>
                           <p className="text-xs text-slate-500">
