@@ -39,10 +39,10 @@ export function CtaFooter() {
             <button
               type="button"
               onClick={() => openAuthModal("signup")}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-forest shadow-sm transition-colors hover:bg-slate-100"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-forest shadow-sm transition-colors hover:bg-slate-100"
             >
               Create free account
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-[18px] w-[18px]" />
             </button>
             <span className="text-xs text-slate-300">
               Free forever plan. Upgrade anytime.
@@ -135,7 +135,7 @@ export function Footer() {
   const { user } = useAuth();
   return (
     <footer className="mt-auto border-t border-border/60 bg-white text-ink">
-      <div className="site-container py-10 sm:px-6 lg:px-10 xl:px-12">
+      <div className="site-container py-12">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
           {/* Left: Logo & College Name */}
           <div>
@@ -144,7 +144,7 @@ export function Footer() {
 
           {/* Right: Social Media Links */}
           <div className="md:text-right">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-forest-dark">
+            <h3 className="text-[15px] sm:text-base font-bold uppercase tracking-wider text-forest-dark">
               Connect &amp; Follow Us
             </h3>
             <div className="mt-3 flex flex-wrap items-center gap-2.5 md:justify-end">
@@ -156,7 +156,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   aria-label={item.name}
                   title={item.name}
-                  className={`flex h-9 w-9 items-center justify-center shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${item.shapeClass}`}
+                  className={`flex h-10 w-10 items-center justify-center shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${item.shapeClass}`}
                 >
                   {item.icon}
                 </a>
@@ -167,7 +167,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-forest/15 bg-[#FDF7F8]">
-        <div className="site-container flex flex-col items-start justify-between gap-4 py-5 text-xs text-muted sm:flex-row sm:items-center">
+        <div className="site-container flex flex-col items-start justify-between gap-4 py-5 text-[14px] sm:text-[15px] leading-6 text-muted sm:flex-row sm:items-center">
           <p>© 2026 PRIME IELTS COLLEGE. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4 font-medium">
             <Link href="/#get-started" className="hover:text-forest transition-colors">
