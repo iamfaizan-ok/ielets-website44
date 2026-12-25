@@ -80,10 +80,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <aside
         onMouseEnter={() => setSidebarHovered(true)}
         onMouseLeave={() => setSidebarHovered(false)}
-        className={`fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between overflow-x-hidden bg-gradient-to-b from-[#991623] via-[#7f121d] to-[#5c0b14] text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between overflow-x-hidden overflow-y-hidden bg-gradient-to-b from-[#991623] via-[#7f121d] to-[#5c0b14] text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${
           mobileOpen ? "w-64 translate-x-0 shadow-2xl" : "-translate-x-full"
         } ${
-          sidebarHovered ? "lg:w-64 lg:shadow-2xl" : "lg:w-[82px]"
+          sidebarHovered ? "lg:w-64 lg:shadow-2xl" : "lg:w-[84px]"
         }`}
       >
         <div>
@@ -128,17 +128,17 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
 
           {/* Navigation */}
-          <div className="pl-3.5 pt-5">
+          <div className="pl-3.5 pt-3.5">
             <p
               className={`px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200/75 whitespace-nowrap transition-all duration-200 ${
                 isExpanded
-                  ? "pb-2.5 opacity-100"
+                  ? "pb-2 opacity-100"
                   : "h-0 overflow-hidden pb-0 opacity-0"
               }`}
             >
               Management
             </p>
-            <nav className="relative space-y-2">
+            <nav className="relative space-y-1.5">
               {indicator && (
                 <div
                   aria-hidden="true"
@@ -204,7 +204,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   onClick={() => setMobileOpen(false)}
                   title={!isExpanded ? label : undefined}
                   className={({ isActive }) =>
-                    `relative z-10 flex items-center py-3 text-sm transition-colors duration-200 ${
+                    `relative z-10 flex items-center py-2.5 text-sm transition-colors duration-200 ${
                       isExpanded ? "gap-3 pl-4 pr-5" : "justify-center px-2 mr-3.5"
                     } ${
                       isActive
@@ -274,7 +274,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Content Shell */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[82px]">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[84px]">
         <header className="sticky top-0 z-30 border-b border-slate-300/60 bg-[#f5f6f8]/90 backdrop-blur-md">
           <div className="admin-container flex h-[68px] items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
