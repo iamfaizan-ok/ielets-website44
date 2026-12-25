@@ -160,7 +160,7 @@ function StudentAcademicContent() {
                   type="button"
                   onClick={() => selectTab(id)}
                   aria-pressed={active}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
+                  className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-bold transition-all ${
                     active
                       ? "bg-forest text-white shadow-xs"
                       : "border border-border bg-cream/70 text-ink hover:bg-cream-dark hover:text-forest"
@@ -181,9 +181,9 @@ function StudentAcademicContent() {
           <div className="mb-3 flex justify-center sm:mb-0 sm:justify-start">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-cream/70 px-3 py-1 text-xs font-semibold text-forest transition-colors hover:bg-cream-dark hover:text-amber sm:absolute sm:left-6 sm:top-6"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-cream/70 px-4 text-sm font-semibold text-forest transition-colors hover:bg-cream-dark hover:text-amber sm:absolute sm:left-6 sm:top-6"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               Back to Dashboard
             </Link>
           </div>

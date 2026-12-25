@@ -552,7 +552,7 @@ export function PerformanceDashboard() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTab(item.id)}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                  className={`h-10 rounded-full px-5 text-sm font-semibold transition-colors ${
                     active
                       ? "bg-forest text-white shadow-xs"
                       : "border border-ink/25 bg-surface text-ink hover:border-forest hover:text-forest"
@@ -565,14 +565,14 @@ export function PerformanceDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs font-medium text-muted">
+            <span className="text-sm font-medium text-muted">
               {dataset.rangeLabel}
             </span>
             <select
               aria-label="Select performance date range"
               value={range}
               onChange={(e) => setRange(e.target.value as DateRangeKey)}
-              className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold text-ink focus:border-forest focus:outline-none"
+              className="h-10 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink focus:border-forest focus:outline-none"
             >
               {RANGE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -594,7 +594,7 @@ export function PerformanceDashboard() {
                 type="button"
                 aria-pressed={!isHidden}
                 onClick={() => toggleModule(mod)}
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-all ${
                   isHidden
                     ? "border border-dashed border-border bg-cream/60 text-muted opacity-70 hover:opacity-100"
                     : "border border-border bg-surface text-ink shadow-2xs hover:border-forest/40"

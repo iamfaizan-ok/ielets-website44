@@ -167,7 +167,7 @@ export function PracticeHub() {
                   Random Writing Practice
                 </h2>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 Picks an unattempted Task 1 + Task 2 test from your selected
                 book series and scores it with Gemini IELTS AI feedback.
               </p>
@@ -175,7 +175,7 @@ export function PracticeHub() {
               <div className="mt-4">
                 <label
                   htmlFor="quick-writing-category"
-                  className="block text-xs font-semibold text-ink"
+                  className="block text-sm font-semibold text-ink"
                 >
                   Select Book / Series
                 </label>
@@ -184,7 +184,7 @@ export function PracticeHub() {
                   value={selectedCategory}
                   disabled={catsLoading || categories.length === 0}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-medium text-ink focus:border-forest focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm font-medium text-ink focus:border-forest focus:outline-none"
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.slug}>
@@ -206,17 +206,17 @@ export function PracticeHub() {
                 type="button"
                 disabled={randomLoading || catsLoading || categories.length === 0}
                 onClick={() => void handleRandomWriting()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-forest-dark disabled:opacity-60"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-dark disabled:opacity-60"
               >
-                <Shuffle className="h-3.5 w-3.5" />
+                <Shuffle className="h-4 w-4" />
                 {randomLoading ? "Picking Test..." : "Start Random Writing Test"}
               </button>
               <Link
                 href="/writing"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:text-forest"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:text-forest"
               >
                 Browse Writing Library
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
@@ -230,11 +230,11 @@ export function PracticeHub() {
                   Reading Practice
                 </h2>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 Jump directly into a timed IELTS Academic or General Training
                 reading passage, or open the full Reading test library.
               </p>
-              <p className="mt-4 text-xs font-medium text-ink">
+              <p className="mt-4 text-sm font-medium text-ink">
                 {categories.reduce((acc, c) => acc + c.reading_count, 0)} published
                 reading tests in bank
               </p>
@@ -253,17 +253,17 @@ export function PracticeHub() {
                   categories.reduce((acc, c) => acc + c.reading_count, 0) === 0
                 }
                 onClick={() => void handleRandomReading()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-amber-hover disabled:opacity-60"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber px-5 text-sm font-bold text-white transition-colors hover:bg-amber-hover disabled:opacity-60"
               >
-                <Shuffle className="h-3.5 w-3.5" />
+                <Shuffle className="h-4 w-4" />
                 {readingLoading ? "Picking Test..." : "Start Random Reading Test"}
               </button>
               <Link
                 href="/reading"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:text-forest"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-forest/40 hover:text-forest"
               >
                 Browse Reading Library
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
