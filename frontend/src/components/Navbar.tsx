@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 2xl:px-3 py-1.5 text-[13px] 2xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -49,12 +49,12 @@ export function BrandLogo({
 }) {
   const isLg = size === "lg";
   return (
-    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3 group shrink-0 max-w-full">
+    <Link href={href} className="inline-flex min-w-0 items-center gap-2 group shrink-0 max-w-full">
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 64 : 44}
-        height={isLg ? 64 : 44}
+        width={isLg ? 64 : 40}
+        height={isLg ? 64 : 40}
         className={`${
           isLg ? "h-16 w-16" : "h-9 w-9 sm:h-10 sm:w-10"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
@@ -64,7 +64,7 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-sm sm:text-base xl:text-lg"
+            isLg ? "text-xl sm:text-2xl" : "text-[14px] sm:text-[16px]"
           } font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
@@ -72,7 +72,7 @@ export function BrandLogo({
         <span
           className={`mt-1 truncate ${
             isLg ? "text-[11px]" : "text-[8.5px] sm:text-[9.5px]"
-          } font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] ${
+          } font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] ${
             light ? "text-slate-300" : "text-crimson"
           }`}
         >
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="site-container flex items-center justify-between gap-3 py-2.5">
+      <div className="site-container flex items-center justify-between gap-4 py-2.5">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden shrink-0 items-center gap-0.5 2xl:gap-1 xl:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-0.5 2xl:gap-1.5 xl:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -385,7 +385,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="whitespace-nowrap rounded-full border border-crimson/25 bg-surface px-4 py-2 text-[13px] font-semibold text-ink shadow-2xs transition-all hover:border-crimson hover:bg-cream-dark hover:text-forest"
             >
               Login Free
             </button>
