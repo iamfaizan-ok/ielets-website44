@@ -72,15 +72,15 @@ export function Hero() {
     <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <div className="grid items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6 min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-crimson">
+          <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-crimson sm:text-[13px]">
             Online IELTS Preparation
           </p>
-          <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl lg:text-[44px]">
+          <h1 className="mt-3.5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
             Big ambitions.
             <br />
             Better English.
           </h1>
-          <p className="mt-4 max-w-lg text-[15px] leading-7 text-muted sm:text-base">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
             Meet PRIME IELTS COLLEGE. Your structured space to train English
             skills, build daily study habits, and move from prep to perfect.
           </p>
@@ -91,14 +91,14 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={scrollToModules}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-5 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest sm:h-[50px] sm:px-7 sm:text-base"
                 >
                   Start Daily Practice
-                  <ArrowRight className="h-[18px] w-[18px]" />
+                  <ArrowRight className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 </button>
                 <Link
                   href="/performance"
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-surface px-5 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark sm:h-[50px] sm:px-7 sm:text-base"
                 >
                   My Progress
                 </Link>
@@ -108,14 +108,14 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-5 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest sm:h-[50px] sm:px-7 sm:text-base"
                 >
                   Free Login
-                  <ArrowRight className="h-[18px] w-[18px]" />
+                  <ArrowRight className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 </button>
                 <Link
                   href="#modules"
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-surface px-5 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark sm:h-[50px] sm:px-7 sm:text-base"
                 >
                   Explore our modules
                 </Link>
@@ -123,19 +123,19 @@ export function Hero() {
             )}
           </div>
 
-          <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-ink bg-surface px-3.5 py-2">
+          <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-ink bg-surface px-4 py-2">
             <div className="flex -space-x-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest/10 text-[10px] font-bold text-forest ring-2 ring-surface">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-forest/10 text-xs font-bold text-forest ring-2 ring-surface sm:h-8 sm:w-8">
                 AR
               </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-800 ring-2 ring-surface">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800 ring-2 ring-surface sm:h-8 sm:w-8">
                 DK
               </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 text-[10px] font-bold text-sky-800 ring-2 ring-surface">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800 ring-2 ring-surface sm:h-8 sm:w-8">
                 SM
               </span>
             </div>
-            <span className="text-xs font-medium text-muted">
+            <span className="text-sm font-medium text-muted sm:text-[15px]">
               Join <strong className="text-ink">45k+ students</strong> on their
               IELTS journey
             </span>
@@ -153,12 +153,12 @@ export function Hero() {
           const Icon = FEATURE_ICONS[idx];
           return (
             <div key={feat.title} className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface border border-border text-forest">
-                <Icon className="h-5 w-5" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-forest sm:h-12 sm:w-12">
+                <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-ink">{feat.title}</h2>
-                <p className="mt-0.5 text-sm text-muted">{feat.description}</p>
+                <h2 className="text-base font-semibold text-ink sm:text-[17px]">{feat.title}</h2>
+                <p className="mt-0.5 text-sm text-muted sm:text-[15px]">{feat.description}</p>
               </div>
             </div>
           );
