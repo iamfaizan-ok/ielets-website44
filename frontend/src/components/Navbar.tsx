@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 2xl:px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-crimson/20 border-b-2 border-b-crimson/75 bg-surface/80 px-2.5 py-1.5 text-[13px] font-semibold text-ink shadow-2xs transition-all hover:border-crimson/45 hover:border-b-crimson hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -189,7 +189,7 @@ export function Navbar() {
       <div className="site-container flex items-center justify-between gap-3 py-2.5">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden min-w-0 items-center gap-0.5 2xl:gap-1.5 xl:flex">
+        <nav className="hidden min-w-0 items-center gap-1.5 xl:flex">
           <div
             ref={dropdownRef}
             className="relative"
