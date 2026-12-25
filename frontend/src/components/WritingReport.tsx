@@ -145,9 +145,9 @@ export function WritingReport() {
   return (
     <section
       id="writing-report"
-      className="site-container pb-14 sm:px-6 lg:px-10 xl:px-12"
+      className="site-container pb-14"
     >
-      <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
+      <div>
         <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-forest">
