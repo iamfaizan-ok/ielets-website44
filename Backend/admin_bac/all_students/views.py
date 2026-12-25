@@ -445,6 +445,7 @@ def _filter_alumni_queryset(request):
         date_basis = "graduated_at"
 
     raw_year = (request.query_params.get("year") or "").strip()
+    raw_months = (request.query_params.get("months") or "").strip()
     raw_month = (request.query_params.get("month") or "").strip()
     course = (request.query_params.get("course") or "").strip()
     search = (request.query_params.get("search") or "").strip()
@@ -462,15 +463,22 @@ def _filter_alumni_queryset(request):
         )
 
     year_val = int(raw_year) if raw_year.isdigit() else None
-    month_val = int(raw_month) if raw_month.isdigit() and 1 <= int(raw_month) <= 12 else None
+    month_vals: list[int] = []
+    if raw_months:
+        for part in raw_months.split(","):
+            p = part.strip()
+            if p.isdigit() and 1 <= int(p) <= 12 and int(p) not in month_vals:
+                month_vals.append(int(p))
+    elif raw_month.isdigit() and 1 <= int(raw_month) <= 12:
+        month_vals.append(int(raw_month))
 
     filtered_qs = base_qs
     if year_val:
         filtered_qs = filtered_qs.filter(**{f"{date_basis}__year": year_val})
-    if month_val:
-        filtered_qs = filtered_qs.filter(**{f"{date_basis}__month": month_val})
+    if month_vals:
+        filtered_qs = filtered_qs.filter(**{f"{date_basis}__month__in": month_vals})
 
-    return base_qs, filtered_qs, date_basis, year_val, month_val
+    return base_qs, filtered_qs, date_basis, year_val, month_vals
 
 
 class AlumniListView(APIView):
@@ -479,15 +487,15 @@ class AlumniListView(APIView):
     permission_classes = [IsAdminStaff]
 
     def get(self, request):
-        base_qs, filtered_qs, date_basis, year_val, month_val = _filter_alumni_queryset(request)
+        base_qs, filtered_qs, date_basis, year_val, month_vals = _filter_alumni_queryset(request)
         total_alumni = AdminStudent.objects.filter(status=AdminStudent.Status.GRADUATED).count()
 
         target_year = year_val or timezone.localdate().year
         year_qs = base_qs.filter(**{f"{date_basis}__year": target_year})
         selected_year_count = year_qs.count()
         selected_month_count = (
-            year_qs.filter(**{f"{date_basis}__month": month_val}).count()
-            if month_val
+            year_qs.filter(**{f"{date_basis}__month__in": month_vals}).count()
+            if month_vals
             else filtered_qs.count()
         )
 
@@ -556,7 +564,7 @@ class AlumniExportView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        _base, filtered_qs, date_basis, year_val, month_val = _filter_alumni_queryset(request)
+        _base, filtered_qs, date_basis, year_val, month_vals = _filter_alumni_queryset(request)
         students = list(filtered_qs.order_by("-graduated_at", "-id"))
         headers = [
             "Archived ID",
@@ -611,7 +619,8 @@ class AlumniExportView(APIView):
             )
         if not rows:
             pdf_lines.append("No alumni records matched the selected filters.")
-        subtitle = f"Basis: {date_basis} | Year: {year_val or 'All'} | Month: {month_val or 'All'} | Total: {len(rows)}"
+        months_label = ",".join(str(m) for m in month_vals) if month_vals else "All"
+        subtitle = f"Basis: {date_basis} | Year: {year_val or 'All'} | Months: {months_label} | Total: {len(rows)}"
         payload = build_alumni_pdf("Prime IELTS College - Student Alumni Report", subtitle, pdf_lines)
         resp = HttpResponse(payload, content_type="application/pdf")
         resp["Content-Disposition"] = f'attachment; filename="student-alumni-{stamp}.pdf"'

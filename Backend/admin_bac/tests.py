@@ -546,12 +546,16 @@ class StudentVerificationFlowTests(TestCase):
         self.assertEqual(active_list.status_code, 200)
         self.assertFalse(any(s["id"] == admin_stu.id for s in active_list.data["students"]))
 
-        alumni_list = self.client.get("/api/admin-bac/all-students/alumni/?year=2026&month=12")
+        alumni_list = self.client.get("/api/admin-bac/all-students/alumni/?year=2026&months=1,4,12")
         self.assertEqual(alumni_list.status_code, 200)
         self.assertEqual(alumni_list.data["kpis"]["total_alumni"], 1)
         self.assertEqual(alumni_list.data["kpis"]["selected_year_count"], 1)
         self.assertEqual(alumni_list.data["kpis"]["selected_month_count"], 1)
         self.assertEqual(alumni_list.data["alumni"][0]["studentId"], original_code)
+
+        alumni_miss = self.client.get("/api/admin-bac/all-students/alumni/?year=2026&months=1,4")
+        self.assertEqual(alumni_miss.status_code, 200)
+        self.assertEqual(len(alumni_miss.data["alumni"]), 0)
 
         # Export authorization & sanitized CSV / XLSX / PDF outputs
         self.client.credentials()

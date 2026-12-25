@@ -28,7 +28,7 @@ export function AlumniPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [yearFilter, setYearFilter] = useState<number | "">("");
-  const [monthFilter, setMonthFilter] = useState<number | "">("");
+  const [selectedMonths, setSelectedMonths] = useState<number[]>([]);
   const [courseFilter, setCourseFilter] = useState("All");
   const [dateBasis, setDateBasis] = useState<"graduated_at" | "enrolled_at">("graduated_at");
   const [search, setSearch] = useState("");
@@ -64,7 +64,7 @@ export function AlumniPage() {
     try {
       const data = await fetchAlumniReport({
         year: yearFilter,
-        month: monthFilter,
+        months: selectedMonths,
         course: courseFilter,
         date_basis: dateBasis,
         search,
@@ -75,7 +75,7 @@ export function AlumniPage() {
     } finally {
       setLoading(false);
     }
-  }, [yearFilter, monthFilter, courseFilter, dateBasis, search]);
+  }, [yearFilter, selectedMonths, courseFilter, dateBasis, search]);
 
   useEffect(() => {
     void loadAlumni();
@@ -88,7 +88,7 @@ export function AlumniPage() {
     try {
       await downloadAlumniExport(fmt, {
         year: yearFilter,
-        month: monthFilter,
+        months: selectedMonths,
         course: courseFilter,
         date_basis: dateBasis,
         search,
@@ -116,16 +116,30 @@ export function AlumniPage() {
     }
   }
 
+  function toggleMonth(monthNum: number) {
+    setSelectedMonths((prev) =>
+      prev.includes(monthNum)
+        ? prev.filter((m) => m !== monthNum)
+        : [...prev, monthNum].sort((a, b) => a - b),
+    );
+  }
+
   const alumni = report?.alumni ?? [];
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthsSummary =
+    selectedMonths.length === 0
+      ? ""
+      : selectedMonths.length <= 2
+        ? selectedMonths.map((m) => monthNames[m - 1]).join(", ")
+        : `${selectedMonths.length} Months`;
   const dateBadgeLabel =
-    monthFilter && yearFilter
-      ? `${monthNames[monthFilter - 1]} ${yearFilter}`
-      : yearFilter
-        ? String(yearFilter)
-        : monthFilter
-          ? monthNames[monthFilter - 1]
-          : "All Dates";
+    monthsSummary && yearFilter
+      ? `${monthsSummary} · ${yearFilter}`
+      : monthsSummary
+        ? monthsSummary
+        : yearFilter
+          ? String(yearFilter)
+          : "All Months";
 
   return (
     <div className="space-y-5">
@@ -206,7 +220,7 @@ export function AlumniPage() {
 
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
-            <span>{monthFilter ? "Selected Month" : "Filtered Matches"}</span>
+            <span>{selectedMonths.length > 0 ? "Selected Months" : "Filtered Matches"}</span>
             <Users className="h-4 w-4 text-[#c41e2e]" />
           </div>
           <p className="mt-2 font-serif text-3xl font-bold text-slate-900">
@@ -244,12 +258,12 @@ export function AlumniPage() {
             onClick={() => setDatePickerOpen((prev) => !prev)}
             aria-expanded={datePickerOpen}
             className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
-              yearFilter || monthFilter
-                ? "border-[#c41e2e]/40 bg-rose-50 text-[#991623]"
+              yearFilter || selectedMonths.length > 0
+                ? "border-[#b91c1c]/40 bg-rose-50 text-[#b91c1c]"
                 : "border-slate-300/70 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <Calendar className="h-3.5 w-3.5 text-[#c41e2e]" />
+            <Calendar className="h-3.5 w-3.5 text-[#b91c1c]" />
             <span>{dateBadgeLabel}</span>
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-150 ${
@@ -264,14 +278,14 @@ export function AlumniPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Filter by Month &amp; Year
                 </span>
-                {(yearFilter || monthFilter) && (
+                {(yearFilter || selectedMonths.length > 0) && (
                   <button
                     type="button"
                     onClick={() => {
                       setYearFilter("");
-                      setMonthFilter("");
+                      setSelectedMonths([]);
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#c41e2e] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#b91c1c] hover:underline"
                   >
                     <X className="h-3 w-3" />
                     Reset
@@ -289,8 +303,8 @@ export function AlumniPage() {
                     onClick={() => setYearFilter("")}
                     className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                       yearFilter === ""
-                        ? "bg-[#c41e2e] text-white"
-                        : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                        ? "bg-[#b91c1c] text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#b91c1c]"
                     }`}
                   >
                     All
@@ -302,8 +316,8 @@ export function AlumniPage() {
                       onClick={() => setYearFilter(y)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         yearFilter === y
-                          ? "bg-[#c41e2e] text-white"
-                          : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                          ? "bg-[#b91c1c] text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#b91c1c]"
                       }`}
                     >
                       {y}
@@ -314,32 +328,33 @@ export function AlumniPage() {
 
               <div className="mt-3.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Month
+                  Month (Multi-Select)
                 </p>
                 <div className="mt-1.5 grid grid-cols-4 gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setMonthFilter("")}
+                    onClick={() => setSelectedMonths([])}
                     className={`col-span-4 rounded-xl py-1.5 text-xs font-semibold transition-colors ${
-                      monthFilter === ""
-                        ? "bg-[#c41e2e] text-white"
-                        : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                      selectedMonths.length === 0
+                        ? "bg-[#b91c1c] text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#b91c1c]"
                     }`}
                   >
                     All Months
                   </button>
                   {monthNames.map((label, idx) => {
                     const mNum = idx + 1;
-                    const active = monthFilter === mNum;
+                    const active = selectedMonths.includes(mNum);
                     return (
                       <button
                         key={label}
                         type="button"
-                        onClick={() => setMonthFilter(active ? "" : mNum)}
+                        onClick={() => toggleMonth(mNum)}
+                        aria-pressed={active}
                         className={`rounded-xl py-1.5 text-xs font-semibold transition-colors ${
                           active
-                            ? "bg-[#c41e2e] text-white"
-                            : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                            ? "bg-[#b91c1c] text-white"
+                            : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#b91c1c]"
                         }`}
                       >
                         {label}

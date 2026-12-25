@@ -215,7 +215,7 @@ export interface AlumniReportResponse {
 
 export interface AlumniFilterParams {
   year?: number | "";
-  month?: number | "";
+  months?: number[];
   course?: string;
   date_basis?: "graduated_at" | "enrolled_at";
   search?: string;
@@ -224,7 +224,9 @@ export interface AlumniFilterParams {
 function buildAlumniQuery(params: AlumniFilterParams): string {
   const qs = new URLSearchParams();
   if (params.year) qs.set("year", String(params.year));
-  if (params.month) qs.set("month", String(params.month));
+  if (params.months && params.months.length > 0) {
+    qs.set("months", params.months.join(","));
+  }
   if (params.course && params.course !== "All") qs.set("course", params.course);
   if (params.date_basis) qs.set("date_basis", params.date_basis);
   if (params.search?.trim()) qs.set("search", params.search.trim());
