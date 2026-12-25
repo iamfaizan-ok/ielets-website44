@@ -182,21 +182,21 @@ export function AlumniPage() {
 
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
-            <span>Year {report?.kpis.selected_year ?? ""} Count</span>
+            <span>Selected ({dateBadgeLabel})</span>
             <Calendar className="h-4 w-4 text-[#c41e2e]" />
           </div>
           <p className="mt-2 font-serif text-3xl font-bold text-slate-900">
-            {report?.kpis.selected_year_count ?? 0}
+            {alumni.length}
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
-            <span>{selectedMonths.length > 0 ? "Selected Months" : "Filtered Matches"}</span>
+            <span>Filtered Matches</span>
             <Users className="h-4 w-4 text-[#c41e2e]" />
           </div>
           <p className="mt-2 font-serif text-3xl font-bold text-slate-900">
-            {report?.kpis.selected_month_count ?? 0}
+            0
           </p>
         </div>
       </div>
