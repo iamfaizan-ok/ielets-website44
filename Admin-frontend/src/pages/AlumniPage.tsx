@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Calendar,
+  ChevronDown,
   Download,
   FileSpreadsheet,
   FileText,
@@ -8,6 +9,7 @@ import {
   RotateCcw,
   Search,
   Users,
+  X,
 } from "lucide-react";
 import {
   downloadAlumniExport,
@@ -35,6 +37,26 @@ export function AlumniPage() {
   const [restoringId, setRestoringId] = useState<number | null>(null);
   const [restoreBanner, setRestoreBanner] = useState<string | null>(null);
   const [exporting, setExporting] = useState<"csv" | "xlsx" | "pdf" | null>(null);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!datePickerOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (datePickerRef.current && !datePickerRef.current.contains(e.target as Node)) {
+        setDatePickerOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setDatePickerOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [datePickerOpen]);
 
   const loadAlumni = useCallback(async () => {
     setLoading(true);
@@ -95,10 +117,15 @@ export function AlumniPage() {
   }
 
   const alumni = report?.alumni ?? [];
-  const maxMonthCount = Math.max(
-    1,
-    ...(report?.monthly_breakdown.map((m) => m.count) ?? [1]),
-  );
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dateBadgeLabel =
+    monthFilter && yearFilter
+      ? `${monthNames[monthFilter - 1]} ${yearFilter}`
+      : yearFilter
+        ? String(yearFilter)
+        : monthFilter
+          ? monthNames[monthFilter - 1]
+          : "All Dates";
 
   return (
     <div className="space-y-5">
@@ -188,55 +215,6 @@ export function AlumniPage() {
         </div>
       </div>
 
-      {/* Month-wise Breakdown */}
-      {report && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Month-Wise {dateBasis === "graduated_at" ? "Completion" : "Enrollment"} Breakdown ({report.kpis.selected_year})
-            </p>
-            {monthFilter && (
-              <button
-                type="button"
-                onClick={() => setMonthFilter("")}
-                className="text-xs font-semibold text-[#c41e2e] hover:underline"
-              >
-                Clear month filter
-              </button>
-            )}
-          </div>
-          <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
-            {report.monthly_breakdown.map((m) => {
-              const active = monthFilter === m.month;
-              const pct = Math.round((m.count / maxMonthCount) * 100);
-              return (
-                <button
-                  key={m.month}
-                  type="button"
-                  onClick={() => setMonthFilter(active ? "" : m.month)}
-                  className={`rounded-xl border p-2 text-left transition-colors ${
-                    active
-                      ? "border-[#c41e2e] bg-rose-50 text-[#991623]"
-                      : "border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-rose-50/50"
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span>{m.label}</span>
-                    <span>{m.count}</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="h-full rounded-full bg-[#c41e2e]"
-                      style={{ width: `${m.count > 0 ? Math.max(pct, 12) : 0}%` }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-300/60 pb-4">
         <div className="relative w-full max-w-xs">
@@ -259,18 +237,120 @@ export function AlumniPage() {
           <option value="enrolled_at">Basis: Enrolled Date</option>
         </select>
 
-        <select
-          value={yearFilter}
-          onChange={(e) => setYearFilter(e.target.value ? Number(e.target.value) : "")}
-          className="rounded-full border border-slate-300/70 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-[#c41e2e] focus:outline-none"
-        >
-          <option value="">All Years</option>
-          {(report?.available_years ?? []).map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
+        {/* Compact Calendar Icon Month-Year Picker */}
+        <div className="relative" ref={datePickerRef}>
+          <button
+            type="button"
+            onClick={() => setDatePickerOpen((prev) => !prev)}
+            aria-expanded={datePickerOpen}
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              yearFilter || monthFilter
+                ? "border-[#c41e2e]/40 bg-rose-50 text-[#991623]"
+                : "border-slate-300/70 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <Calendar className="h-3.5 w-3.5 text-[#c41e2e]" />
+            <span>{dateBadgeLabel}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                datePickerOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {datePickerOpen && (
+            <div className="animate-admin-page-swap absolute left-0 z-30 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Filter by Month &amp; Year
+                </span>
+                {(yearFilter || monthFilter) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setYearFilter("");
+                      setMonthFilter("");
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#c41e2e] hover:underline"
+                  >
+                    <X className="h-3 w-3" />
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Year
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setYearFilter("")}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      yearFilter === ""
+                        ? "bg-[#c41e2e] text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                    }`}
+                  >
+                    All
+                  </button>
+                  {(report?.available_years ?? []).map((y) => (
+                    <button
+                      key={y}
+                      type="button"
+                      onClick={() => setYearFilter(y)}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        yearFilter === y
+                          ? "bg-[#c41e2e] text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                      }`}
+                    >
+                      {y}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Month
+                </p>
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMonthFilter("")}
+                    className={`col-span-4 rounded-xl py-1.5 text-xs font-semibold transition-colors ${
+                      monthFilter === ""
+                        ? "bg-[#c41e2e] text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                    }`}
+                  >
+                    All Months
+                  </button>
+                  {monthNames.map((label, idx) => {
+                    const mNum = idx + 1;
+                    const active = monthFilter === mNum;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => setMonthFilter(active ? "" : mNum)}
+                        className={`rounded-xl py-1.5 text-xs font-semibold transition-colors ${
+                          active
+                            ? "bg-[#c41e2e] text-white"
+                            : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-[#c41e2e]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         <select
           value={courseFilter}
