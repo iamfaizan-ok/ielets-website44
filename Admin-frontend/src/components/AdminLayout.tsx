@@ -95,7 +95,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             }`}
           >
             <div className={`flex items-center ${isExpanded ? "gap-3" : "justify-center"}`}>
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
                 <img
                   src="/logo.png?v=2"
                   alt="Prime IELTS College"
@@ -214,7 +214,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     }`
                   }
                 >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <Icon className="h-5 w-5 shrink-0" />
                   <span
                     className={`whitespace-nowrap transition-all duration-200 ${
                       isExpanded

@@ -56,7 +56,7 @@ export function BrandLogo({
         width={isLg ? 60 : 52}
         height={isLg ? 60 : 52}
         className={`${
-          isLg ? "h-14 w-14" : "h-10 w-10 sm:h-12 sm:w-12"
+          isLg ? "h-16 w-16" : "h-11 w-11 sm:h-13 sm:w-13"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}

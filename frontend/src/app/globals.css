@@ -20,7 +20,7 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: clamp(16.5px, 0.22vw + 16px, 18.5px);
 }
 
 html,
@@ -32,8 +32,8 @@ body {
 body {
   background-color: var(--color-cream);
   color: var(--color-ink);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 @layer components {
