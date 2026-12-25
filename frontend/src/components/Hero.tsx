@@ -75,12 +75,12 @@ export function Hero() {
           <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-crimson">
             Online IELTS Preparation
           </p>
-          <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] xl:text-[3.1rem]">
+          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl xl:text-[3.35rem]">
             Big ambitions.
             <br />
             Better English.
           </h1>
-          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
             Meet PRIME IELTS COLLEGE. Your structured space to train English
             skills, build daily study habits, and move from prep to perfect.
           </p>

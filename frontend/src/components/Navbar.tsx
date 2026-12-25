@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-[12.5px] xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 2xl:px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -53,10 +53,10 @@ export function BrandLogo({
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 56 : 40}
-        height={isLg ? 56 : 40}
+        width={isLg ? 64 : 48}
+        height={isLg ? 64 : 48}
         className={`${
-          isLg ? "h-14 w-14" : "h-9 w-9 sm:h-10 sm:w-10"
+          isLg ? "h-16 w-16" : "h-10 w-10 sm:h-12 sm:w-12"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,15 +64,15 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-lg sm:text-xl" : "text-sm sm:text-base xl:text-lg"
+            isLg ? "text-xl sm:text-2xl" : "text-base sm:text-lg xl:text-xl"
           } font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
         </span>
         <span
           className={`mt-1 truncate ${
-            isLg ? "text-[10px]" : "text-[8.5px] sm:text-[9px] xl:text-[10px]"
-          } font-semibold uppercase tracking-[0.12em] xl:tracking-[0.16em] ${
+            isLg ? "text-[11px]" : "text-[9.5px] sm:text-[10.5px]"
+          } font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] ${
             light ? "text-slate-300" : "text-crimson"
           }`}
         >
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="site-container flex items-center justify-between gap-2 xl:gap-4 py-2.5">
+      <div className="site-container flex items-center justify-between gap-3 py-2.5">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden min-w-0 items-center gap-0.5 xl:gap-1 lg:flex">
+        <nav className="hidden min-w-0 items-center gap-0.5 2xl:gap-1.5 xl:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -258,7 +258,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:mt-1 lg:flex shrink-0">
+        <div className="hidden items-center gap-2 xl:flex shrink-0">
           {isDashboard || user ? (
             <div ref={accountRef} className="relative">
               <button
@@ -396,7 +396,7 @@ export function Navbar() {
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark lg:hidden"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark xl:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -442,7 +442,7 @@ export function Navbar() {
       )}
 
       {open && (
-        <div className="border-t border-border bg-cream px-4 py-4 lg:hidden">
+        <div className="border-t border-border bg-cream px-4 py-4 xl:hidden">
           <nav className="flex flex-col gap-2">
             <button
               type="button"

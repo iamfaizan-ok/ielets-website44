@@ -35,11 +35,11 @@ export function DashboardHero() {
             Student Dashboard · Target Band {user?.target_band ?? "7.5"}
           </span>
 
-          <h1 className="mt-3.5 font-serif text-2xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-[1.75rem] lg:text-[2rem] sm:whitespace-nowrap">
+          <h1 className="mt-3.5 font-serif text-2xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-3xl xl:text-[2.15rem] sm:whitespace-nowrap">
             Welcome back, {displayName}!
           </h1>
 
-          <p className="mt-3.5 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
+          <p className="mt-3.5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
             Your personalized IELTS workspace is synced with PostgreSQL. Pick
             any skill below and keep building steady momentum toward your target
             band score.
