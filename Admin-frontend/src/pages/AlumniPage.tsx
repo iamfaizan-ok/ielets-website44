@@ -136,7 +136,7 @@ export function AlumniPage() {
             type="button"
             onClick={() => void handleExport("xlsx")}
             disabled={exporting !== null}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3.5 text-xs font-bold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
           >
             <FileSpreadsheet className="h-4 w-4 shrink-0" />
             {exporting === "xlsx" ? "Exporting..." : "Export Excel"}
@@ -145,7 +145,7 @@ export function AlumniPage() {
             type="button"
             onClick={() => void handleExport("csv")}
             disabled={exporting !== null}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300/80 bg-white px-3.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300/80 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
           >
             <Download className="h-4 w-4 shrink-0" />
             {exporting === "csv" ? "Exporting..." : "CSV"}
@@ -154,7 +154,7 @@ export function AlumniPage() {
             type="button"
             onClick={() => void handleExport("pdf")}
             disabled={exporting !== null}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#c41e2e] px-3.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#c41e2e] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:opacity-60"
           >
             <FileText className="h-4 w-4 shrink-0" />
             {exporting === "pdf" ? "Exporting..." : "Export PDF"}
@@ -202,7 +202,7 @@ export function AlumniPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-300/60 pb-4">
+      <div className="flex flex-wrap items-center gap-3 border-b border-slate-300/60 pb-4">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -210,7 +210,7 @@ export function AlumniPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, archived ID, email..."
-            className="h-9 w-full rounded-full border border-slate-300/70 bg-white pl-9 pr-3.5 text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
+            className="h-10 w-full rounded-full border border-slate-300/70 bg-white pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
           />
         </div>
 
@@ -220,16 +220,16 @@ export function AlumniPage() {
             type="button"
             onClick={() => setDatePickerOpen((prev) => !prev)}
             aria-expanded={datePickerOpen}
-            className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors ${
               yearFilter || selectedMonths.length > 0
                 ? "border-[#b91c1c]/40 bg-rose-50 text-[#b91c1c]"
                 : "border-slate-300/70 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#b91c1c]" />
+            <Calendar className="h-4 w-4 shrink-0 text-[#b91c1c]" />
             <span>{dateBadgeLabel}</span>
             <ChevronDown
-              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
+              className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
                 datePickerOpen ? "rotate-180" : ""
               }`}
             />
@@ -333,7 +333,7 @@ export function AlumniPage() {
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="h-9 rounded-full border border-slate-300/70 bg-white px-3.5 text-xs font-semibold text-slate-700 focus:border-[#c41e2e] focus:outline-none"
+          className="h-10 rounded-full border border-slate-300/70 bg-white px-4 text-sm font-semibold text-slate-700 focus:border-[#c41e2e] focus:outline-none"
         >
           <option value="All">All Courses</option>
           {(report?.available_courses ?? []).map((c) => (
