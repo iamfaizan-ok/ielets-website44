@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 xl:px-3 py-1.5 text-[13px] xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -53,10 +53,10 @@ export function BrandLogo({
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 60 : 52}
-        height={isLg ? 60 : 52}
+        width={isLg ? 60 : 44}
+        height={isLg ? 60 : 44}
         className={`${
-          isLg ? "h-16 w-16" : "h-11 w-11 sm:h-13 sm:w-13"
+          isLg ? "h-16 w-16" : "h-10 w-10 sm:h-11 sm:w-11"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,15 +64,15 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-sm sm:text-lg lg:text-xl"
+            isLg ? "text-xl sm:text-2xl" : "text-sm sm:text-base lg:text-lg"
           } font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
         </span>
         <span
           className={`mt-1 truncate ${
-            isLg ? "text-[11px]" : "text-[9px] sm:text-[11px]"
-          } font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] ${
+            isLg ? "text-[11px]" : "text-[9px] sm:text-[10px]"
+          } font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] ${
             light ? "text-slate-300" : "text-crimson"
           }`}
         >
@@ -186,7 +186,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex w-full max-w-[1760px] items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="site-container flex items-center justify-between gap-3 py-2.5">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
         <nav className="hidden shrink-0 items-center gap-0.5 xl:gap-1.5 lg:mt-1 lg:flex">

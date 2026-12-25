@@ -20,7 +20,7 @@
 }
 
 html {
-  font-size: clamp(16.5px, 0.22vw + 16px, 18.5px);
+  font-size: 16px;
 }
 
 html,
