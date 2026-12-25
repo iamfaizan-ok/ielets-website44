@@ -353,7 +353,7 @@ export function AlumniPage() {
               <th className="px-5 py-3.5">Archived ID</th>
               <th className="px-5 py-3.5">Enrolled</th>
               <th className="px-5 py-3.5">Graduated</th>
-              <th className="px-5 py-3.5">Report</th>
+              <th className="px-5 py-3.5">Stu-score</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70">
@@ -375,11 +375,6 @@ export function AlumniPage() {
                   <td className="px-5 py-3.5">
                     <p className="font-semibold text-slate-900">{student.name}</p>
                     <p className="text-xs text-[#c41e2e]">{student.course}</p>
-                    {student.graduationNotes && (
-                      <p className="mt-0.5 text-[11px] text-slate-500">
-                        {student.graduationNotes}
-                      </p>
-                    )}
                   </td>
                   <td className="px-5 py-3.5">
                     <span className="inline-block rounded-full border border-slate-300/70 bg-white px-3 py-1 font-mono text-xs font-semibold text-slate-700">
@@ -393,14 +388,9 @@ export function AlumniPage() {
                     {student.graduatedAt || "—"}
                   </td>
                   <td className="px-5 py-3.5">
-                    <button
-                      type="button"
-                      onClick={() => setStatusStudent(student)}
-                      title="View archived student report"
-                      className="rounded-full p-2 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#c41e2e]"
-                    >
-                      <FileText className="h-4 w-4" />
-                    </button>
+                    <span className="inline-flex items-center rounded-full border border-rose-200/80 bg-rose-50 px-3 py-1 font-mono text-xs font-bold text-[#991623]">
+                      {student.graduationNotes || "—"}
+                    </span>
                   </td>
                 </tr>
               ))

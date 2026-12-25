@@ -293,14 +293,14 @@ export function StudentsPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Certificate / Notes (Optional)
+                  Student Score / Band
                 </label>
                 <input
                   type="text"
                   value={graduationNotesInput}
                   onChange={(e) => setGraduationNotesInput(e.target.value)}
                   maxLength={500}
-                  placeholder="e.g., Completed IELTS Band 7.5"
+                  placeholder="e.g., 7.5"
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
                 />
               </div>

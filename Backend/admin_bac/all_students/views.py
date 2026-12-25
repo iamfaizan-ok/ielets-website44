@@ -592,7 +592,11 @@ class AlumniExportView(APIView):
         ]
         rows: list[list[object]] = []
         for s in students:
-            score_label = score_by_email.get((s.linked_user_email or "").lower(), "—")
+            score_label = (
+                s.graduation_notes.strip()
+                or score_by_email.get((s.linked_user_email or "").lower(), "")
+                or "—"
+            )
             rows.append(
                 [
                     f"#{s.display_student_id}" if s.display_student_id else "—",
