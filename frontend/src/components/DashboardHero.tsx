@@ -45,18 +45,18 @@ export function DashboardHero() {
             band score.
           </p>
 
-          <div className="mt-6 w-full max-w-md space-y-2.5">
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1.35fr_1fr]">
+          <div className="mt-6 w-full max-w-md space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.35fr_1fr]">
               <Link
                 href="#modules"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-forest/35 bg-surface px-5 py-2.5 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-forest/35 bg-surface px-6 py-3 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
               >
                 Start your Daily Practice
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
               <Link
                 href="#history-analytics"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-forest/35 bg-surface px-5 py-2.5 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-forest/35 bg-surface px-6 py-3 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
               >
                 My Progress
               </Link>
@@ -71,7 +71,7 @@ export function DashboardHero() {
                 type="button"
                 onClick={() => setAcademicOpen((prev) => !prev)}
                 aria-expanded={academicOpen}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest-dark"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest-dark"
               >
                 <GraduationCap className="h-4 w-4 shrink-0" />
                 Student Academic

@@ -385,7 +385,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="whitespace-nowrap rounded-full border border-border bg-surface px-3.5 xl:px-4 py-1.5 xl:py-2 text-[13px] xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
             </button>
