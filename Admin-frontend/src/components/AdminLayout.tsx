@@ -276,8 +276,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[82px]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-300/60 bg-[#f5f6f8]/90 px-4 backdrop-blur-md sm:px-7">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-slate-300/60 bg-[#f5f6f8]/90 backdrop-blur-md">
+          <div className="admin-container flex h-16 items-center justify-between">
+            <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -359,10 +360,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 </div>
               )}
             </div>
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="admin-container flex-1 py-4 sm:py-6">
           {apiError && (
             <div
               role="alert"
