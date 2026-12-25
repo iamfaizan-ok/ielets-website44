@@ -8,7 +8,7 @@ export function PageMascotHost() {
       <Mascot
         directions="/mascots/kamran-directions.webp"
         reactions="/mascots/kamran-reactions.webp"
-        size={48}
+        size={58}
         label="Kamran IELTS mascot"
       />
     </div>

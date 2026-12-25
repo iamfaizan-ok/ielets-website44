@@ -123,51 +123,6 @@ body {
   animation: nav-shimmer-spin 2.8s linear infinite;
 }
 
-button:not(:disabled):not(.nav-active-pill):not([class*="absolute"]):not(
-    [class*="fixed"]
-  ):not([class*="sticky"]):hover,
-a[class*="rounded-"]:not(.nav-active-pill):not([class*="absolute"]):not(
-    [class*="fixed"]
-  ):not([class*="sticky"]):hover,
-[role="button"]:not(.nav-active-pill):not([class*="absolute"]):not(
-    [class*="fixed"]
-  ):not([class*="sticky"]):hover {
-  position: relative;
-}
-
-button:not(:disabled):not(.nav-active-pill):not([class*="absolute"]):not(
-    [class*="fixed"]
-  ):not([class*="sticky"]):hover::before,
-a[class*="rounded-"]:not(.nav-active-pill):not([class*="absolute"]):not(
-    [class*="fixed"]
-  ):not([class*="sticky"]):hover::before,
-[role="button"]:not(.nav-active-pill):not([class*="absolute"]):not(
-    [class*="fixed"]
-  ):not([class*="sticky"]):hover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  border-radius: inherit;
-  padding: 2px;
-  background: conic-gradient(
-    from var(--nav-angle),
-    transparent 0deg,
-    transparent 240deg,
-    #c41e2e 280deg,
-    #ffffff 315deg,
-    #ef4444 345deg,
-    transparent 360deg
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  animation: nav-shimmer-spin 2s linear infinite;
-}
-
 @keyframes auth-swap-forward {
   0% {
     opacity: 0;
