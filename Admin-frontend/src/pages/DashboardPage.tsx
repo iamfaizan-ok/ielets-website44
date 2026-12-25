@@ -22,39 +22,33 @@ export function DashboardPage() {
   const expectedFee = students.reduce((sum, s) => sum + s.standardFee, 0);
 
   return (
-    <div className="space-y-6">
-      {/* Modern Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-rose-100/60 blur-3xl"
-        />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c41e2e]">
-              <Sparkles className="h-3 w-3" />
-              Academy Overview
-            </span>
-            <h1 className="mt-2 font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Welcome back, Administrator
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Monitor student enrollments, daily attendance, and fee collections in one place.
-            </p>
-          </div>
-
-          <Link
-            to="/verification"
-            className="inline-flex items-center gap-2 rounded-full bg-[#c41e2e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
-          >
-            <UserCheck className="h-4 w-4" />
-            Student Verification
-          </Link>
+    <div className="space-y-4">
+      {/* Clean Open Header (No Box, Tight Vertical Spacing) */}
+      <section className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/60 pb-3.5">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#c41e2e]">
+            <Sparkles className="h-3 w-3" />
+            Academy Overview
+          </span>
+          <h1 className="mt-0.5 font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+            Welcome back, Administrator
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            Monitor student enrollments, daily attendance, and fee collections in one place.
+          </p>
         </div>
+
+        <Link
+          to="/verification"
+          className="inline-flex items-center gap-2 rounded-full bg-[#c41e2e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
+        >
+          <UserCheck className="h-4 w-4" />
+          Student Verification
+        </Link>
       </section>
 
       {/* 4 Animated Digital Circular Gauges (no boxes) */}
-      <section className="grid grid-cols-2 gap-6 py-2 lg:grid-cols-4 justify-items-center">
+      <section className="grid grid-cols-2 gap-4 py-1 lg:grid-cols-4 justify-items-center">
         <DigitalCircularStat
           label="Total Students"
           meta="Active enrolled"

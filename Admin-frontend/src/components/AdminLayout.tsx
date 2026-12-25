@@ -27,6 +27,8 @@ const SIDEBAR_ITEMS = [
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, logout, apiError, clearApiError } = useAdmin();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
+  const isExpanded = mobileOpen || sidebarHovered;
   const { pathname } = useLocation();
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
@@ -53,24 +55,38 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         />
       )}
 
-      {/* Logo-Matched Rich Crimson Sidebar */}
+      {/* Logo-Matched Rich Crimson Sidebar (Icons-only by default, expands on hover) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col justify-between bg-gradient-to-b from-[#991623] via-[#7f121d] to-[#5c0b14] text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        onMouseEnter={() => setSidebarHovered(true)}
+        onMouseLeave={() => setSidebarHovered(false)}
+        className={`fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between overflow-x-hidden bg-gradient-to-b from-[#991623] via-[#7f121d] to-[#5c0b14] text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${
+          mobileOpen ? "w-64 translate-x-0 shadow-2xl" : "-translate-x-full"
+        } ${
+          sidebarHovered ? "lg:w-64 lg:shadow-2xl" : "lg:w-[82px]"
         }`}
       >
         <div>
           {/* Brand Lockup */}
-          <div className="flex items-center justify-between gap-2.5 border-b border-white/15 px-4 py-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-sm">
+          <div
+            className={`flex items-center border-b border-white/15 py-4 transition-all duration-200 ${
+              isExpanded ? "justify-between gap-2.5 px-4" : "justify-center px-2"
+            }`}
+          >
+            <div className={`flex items-center ${isExpanded ? "gap-3" : "justify-center"}`}>
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-sm">
                 <img
                   src="/logo.png?v=2"
                   alt="Prime IELTS College"
                   className="h-full w-full object-contain"
                 />
               </div>
-              <div className="min-w-0 leading-tight">
+              <div
+                className={`min-w-0 leading-tight whitespace-nowrap transition-all duration-200 ${
+                  isExpanded
+                    ? "w-auto opacity-100"
+                    : "pointer-events-none w-0 overflow-hidden opacity-0"
+                }`}
+              >
                 <p className="font-serif text-[15px] font-bold tracking-tight text-white">
                   Prime IELTS College
                 </p>
@@ -79,18 +95,26 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl p-1.5 text-white/75 hover:bg-white/10 lg:hidden"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            {mobileOpen && (
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl p-1.5 text-white/75 hover:bg-white/10 lg:hidden"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
           </div>
 
           {/* Navigation */}
           <div className="pl-3.5 pt-5">
-            <p className="px-3 pb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200/75">
+            <p
+              className={`px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200/75 whitespace-nowrap transition-all duration-200 ${
+                isExpanded
+                  ? "pb-2.5 opacity-100"
+                  : "h-0 overflow-hidden pb-0 opacity-0"
+              }`}
+            >
               Management
             </p>
             <nav className="relative space-y-2">
@@ -155,16 +179,27 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   to={to}
                   end={end}
                   onClick={() => setMobileOpen(false)}
+                  title={!isExpanded ? label : undefined}
                   className={({ isActive }) =>
-                    `relative z-10 flex items-center gap-3 py-3 pl-4 pr-5 text-sm transition-colors duration-200 ${
+                    `relative z-10 flex items-center py-3 text-sm transition-colors duration-200 ${
+                      isExpanded ? "gap-3 pl-4 pr-5" : "justify-center px-2 mr-3.5"
+                    } ${
                       isActive
                         ? "sidebar-active-tab font-bold text-[#991623]"
                         : "mr-3.5 rounded-2xl font-semibold text-white/85 hover:bg-white/10 hover:text-white"
                     }`
                   }
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {label}
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <span
+                    className={`whitespace-nowrap transition-all duration-200 ${
+                      isExpanded
+                        ? "w-auto opacity-100"
+                        : "pointer-events-none w-0 overflow-hidden opacity-0"
+                    }`}
+                  >
+                    {label}
+                  </span>
                 </NavLink>
               ))}
             </nav>
@@ -173,7 +208,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
         {/* Bottom Card */}
         <div className="p-3.5 space-y-2.5">
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-xs">
+          <div
+            className={`rounded-2xl border border-white/15 bg-white/10 text-xs whitespace-nowrap transition-all duration-200 ${
+              isExpanded
+                ? "p-3.5 opacity-100"
+                : "pointer-events-none max-h-0 overflow-hidden border-0 p-0 opacity-0"
+            }`}
+          >
             <p className="text-rose-100/85">
               Developed by <span className="font-bold text-white">M. Faizan</span>
             </p>
@@ -190,16 +231,27 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             onClick={() => {
               void logout();
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-[#991623]"
+            title={!isExpanded ? "Logout" : undefined}
+            className={`flex w-full items-center justify-center rounded-2xl border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-[#991623] ${
+              isExpanded ? "gap-2 px-3.5" : "px-2"
+            }`}
           >
-            <LogOut className="h-4 w-4" />
-            Logout
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span
+              className={`whitespace-nowrap transition-all duration-200 ${
+                isExpanded
+                  ? "w-auto opacity-100"
+                  : "pointer-events-none w-0 overflow-hidden opacity-0"
+              }`}
+            >
+              Logout
+            </span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Shell */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[82px]">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-300/60 bg-[#f5f6f8]/90 px-4 backdrop-blur-md sm:px-7">
           <div className="flex items-center gap-3">
             <button
