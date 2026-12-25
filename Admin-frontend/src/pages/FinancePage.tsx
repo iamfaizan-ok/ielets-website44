@@ -68,33 +68,33 @@ export function FinancePage() {
       </div>
 
       {/* 3 Modern Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+      <div className="grid gap-3.5 md:grid-cols-3">
+        <div className="rounded-2xl border border-[#c41e2e]/15 bg-[#f5f6f8] px-4 py-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-slate-500">Total Collected</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
               <CheckCircle2 className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 font-serif text-2xl font-bold text-slate-900">
+          <p className="mt-2 font-serif text-xl font-bold text-slate-900">
             Rs. {totalCollected.toLocaleString()}
           </p>
-          <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
+          <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
             <TrendingUp className="h-3.5 w-3.5" />
             {collectionPct}% of expected tuition collected
           </p>
         </div>
 
-        <div className="rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+        <div className="rounded-2xl border border-[#c41e2e]/15 bg-[#f5f6f8] px-4 py-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-slate-500">
               Pending Receivables
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 font-serif text-2xl font-bold text-[#c2610c]">
+          <p className="mt-2 font-serif text-xl font-bold text-[#c2610c]">
             Rs. {pendingReceivables.toLocaleString()}
           </p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
@@ -105,19 +105,19 @@ export function FinancePage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+        <div className="rounded-2xl border border-[#c41e2e]/15 bg-[#f5f6f8] px-4 py-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-slate-500">
               Registered Students
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-rose-50 text-[#c41e2e]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-[#c41e2e]">
               <Users className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 font-serif text-2xl font-bold text-slate-900">
+          <p className="mt-2 font-serif text-xl font-bold text-slate-900">
             {students.length}
           </p>
-          <p className="mt-1.5 text-xs font-semibold text-[#c41e2e]">
+          <p className="mt-1 text-[11px] font-semibold text-[#c41e2e]">
             Standard Fee: Rs. {STANDARD_FEE.toLocaleString()} / student
           </p>
         </div>
