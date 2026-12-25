@@ -65,7 +65,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     } else {
       setIndicator(null);
     }
-  }, [activeIndex]);
+  }, [activeIndex, isExpanded]);
 
   return (
     <div className="min-h-screen flex bg-[#eaecef] text-slate-900">
@@ -130,10 +130,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           {/* Navigation */}
           <div className="pl-3.5 pt-3.5">
             <p
-              className={`px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200/75 whitespace-nowrap transition-all duration-200 ${
-                isExpanded
-                  ? "pb-2 opacity-100"
-                  : "h-0 overflow-hidden pb-0 opacity-0"
+              className={`h-6 px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200/75 whitespace-nowrap transition-opacity duration-200 ${
+                isExpanded ? "opacity-100" : "opacity-0"
               }`}
             >
               Management
