@@ -92,9 +92,9 @@ export function StudentsPage() {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#c41e2e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
+          className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#c41e2e] px-5 text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
         >
-          <Plus className="h-4 w-4 shrink-0" />
+          <Plus className="h-[18px] w-[18px] shrink-0" />
           Add New Student
         </button>
       </div>
@@ -104,13 +104,13 @@ export function StudentsPage() {
         <div className="space-y-3 border-b border-slate-300/60 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-xs">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by Name or ID..."
-                className="h-10 w-full rounded-full border border-slate-300/70 bg-white/80 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-full border border-slate-300/70 bg-white/80 pl-11 pr-5 text-[15px] text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
               />
             </div>
             <p className="text-xs text-slate-500">
