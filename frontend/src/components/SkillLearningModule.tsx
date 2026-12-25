@@ -155,7 +155,7 @@ export function SkillLearningModule({
                     href={resolvedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start gap-3.5 rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                    className="group flex w-full min-w-0 items-start gap-3.5 overflow-hidden rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
                   >
                     {inner}
                   </a>
@@ -164,7 +164,7 @@ export function SkillLearningModule({
                     key={teacher.name}
                     type="button"
                     onClick={() => redirectGuestToSignup("/dashboard")}
-                    className="group flex text-left items-start gap-3.5 rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                    className="group flex w-full min-w-0 text-left items-start gap-3.5 overflow-hidden rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
                   >
                     {inner}
                   </button>
@@ -199,7 +199,7 @@ export function SkillLearningModule({
               const lessonPath = `/lesson/${getLessonSlug(module.id, video.step)}`;
               const content = (
                 <>
-                  <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl bg-cream-dark border border-border">
+                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-cream-dark sm:h-20 sm:w-32">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={video.image}
@@ -213,8 +213,8 @@ export function SkillLearningModule({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-bold text-ink group-hover:text-forest sm:text-base">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <p className="min-w-0 flex-1 truncate text-sm font-bold text-ink group-hover:text-forest sm:text-base">
                         {video.title}
                       </p>
                       {video.badge && (
@@ -247,7 +247,7 @@ export function SkillLearningModule({
                 <Link
                   key={video.step}
                   href={lessonPath}
-                  className="group flex items-center gap-4 rounded-2xl border border-border bg-cream/40 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                  className="group flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-border bg-cream/40 p-3.5 transition-colors hover:border-forest/40 hover:bg-cream sm:gap-4 sm:p-4"
                 >
                   {content}
                 </Link>
@@ -256,7 +256,7 @@ export function SkillLearningModule({
                   key={video.step}
                   type="button"
                   onClick={() => redirectGuestToSignup(lessonPath)}
-                  className="group flex text-left items-center gap-4 rounded-2xl border border-border bg-cream/40 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                  className="group flex w-full min-w-0 text-left items-center gap-3 overflow-hidden rounded-2xl border border-border bg-cream/40 p-3.5 transition-colors hover:border-forest/40 hover:bg-cream sm:gap-4 sm:p-4"
                 >
                   {content}
                 </button>
