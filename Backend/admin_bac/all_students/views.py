@@ -1,9 +1,11 @@
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Avg, Q, Sum
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.models import EmailOTP
 from admin_bac.attendance.models import AttendanceRecord
 from admin_bac.permissions import IsAdminStaff
 from evaluations.models import TestAttempt
@@ -77,10 +79,27 @@ class StudentDetailView(APIView):
         )
 
     def delete(self, _request, pk: int):
-        student = self._get_student(pk)
-        if student is None:
-            return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
-        student.delete()
+        with transaction.atomic():
+            student = AdminStudent.objects.select_for_update().filter(pk=pk).first()
+            if student is None:
+                return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            linked_user = (
+                User.objects.select_for_update()
+                .filter(
+                    student_code=student.student_id,
+                    is_staff=False,
+                    is_superuser=False,
+                )
+                .first()
+            )
+            student.delete()
+
+            if linked_user is not None:
+                if linked_user.email:
+                    EmailOTP.objects.filter(email__iexact=linked_user.email).delete()
+                linked_user.delete()
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

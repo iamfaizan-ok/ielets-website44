@@ -197,8 +197,11 @@ class StudentVerificationFlowTests(TestCase):
     def test_signup_blocked_until_admin_approves_then_can_login_and_delete(self):
         from django.contrib.auth.hashers import make_password
         from django.core import mail
+        from django.core.cache import cache
         from django.test import override_settings
         from accounts.models import EmailOTP
+
+        cache.clear()
 
         with override_settings(
             EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
@@ -375,8 +378,11 @@ class StudentVerificationFlowTests(TestCase):
             self.assertEqual(closed_res.status_code, 400)
 
     def test_rolling_four_days_edit_and_student_sync(self):
+        from django.core.cache import cache
         from admin_bac.all_students.models import AdminStudent
         from admin_bac.all_students.serializers import rolling_four_days
+
+        cache.clear()
 
         days = rolling_four_days()
         student_user = User.objects.create_user(
@@ -431,3 +437,21 @@ class StudentVerificationFlowTests(TestCase):
         self.assertEqual(stu_res.data["attendance"]["present_count"], 2)
         self.assertEqual(stu_res.data["attendance"]["absent_count"], 2)
         self.assertEqual(stu_res.data["attendance"]["attendance_percentage"], 50)
+
+        # Deleting enrolled student from All Students also deletes accounts.User & blocks future login
+        deleted_code = student_user.student_code
+        self.client.force_authenticate(user=None)
+        self._auth_admin()
+        del_enrolled = self.client.delete(f"/api/admin-bac/all-students/{admin_student.id}/")
+        self.assertEqual(del_enrolled.status_code, 204)
+        self.assertFalse(AdminStudent.objects.filter(pk=admin_student.id).exists())
+        self.assertFalse(User.objects.filter(pk=student_user.pk).exists())
+
+        self.client.credentials()
+        self.client.force_authenticate(user=None)
+        login_after_del = self.client.post(
+            "/api/accounts/login/",
+            {"student_code": deleted_code, "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login_after_del.status_code, 401)
