@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, Mic, Sparkles } from "lucide-react";
 
 const WAVE_HEIGHTS = [16, 28, 20, 36, 24, 40, 18, 32, 22, 34, 14, 26];

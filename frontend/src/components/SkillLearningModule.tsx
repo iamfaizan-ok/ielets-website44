@@ -105,10 +105,10 @@ export function SkillLearningModule({
         {/* Famous IELTS Teachers (Locked for guests; URLs fetched only when authenticated) */}
         {module.teachers && module.teachers.length > 0 && (
           <div className="mt-5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted">
               {module.teachersHeading}
             </h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
               {module.teachers.map((teacher) => {
                 const resolvedUrl = user ? teacherUrls[teacher.teacherKey] : undefined;
                 const inner = (
@@ -118,29 +118,29 @@ export function SkillLearningModule({
                       src={teacher.image}
                       alt={teacher.name}
                       loading="lazy"
-                      className="h-11 w-11 shrink-0 rounded-xl object-cover bg-cream-dark border border-border"
+                      className="h-14 w-14 shrink-0 rounded-xl object-cover bg-cream-dark border border-border"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-ink group-hover:text-forest">
+                      <p className="truncate text-sm sm:text-[15px] font-bold text-ink group-hover:text-forest">
                         {teacher.name}
                       </p>
                       {teacher.badge && (
-                        <span className="mt-0.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        <span className="mt-1 inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
                           {teacher.badge}
                         </span>
                       )}
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted">
+                      <p className="mt-1 line-clamp-2 text-xs sm:text-[13px] leading-snug text-muted">
                         {teacher.focus}
                       </p>
-                      <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-forest">
+                      <span className="mt-2 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-forest">
                         {user ? (
                           <>
                             {teacher.cta ?? "YouTube channel"}
-                            <ExternalLink className="h-3 w-3" />
+                            <ExternalLink className="h-3.5 w-3.5" />
                           </>
                         ) : (
                           <>
-                            <Lock className="h-3 w-3 text-amber" />
+                            <Lock className="h-3.5 w-3.5 text-amber" />
                             Sign up to unlock
                           </>
                         )}
@@ -155,7 +155,7 @@ export function SkillLearningModule({
                     href={resolvedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start gap-3 rounded-2xl border border-border bg-cream/60 p-3.5 transition-colors hover:border-forest/40 hover:bg-cream"
+                    className="group flex items-start gap-3.5 rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
                   >
                     {inner}
                   </a>
@@ -164,7 +164,7 @@ export function SkillLearningModule({
                     key={teacher.name}
                     type="button"
                     onClick={() => redirectGuestToSignup("/dashboard")}
-                    className="group flex text-left items-start gap-3 rounded-2xl border border-border bg-cream/60 p-3.5 transition-colors hover:border-forest/40 hover:bg-cream"
+                    className="group flex text-left items-start gap-3.5 rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
                   >
                     {inner}
                   </button>
@@ -175,31 +175,31 @@ export function SkillLearningModule({
         )}
 
         {/* Top 10 Videos (Zero YouTube URLs in DOM; locked for guests) */}
-        <div className="mt-6">
+        <div className="mt-7">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted">
               {module.videosHeading}
             </h3>
             <button
               type="button"
               onClick={() => setShowAllVideos((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:text-amber transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-forest hover:text-amber transition-colors"
             >
               {showAllVideos ? "Show less" : "Show all 10 videos"}
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-4 w-4 transition-transform ${
                   showAllVideos ? "rotate-180" : ""
                 }`}
               />
             </button>
           </div>
 
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
             {visibleVideos.map((video) => {
               const lessonPath = `/lesson/${getLessonSlug(module.id, video.step)}`;
               const content = (
                 <>
-                  <div className="relative h-14 w-22 shrink-0 overflow-hidden rounded-xl bg-cream-dark border border-border">
+                  <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl bg-cream-dark border border-border">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={video.image}
@@ -207,34 +207,34 @@ export function SkillLearningModule({
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute left-1 top-1 rounded-md bg-forest/90 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded-md bg-forest/90 px-2 py-0.5 text-[11px] font-bold text-white">
                       {String(video.step).padStart(2, "0")}
                     </span>
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="truncate text-xs font-bold text-ink group-hover:text-forest sm:text-sm">
+                      <p className="truncate text-sm font-bold text-ink group-hover:text-forest sm:text-base">
                         {video.title}
                       </p>
                       {video.badge && (
-                        <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
                           {video.badge}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-muted">
+                    <p className="mt-1 truncate text-xs sm:text-[13.5px] text-muted">
                       {video.subtitle}
                     </p>
-                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-forest">
+                    <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-[13.5px] font-semibold text-forest">
                       {user ? (
                         <>
-                          <Play className="h-3 w-3 fill-forest" />
+                          <Play className="h-3.5 w-3.5 fill-forest" />
                           {video.cta}
                         </>
                       ) : (
                         <>
-                          <Lock className="h-3 w-3 text-amber" />
+                          <Lock className="h-3.5 w-3.5 text-amber" />
                           Sign up to watch
                         </>
                       )}
@@ -247,7 +247,7 @@ export function SkillLearningModule({
                 <Link
                   key={video.step}
                   href={lessonPath}
-                  className="group flex items-center gap-3.5 rounded-2xl border border-border bg-cream/40 p-3 transition-colors hover:border-forest/40 hover:bg-cream"
+                  className="group flex items-center gap-4 rounded-2xl border border-border bg-cream/40 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
                 >
                   {content}
                 </Link>
@@ -256,7 +256,7 @@ export function SkillLearningModule({
                   key={video.step}
                   type="button"
                   onClick={() => redirectGuestToSignup(lessonPath)}
-                  className="group flex text-left items-center gap-3.5 rounded-2xl border border-border bg-cream/40 p-3 transition-colors hover:border-forest/40 hover:bg-cream"
+                  className="group flex text-left items-center gap-4 rounded-2xl border border-border bg-cream/40 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
                 >
                   {content}
                 </button>

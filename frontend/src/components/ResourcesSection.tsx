@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { COMPACT_RESOURCES } from "@/data/landing";
 
