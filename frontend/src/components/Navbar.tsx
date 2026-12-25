@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1.5 text-[15px] lg:text-[16px] font-medium text-ink transition-colors hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -49,14 +49,14 @@ export function BrandLogo({
 }) {
   const isLg = size === "lg";
   return (
-    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 group shrink-0 max-w-full">
+    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3 group shrink-0 max-w-full">
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 64 : 36}
-        height={isLg ? 64 : 36}
+        width={isLg ? 64 : 48}
+        height={isLg ? 64 : 48}
         className={`${
-          isLg ? "h-16 w-16" : "h-8 w-8 lg:h-9 lg:w-9"
+          isLg ? "h-16 w-16" : "h-11 w-11 lg:h-12 lg:w-12"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,14 +64,14 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-[15px] sm:text-base"
+            isLg ? "text-xl sm:text-2xl" : "text-lg lg:text-xl"
           } font-bold tracking-tight leading-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
         </span>
         <span
           className={`mt-0.5 truncate ${
-            isLg ? "text-[11px]" : "text-[9.5px]"
+            isLg ? "text-[11px]" : "text-[10.5px] sm:text-[11px]"
           } font-semibold uppercase tracking-widest ${
             light ? "text-slate-300" : "text-crimson"
           }`}
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16 lg:px-8">
+      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden shrink-0 items-center gap-5 lg:flex xl:gap-7">
+        <nav className="hidden shrink-0 items-center gap-6 xl:flex 2xl:gap-8">
           <div
             ref={dropdownRef}
             className="relative"
@@ -204,7 +204,7 @@ export function Navbar() {
             >
               Practice
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-4 w-4 transition-transform ${
                   practiceOpen ? "rotate-180" : ""
                 }`}
               />
@@ -258,7 +258,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
           {isDashboard || user ? (
             <div ref={accountRef} className="relative">
               <button
@@ -385,7 +385,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-4 sm:px-5 text-[13.5px] font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="inline-flex h-[44px] lg:h-[46px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-6 lg:px-7 text-[15px] lg:text-[16px] font-semibold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
             </button>
@@ -396,7 +396,7 @@ export function Navbar() {
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark lg:hidden"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark xl:hidden"
         >
           {open ? (
             <X className="h-[22px] w-[22px]" />
@@ -446,7 +446,7 @@ export function Navbar() {
       )}
 
       {open && (
-        <div className="border-t border-border bg-cream px-4 py-4 lg:hidden">
+        <div className="border-t border-border bg-cream px-4 py-4 xl:hidden">
           <nav className="flex flex-col gap-2">
             <button
               type="button"
