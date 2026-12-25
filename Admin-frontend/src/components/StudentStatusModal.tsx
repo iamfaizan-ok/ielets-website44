@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Mail,
+  Mic,
   Pencil,
   Plus,
   Wallet,
@@ -307,8 +308,17 @@ export function StudentStatusModal({
               </div>
 
               <div className="pt-1">
-                <div className="border-b border-slate-200/80 pb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Recent Test Attempts ({student.name})
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-2.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Recent Test Attempts ({student.name})
+                  </span>
+                  <button
+                    type="button"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#c41e2e] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#991623]"
+                  >
+                    <Mic className="h-3.5 w-3.5" />
+                    Speaking
+                  </button>
                 </div>
                 {detail.performance.recent_attempts.length === 0 ? (
                   <p className="py-6 text-center text-sm text-slate-500">
