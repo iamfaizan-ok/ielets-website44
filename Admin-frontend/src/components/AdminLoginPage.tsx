@@ -107,6 +107,7 @@ export function AdminLoginPage() {
 
           <button
             type="submit"
+            data-cooldown="true"
             disabled={submitting}
             className="w-full rounded-full bg-[#c41e2e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623] disabled:opacity-60"
           >

@@ -264,12 +264,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 <Menu className="h-5 w-5" />
               </button>
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="hidden h-6 w-1 shrink-0 rounded-full bg-[#c41e2e] sm:block" />
+                <span className="h-6 w-1 shrink-0 rounded-full bg-[#c41e2e]" />
                 <div className="min-w-0 leading-tight">
                   <p className="truncate font-serif text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                     Prime IELTS College
                   </p>
-                  <p className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-[#c41e2e] sm:block">
+                  <p className="truncate text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#c41e2e] sm:text-[10px] sm:tracking-[0.16em]">
                     Academic Administration
                   </p>
                 </div>

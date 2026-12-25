@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   CalendarCheck,
   CheckCircle2,
-  Sparkles,
   UserCheck,
   Users,
   Wallet,
@@ -26,11 +25,7 @@ export function DashboardPage() {
       {/* Clean Open Header (No Box, Tight Vertical Spacing) */}
       <section className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/60 pb-3.5">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c41e2e] sm:text-sm">
-            <Sparkles className="h-3.5 w-3.5" />
-            Academy Overview
-          </span>
-          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+          <h1 className="font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Welcome back, Administrator
           </h1>
           <p className="mt-1 text-sm text-slate-500 sm:text-base">

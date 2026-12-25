@@ -106,15 +106,13 @@ export function GlobalButtonCooldown() {
 
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
-      const btn = target?.closest("button");
+      const btn = target?.closest('button[data-cooldown="true"]') as HTMLButtonElement | null;
       if (!btn) return;
       if (btn.disabled || btn.dataset.cooldownActive === "true") {
         e.preventDefault();
         e.stopPropagation();
         return;
       }
-      if (btn.dataset.cooldownExempt === "true") return;
-      if (btn.closest("nav, aside, [role='menu']")) return;
 
       const now = Date.now();
       const state: ClickState = states.get(btn) ?? {

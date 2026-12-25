@@ -468,6 +468,7 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
 
             <button
               type="submit"
+              data-cooldown="true"
               disabled={submitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-white hover:bg-amber-hover disabled:opacity-60"
             >
@@ -636,6 +637,7 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
 
             <button
               type="submit"
+              data-cooldown="true"
               disabled={submitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-white hover:bg-amber-hover disabled:opacity-60"
             >
@@ -828,6 +830,7 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
 
         <button
           type="submit"
+          data-cooldown="true"
           disabled={submitting}
           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-forest-dark disabled:opacity-60"
         >
