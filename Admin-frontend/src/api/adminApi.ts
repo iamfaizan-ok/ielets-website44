@@ -6,16 +6,8 @@ const ENV_ADMIN_API_BASE = (
 
 function resolveAdminApiBase(): string {
   if (ENV_ADMIN_API_BASE) return ENV_ADMIN_API_BASE;
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (
-      host &&
-      host !== "localhost" &&
-      host !== "127.0.0.1" &&
-      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
-    ) {
-      return `http://${host}:8000/api/admin-bac`;
-    }
+  if (import.meta.env.DEV) {
+    return "/api/admin-bac";
   }
   return "http://127.0.0.1:8000/api/admin-bac";
 }
