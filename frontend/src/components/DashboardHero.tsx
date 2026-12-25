@@ -10,12 +10,12 @@ function IeltsDashboardIllustration() {
   return (
     <div className="relative mx-auto w-full max-w-lg overflow-hidden">
       <Image
-        src="/dashboard-ielts-hero-v2.jpg"
+        src="/dashboard-ielts-hero-v2.png"
         alt="Students preparing for IELTS with books and laptop"
         width={980}
         height={576}
         priority
-        className="h-auto w-full select-none mix-blend-multiply brightness-[1.04] contrast-[1.06]"
+        className="h-auto w-full select-none"
       />
     </div>
   );
