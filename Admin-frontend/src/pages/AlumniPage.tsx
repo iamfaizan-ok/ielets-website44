@@ -348,12 +348,12 @@ export function AlumniPage() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <th className="px-5 py-3.5">Student</th>
-              <th className="px-5 py-3.5">Archived ID</th>
-              <th className="px-5 py-3.5">Enrolled</th>
-              <th className="px-5 py-3.5">Graduated</th>
-              <th className="px-5 py-3.5">Stu-score</th>
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3">Student</th>
+              <th className="px-4 py-3">Archived ID</th>
+              <th className="px-4 py-3">Enrolled</th>
+              <th className="px-4 py-3">Graduated</th>
+              <th className="px-4 py-3">Stu-score</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70">
@@ -372,22 +372,22 @@ export function AlumniPage() {
             ) : (
               alumni.map((student) => (
                 <tr key={student.id} className="hover:bg-white/60">
-                  <td className="px-5 py-3.5">
-                    <p className="font-semibold text-slate-900">{student.name}</p>
-                    <p className="text-xs text-[#c41e2e]">{student.course}</p>
+                  <td className="px-4 py-3">
+                    <p className="text-[15px] font-semibold text-slate-900">{student.name}</p>
+                    <p className="text-xs font-medium text-[#c41e2e]">{student.course}</p>
                   </td>
-                  <td className="px-5 py-3.5">
+                  <td className="px-4 py-3">
                     <span className="inline-block rounded-full border border-slate-300/70 bg-white px-3 py-1 font-mono text-xs font-semibold text-slate-700">
                       #{student.studentId || "—"}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-600">
+                  <td className="px-4 py-3 text-sm text-slate-600">
                     {student.enrolledAt || student.startDate || "—"}
                   </td>
-                  <td className="px-5 py-3.5 text-xs font-semibold text-slate-800">
+                  <td className="px-4 py-3 text-sm font-semibold text-slate-800">
                     {student.graduatedAt || "—"}
                   </td>
-                  <td className="px-5 py-3.5">
+                  <td className="px-4 py-3">
                     <span className="inline-flex items-center rounded-full border border-rose-200/80 bg-rose-50 px-3 py-1 font-mono text-xs font-bold text-[#991623]">
                       {student.graduationNotes || "—"}
                     </span>
