@@ -16,6 +16,7 @@ import {
   type PendingVerificationUser,
 } from "../api/adminApi";
 import { useAdmin } from "../context/AdminContext";
+import { CooldownButton } from "../components/CooldownButton";
 
 const COURSE_OPTIONS: ApprovePendingPayload["course"][] = [
   "IELTS",
@@ -403,7 +404,6 @@ export function StudentVerificationPage() {
                 </button>
                 <button
                   type="submit"
-                  data-cooldown="true"
                   disabled={busyId !== null}
                   className="rounded-full bg-emerald-600 px-6 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
@@ -448,15 +448,14 @@ export function StudentVerificationPage() {
               >
                 Cancel
               </button>
-              <button
+              <CooldownButton
                 type="button"
-                data-cooldown="true"
                 disabled={busyId !== null}
                 onClick={() => void handleConfirmDelete()}
                 className="rounded-full bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white hover:bg-[#991623] disabled:opacity-50"
               >
                 {busyId === confirmTarget.id ? "Deleting..." : "OK"}
-              </button>
+              </CooldownButton>
             </div>
           </div>
         </div>

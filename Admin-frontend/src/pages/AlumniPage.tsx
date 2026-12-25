@@ -15,6 +15,7 @@ import {
   fetchAlumniReport,
   type AlumniReportResponse,
 } from "../api/adminApi";
+import { CooldownButton } from "../components/CooldownButton";
 import { StudentStatusModal } from "../components/StudentStatusModal";
 import type { AdminStudent } from "../data/adminData";
 
@@ -132,19 +133,17 @@ export function AlumniPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <CooldownButton
             type="button"
-            data-cooldown="true"
             onClick={() => void handleExport("xlsx")}
             disabled={exporting !== null}
             className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
           >
             <FileSpreadsheet className="h-4 w-4 shrink-0" />
             {exporting === "xlsx" ? "Exporting..." : "Export Excel"}
-          </button>
+          </CooldownButton>
           <button
             type="button"
-            data-cooldown="true"
             onClick={() => void handleExport("csv")}
             disabled={exporting !== null}
             className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300/80 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
@@ -152,16 +151,15 @@ export function AlumniPage() {
             <Download className="h-4 w-4 shrink-0" />
             {exporting === "csv" ? "Exporting..." : "CSV"}
           </button>
-          <button
+          <CooldownButton
             type="button"
-            data-cooldown="true"
             onClick={() => void handleExport("pdf")}
             disabled={exporting !== null}
             className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#c41e2e] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:opacity-60"
           >
             <FileText className="h-4 w-4 shrink-0" />
             {exporting === "pdf" ? "Exporting..." : "Export PDF"}
-          </button>
+          </CooldownButton>
         </div>
       </div>
 

@@ -444,7 +444,6 @@ export function StudentStatusModal({
                   <div className="mt-4 flex justify-end">
                     <button
                       type="button"
-                      data-cooldown="true"
                       onClick={() => void handleSaveAttendance()}
                       disabled={savingAttendance}
                       className="rounded-xl bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:cursor-not-allowed disabled:opacity-60"
@@ -620,7 +619,6 @@ export function StudentStatusModal({
                 </button>
                 <button
                   type="submit"
-                  data-cooldown="true"
                   disabled={savingPayment}
                   className="rounded-full bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white hover:bg-[#991623] disabled:opacity-50"
                 >

@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Info, X } from "lucid
 import { consumeReturnUrl, useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/apiClient";
 import { BrandLogo } from "./Navbar";
+import { CooldownButton } from "./CooldownButton";
 import { OtpModal } from "./OtpModal";
 
 export type AuthMode = "login" | "signup" | "forgot-password";
@@ -466,15 +467,14 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
               />
             </div>
 
-            <button
+            <CooldownButton
               type="submit"
-              data-cooldown="true"
               disabled={submitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-white hover:bg-amber-hover disabled:opacity-60"
             >
               {submitting ? "Sending..." : "Send reset code"}
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </CooldownButton>
           </form>
         ) : activeView === "reset-verify" ? (
           <form
@@ -509,14 +509,14 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
               />
             </div>
 
-            <button
+            <CooldownButton
               type="submit"
               disabled={submitting || resetCode.trim().length !== 4}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-white hover:bg-amber-hover disabled:opacity-60"
             >
               Verify Code
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </CooldownButton>
 
             <div className="flex items-center justify-between text-xs text-muted">
               <button
@@ -635,15 +635,14 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
               </div>
             </div>
 
-            <button
+            <CooldownButton
               type="submit"
-              data-cooldown="true"
               disabled={submitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-white hover:bg-amber-hover disabled:opacity-60"
             >
               {submitting ? "Updating..." : "Update password"}
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </CooldownButton>
           </form>
         ) : (
           <form
@@ -828,15 +827,14 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
           </div>
         )}
 
-        <button
+        <CooldownButton
           type="submit"
-          data-cooldown="true"
           disabled={submitting}
           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-forest-dark disabled:opacity-60"
         >
           {submitting ? "Please wait..." : isSignup ? "Sign Up" : "Log in"}
           <ArrowRight className="h-4 w-4" />
-        </button>
+        </CooldownButton>
       </form>
         )}
 

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { passOutStudent } from "../api/adminApi";
 import { AddStudentModal } from "../components/AddStudentModal";
+import { CooldownButton } from "../components/CooldownButton";
 import { StudentStatusModal } from "../components/StudentStatusModal";
 import { useAdmin } from "../context/AdminContext";
 import type { AdminStudent } from "../data/adminData";
@@ -312,15 +313,14 @@ export function StudentsPage() {
               >
                 Cancel
               </button>
-              <button
+              <CooldownButton
                 type="button"
-                data-cooldown="true"
                 onClick={() => void confirmPassOutStudent()}
                 disabled={passingOut}
                 className="rounded-xl bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {passingOut ? "Moving..." : "Confirm Pass Out"}
-              </button>
+              </CooldownButton>
             </div>
           </div>
         </div>

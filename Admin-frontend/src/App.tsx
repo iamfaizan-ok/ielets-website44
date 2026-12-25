@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminLoginPage } from "./components/AdminLoginPage";
-import { GlobalButtonCooldown } from "./components/GlobalButtonCooldown";
 import { AdminProvider, useAdmin } from "./context/AdminContext";
 import { AlumniPage } from "./pages/AlumniPage";
 import { AttendancePage } from "./pages/AttendancePage";
@@ -43,7 +42,6 @@ function AdminShell() {
 export function App() {
   return (
     <AdminProvider>
-      <GlobalButtonCooldown />
       <AdminShell />
     </AdminProvider>
   );

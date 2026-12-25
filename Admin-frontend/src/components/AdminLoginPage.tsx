@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Lock, ShieldCheck, User } from "lucide-react";
+import { CooldownButton } from "./CooldownButton";
 import { useAdmin } from "../context/AdminContext";
 
 export function AdminLoginPage() {
@@ -105,14 +106,13 @@ export function AdminLoginPage() {
             </div>
           )}
 
-          <button
+          <CooldownButton
             type="submit"
-            data-cooldown="true"
             disabled={submitting}
             className="w-full rounded-full bg-[#c41e2e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623] disabled:opacity-60"
           >
             {submitting ? "Signing in..." : "Sign In to Admin Portal"}
-          </button>
+          </CooldownButton>
         </form>
       </div>
     </div>
