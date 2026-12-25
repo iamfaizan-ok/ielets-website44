@@ -277,60 +277,63 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[82px]">
         <header className="sticky top-0 z-30 border-b border-slate-300/60 bg-[#f5f6f8]/90 backdrop-blur-md">
-          <div className="admin-container flex h-16 items-center justify-between">
-            <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open sidebar"
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <div className="flex items-center gap-2.5">
-              <span className="hidden rounded-full bg-rose-50 px-3.5 py-1 text-[11px] font-bold tracking-wide text-[#c41e2e] ring-1 ring-[#c41e2e]/15 sm:inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Prime IELTS College · Management Portal
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <NavLink
-              to="/verification"
-              aria-label="Student Verification Notifications"
-              title="Student Verification"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300/70 bg-[#f5f6f8] text-slate-600 transition-colors hover:bg-[#eaecef] hover:text-slate-900"
-            >
-              <Bell className="h-4 w-4" />
-            </NavLink>
-
-            <div className="relative" ref={profileMenuRef}>
+          <div className="admin-container flex h-[68px] items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setProfileMenuOpen((prev) => !prev)}
-                aria-expanded={profileMenuOpen}
-                aria-haspopup="menu"
-                className="flex items-center gap-2.5 rounded-full border border-slate-300/70 bg-[#f5f6f8] py-1 pl-1.5 pr-3 shadow-2xs transition-colors hover:bg-[#eaecef]"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open sidebar"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#c41e2e] text-[11px] font-bold text-white">
-                  AD
-                </span>
-                <div className="hidden text-left leading-tight sm:block">
-                  <p className="text-xs font-bold text-slate-900">
-                    {user?.full_name || "Administrator"}
-                  </p>
-                  <p className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Active Session
-                  </p>
-                </div>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
-                    profileMenuOpen ? "rotate-180 text-[#c41e2e]" : ""
-                  }`}
-                />
+                <Menu className="h-5 w-5" />
               </button>
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 truncate rounded-full bg-rose-50 px-3 py-1.5 text-xs font-bold tracking-wide text-[#c41e2e] ring-1 ring-[#c41e2e]/15 sm:px-3.5 sm:text-sm">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span className="truncate">
+                    Prime IELTS College
+                    <span className="hidden sm:inline"> · Management Portal</span>
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2.5">
+              <NavLink
+                to="/verification"
+                aria-label="Student Verification Notifications"
+                title="Student Verification"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300/80 bg-white text-slate-700 transition-colors hover:bg-[#eaecef] hover:text-slate-900"
+              >
+                <Bell className="h-5 w-5" />
+              </NavLink>
+
+              <div className="relative" ref={profileMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((prev) => !prev)}
+                  aria-expanded={profileMenuOpen}
+                  aria-haspopup="menu"
+                  className="flex h-10 items-center gap-2.5 rounded-full border border-slate-300/80 bg-white py-1 pl-1.5 pr-3 shadow-2xs transition-colors hover:bg-[#eaecef]"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c41e2e] text-xs font-bold text-white">
+                    AD
+                  </span>
+                  <div className="hidden text-left leading-tight sm:block">
+                    <p className="text-sm font-bold text-slate-900">
+                      {user?.full_name || "Administrator"}
+                    </p>
+                    <p className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Active Session
+                    </p>
+                  </div>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
+                      profileMenuOpen ? "rotate-180 text-[#c41e2e]" : ""
+                    }`}
+                  />
+                </button>
 
               {profileMenuOpen && (
                 <div
