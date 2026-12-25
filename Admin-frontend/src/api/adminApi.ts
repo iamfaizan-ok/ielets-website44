@@ -1,8 +1,26 @@
 import type { AdminStudent } from "../data/adminData";
 
-export const ADMIN_API_BASE =
-  (import.meta.env.VITE_ADMIN_API_URL as string | undefined)?.replace(/\/+$/, "") ||
-  "http://127.0.0.1:8000/api/admin-bac";
+const ENV_ADMIN_API_BASE = (
+  import.meta.env.VITE_ADMIN_API_URL as string | undefined
+)?.replace(/\/+$/, "");
+
+function resolveAdminApiBase(): string {
+  if (ENV_ADMIN_API_BASE) return ENV_ADMIN_API_BASE;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (
+      host &&
+      host !== "localhost" &&
+      host !== "127.0.0.1" &&
+      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+    ) {
+      return `http://${host}:8000/api/admin-bac`;
+    }
+  }
+  return "http://127.0.0.1:8000/api/admin-bac";
+}
+
+export const ADMIN_API_BASE = resolveAdminApiBase();
 
 const ACCESS_KEY = "prime_admin_access";
 const REFRESH_KEY = "prime_admin_refresh";

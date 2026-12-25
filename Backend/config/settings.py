@@ -213,6 +213,12 @@ CSRF_TRUSTED_ORIGINS = _split_env(
     "https://ielets-website44.vercel.app",
 )
 if DEBUG:
+    for _dev_host in ("localhost", "127.0.0.1", "*"):
+        if _dev_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_dev_host)
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        r"^http://(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+):(3000|3001|5174|5175)$",
+    ]
     for _dev_origin in (
         "http://localhost:3000",
         "http://127.0.0.1:3000",
@@ -220,6 +226,8 @@ if DEBUG:
         "http://127.0.0.1:3001",
         "http://localhost:5174",
         "http://127.0.0.1:5174",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
     ):
         if _dev_origin not in CORS_ALLOWED_ORIGINS:
             CORS_ALLOWED_ORIGINS.append(_dev_origin)
