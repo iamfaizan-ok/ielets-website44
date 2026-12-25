@@ -249,7 +249,10 @@ class ApprovePendingStudentView(APIView):
                         "name": resolved_name,
                         "course": resolved_course,
                         "standard_fee": resolved_fees,
+                        "status": AdminStudent.Status.ACTIVE,
                         "start_date": resolved_start_date,
+                        "enrolled_at": resolved_start_date,
+                        "linked_user_email": user.email or "",
                     },
                 )
 

@@ -31,7 +31,11 @@ class AttendanceOverviewView(APIView):
     def get(self, _request):
         days = rolling_four_days()
         cfg = AttendanceSettings.get_solo()
-        students = list(AdminStudent.objects.annotate(paid_total=Sum("payments__amount")))
+        students = list(
+            AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE).annotate(
+                paid_total=Sum("payments__amount")
+            )
+        )
         ctx = _build_serializer_context(students)
         serializer = AdminStudentSerializer(students, many=True, context=ctx)
         return Response(

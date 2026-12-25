@@ -4,9 +4,14 @@ export interface AdminStudent {
   studentId: string;
   course: string;
   standardFee: number;
+  status?: "active" | "graduated";
   startDate?: string | null;
+  enrolledAt?: string | null;
+  graduatedAt?: string | null;
+  graduationNotes?: string;
+  email?: string;
   paidAmount: number;
-  feeStatus: "Submitted" | "Pending";
+  feeStatus: "Paid" | "Submitted" | "Pending";
   attendance: [boolean, boolean, boolean, boolean]; // [SUN, MON, TUE, WED]
 }
 

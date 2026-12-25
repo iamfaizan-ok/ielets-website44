@@ -13,9 +13,13 @@ def rolling_four_days():
 
 
 class AdminStudentSerializer(serializers.ModelSerializer):
-    studentId = serializers.CharField(source="student_id")
+    studentId = serializers.CharField(source="student_id", required=False, allow_blank=True, allow_null=True)
     standardFee = serializers.IntegerField(source="standard_fee", required=False, default=DEFAULT_STANDARD_FEE)
     startDate = serializers.DateField(source="start_date", required=False, allow_null=True)
+    enrolledAt = serializers.DateField(source="enrolled_at", required=False, allow_null=True)
+    graduatedAt = serializers.DateField(source="graduated_at", required=False, allow_null=True)
+    graduationNotes = serializers.CharField(source="graduation_notes", required=False, allow_blank=True)
+    email = serializers.EmailField(source="linked_user_email", required=False, allow_blank=True)
     paidAmount = serializers.SerializerMethodField()
     feeStatus = serializers.SerializerMethodField()
     attendance = serializers.SerializerMethodField()
@@ -28,13 +32,23 @@ class AdminStudentSerializer(serializers.ModelSerializer):
             "studentId",
             "course",
             "standardFee",
+            "status",
             "startDate",
+            "enrolledAt",
+            "graduatedAt",
+            "graduationNotes",
+            "email",
             "paidAmount",
             "feeStatus",
             "attendance",
             "created_at",
         ]
-        read_only_fields = ["id", "paidAmount", "feeStatus", "attendance", "created_at"]
+        read_only_fields = ["id", "status", "paidAmount", "feeStatus", "attendance", "created_at"]
+
+    def to_representation(self, instance: AdminStudent):
+        data = super().to_representation(instance)
+        data["studentId"] = instance.display_student_id
+        return data
 
     def validate_name(self, value: str) -> str:
         cleaned = value.strip()

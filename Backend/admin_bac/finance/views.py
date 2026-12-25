@@ -23,7 +23,11 @@ class FinanceSummaryView(APIView):
     permission_classes = [IsAdminStaff]
 
     def get(self, _request):
-        students = list(AdminStudent.objects.annotate(paid_total=Sum("payments__amount")))
+        students = list(
+            AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE).annotate(
+                paid_total=Sum("payments__amount")
+            )
+        )
         expected_total = sum(s.standard_fee for s in students)
         total_collected = sum(int(s.paid_total or 0) for s in students)
         pending_receivables = max(0, expected_total - total_collected)

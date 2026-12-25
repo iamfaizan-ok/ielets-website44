@@ -168,10 +168,102 @@ export function patchStudent(
   });
 }
 
-export function removeStudent(id: number) {
+export function removeStudent(id: number, confirmPassword?: string) {
   return apiRequest<void>(`/all-students/${id}/`, {
     method: "DELETE",
+    body: confirmPassword ? JSON.stringify({ confirm_password: confirmPassword }) : undefined,
   });
+}
+
+export function passOutStudent(
+  id: number,
+  payload: { graduated_at?: string; notes?: string },
+): Promise<{ detail: string; student: AdminStudent }> {
+  return apiRequest<{ detail: string; student: AdminStudent }>(
+    `/all-students/${id}/pass-out/`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function restoreAlumniStudent(
+  id: number,
+): Promise<{ detail: string; new_student_id: string; student: AdminStudent }> {
+  return apiRequest<{ detail: string; new_student_id: string; student: AdminStudent }>(
+    `/all-students/${id}/restore/`,
+    {
+      method: "POST",
+    },
+  );
+}
+
+export interface AlumniReportResponse {
+  kpis: {
+    total_alumni: number;
+    selected_year: number;
+    selected_year_count: number;
+    selected_month_count: number;
+  };
+  date_basis: "graduated_at" | "enrolled_at";
+  monthly_breakdown: Array<{ month: number; label: string; count: number }>;
+  available_years: number[];
+  available_courses: string[];
+  alumni: AdminStudent[];
+}
+
+export interface AlumniFilterParams {
+  year?: number | "";
+  month?: number | "";
+  course?: string;
+  date_basis?: "graduated_at" | "enrolled_at";
+  search?: string;
+}
+
+function buildAlumniQuery(params: AlumniFilterParams): string {
+  const qs = new URLSearchParams();
+  if (params.year) qs.set("year", String(params.year));
+  if (params.month) qs.set("month", String(params.month));
+  if (params.course && params.course !== "All") qs.set("course", params.course);
+  if (params.date_basis) qs.set("date_basis", params.date_basis);
+  if (params.search?.trim()) qs.set("search", params.search.trim());
+  const str = qs.toString();
+  return str ? `?${str}` : "";
+}
+
+export function fetchAlumniReport(
+  params: AlumniFilterParams = {},
+): Promise<AlumniReportResponse> {
+  return apiRequest<AlumniReportResponse>(`/all-students/alumni/${buildAlumniQuery(params)}`);
+}
+
+export async function downloadAlumniExport(
+  format: "csv" | "xlsx" | "pdf",
+  params: AlumniFilterParams = {},
+): Promise<void> {
+  const qs = new URLSearchParams(buildAlumniQuery(params).replace(/^\?/, ""));
+  qs.set("export_format", format);
+  const access = getStoredAccessToken();
+  const headers = new Headers();
+  if (access) headers.set("Authorization", `Bearer ${access}`);
+  const res = await fetch(`${ADMIN_API_BASE}/all-students/alumni/export/?${qs.toString()}`, {
+    method: "GET",
+    headers,
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw new Error(`Export failed (${res.status}).`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `student-alumni-${new Date().toISOString().slice(0, 10)}.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 export async function recordStudentPayment(

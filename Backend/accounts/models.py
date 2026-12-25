@@ -12,6 +12,10 @@ class User(AbstractUser):
         FREE = "FREE", "Free"
         PRO = "PRO", "Pro"
 
+    class AccountStatus(models.TextChoices):
+        ACTIVE = "active", "Active"
+        GRADUATED = "graduated", "Graduated"
+
     email = models.EmailField(unique=True)
     supabase_uid = models.CharField(
         max_length=64, unique=True, null=True, blank=True, db_index=True
@@ -29,6 +33,12 @@ class User(AbstractUser):
     target_band = models.DecimalField(max_digits=2, decimal_places=1, default=7.5)
     is_verified = models.BooleanField(default=False)
     is_approved = models.BooleanField(default=True, db_index=True)
+    account_status = models.CharField(
+        max_length=16,
+        choices=AccountStatus.choices,
+        default=AccountStatus.ACTIVE,
+        db_index=True,
+    )
     active_session_id = models.CharField(
         max_length=64, blank=True, default="", db_index=True
     )
@@ -37,7 +47,7 @@ class User(AbstractUser):
     )
 
     def save(self, *args, **kwargs):
-        if not self.student_code:
+        if not self.student_code and self.account_status != self.AccountStatus.GRADUATED:
             existing = set(
                 User.objects.exclude(pk=self.pk)
                 .exclude(student_code__isnull=True)
@@ -79,6 +89,8 @@ class UserActivityLog(models.Model):
         PLAN_UPGRADED = "PLAN_UPGRADED", "Plan Upgraded"
         EXAM_WARNING = "EXAM_WARNING", "Exam Warning"
         SESSION_RESET = "SESSION_RESET", "Session Reset"
+        GRADUATED = "GRADUATED", "Graduated / Alumni"
+        RESTORED = "RESTORED", "Restored to Active"
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="activity_logs", db_index=True

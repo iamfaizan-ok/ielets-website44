@@ -380,6 +380,18 @@ class AuditedTokenObtainPairView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
+        if lookup_user.account_status == User.AccountStatus.GRADUATED:
+            return Response(
+                {
+                    "detail": (
+                        "Your course is complete and your student account is archived. "
+                        "Please contact administration for assistance."
+                    ),
+                    "account_archived": True,
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         if not lookup_user.check_password(password) or not lookup_user.is_active:
             if lock_key:
                 cache.set(lock_key, int(cache.get(lock_key) or 0) + 1, timeout=900)

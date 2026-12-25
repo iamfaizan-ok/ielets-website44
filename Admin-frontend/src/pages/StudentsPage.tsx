@@ -1,11 +1,12 @@
 import { useState } from "react";
 import {
   FileText,
+  GraduationCap,
   Pencil,
   Plus,
   Search,
-  Trash2,
 } from "lucide-react";
+import { passOutStudent } from "../api/adminApi";
 import { AddStudentModal } from "../components/AddStudentModal";
 import { StudentStatusModal } from "../components/StudentStatusModal";
 import { useAdmin } from "../context/AdminContext";
@@ -24,23 +25,44 @@ const COURSES = [
 ];
 
 export function StudentsPage() {
-  const { students, addStudent, updateStudent, deleteStudent } = useAdmin();
+  const { students, addStudent, updateStudent, refreshStudents } = useAdmin();
   const [search, setSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("All");
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<AdminStudent | null>(null);
   const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminStudent | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [passOutTarget, setPassOutTarget] = useState<AdminStudent | null>(null);
+  const [graduatedAtInput, setGraduatedAtInput] = useState(() =>
+    new Date().toISOString().slice(0, 10),
+  );
+  const [graduationNotesInput, setGraduationNotesInput] = useState("");
+  const [passOutError, setPassOutError] = useState<string | null>(null);
+  const [passingOut, setPassingOut] = useState(false);
 
-  async function confirmDeleteStudent() {
-    if (!deleteTarget || deleting) return;
-    setDeleting(true);
+  function openPassOutModal(student: AdminStudent) {
+    setPassOutTarget(student);
+    setGraduatedAtInput(new Date().toISOString().slice(0, 10));
+    setGraduationNotesInput("");
+    setPassOutError(null);
+  }
+
+  async function confirmPassOutStudent() {
+    if (!passOutTarget || passingOut) return;
+    setPassingOut(true);
+    setPassOutError(null);
     try {
-      await deleteStudent(deleteTarget.id);
-      setDeleteTarget(null);
+      await passOutStudent(passOutTarget.id, {
+        graduated_at: graduatedAtInput || undefined,
+        notes: graduationNotesInput.trim() || undefined,
+      });
+      setPassOutTarget(null);
+      await refreshStudents();
+    } catch (err) {
+      setPassOutError(
+        err instanceof Error ? err.message : "Failed to move student to alumni.",
+      );
     } finally {
-      setDeleting(false);
+      setPassingOut(false);
     }
   }
 
@@ -185,12 +207,12 @@ export function StudentsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setDeleteTarget(student)}
-                          aria-label={`Delete ${student.name}`}
-                          title="Delete student"
-                          className="rounded-full p-2 text-rose-500 transition-colors hover:bg-rose-50"
+                          onClick={() => openPassOutModal(student)}
+                          aria-label={`Move ${student.name} to Alumni`}
+                          title="Move to Alumni / Pass Out"
+                          className="rounded-full p-2 text-[#c41e2e] transition-colors hover:bg-rose-50"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <GraduationCap className="h-4 w-4" />
                         </button>
                       </div>
                     </td>
@@ -228,44 +250,84 @@ export function StudentsPage() {
         />
       )}
 
-      {deleteTarget && (
+      {passOutTarget && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="confirm-delete-student-title"
+          aria-labelledby="pass-out-student-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
         >
-          <div className="animate-admin-page-swap w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <h2
-              id="confirm-delete-student-title"
-              className="font-serif text-lg font-bold text-slate-900"
-            >
-              Delete Permanently?
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Delete{" "}
-              <span className="font-semibold text-slate-900">{deleteTarget.name}</span>{" "}
-              <span className="font-mono text-xs text-slate-500">
-                (#{deleteTarget.studentId})
-              </span>{" "}
-              permanently from the database?
+          <div className="animate-admin-page-swap w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#c41e2e]">
+                <GraduationCap className="h-5 w-5" />
+              </span>
+              <div>
+                <h2
+                  id="pass-out-student-title"
+                  className="font-serif text-lg font-bold text-slate-900"
+                >
+                  Move to Alumni / Pass Out
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {passOutTarget.name} (#{passOutTarget.studentId})
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-slate-600">
+              This archives the student to <strong>Student Alumni</strong>, revokes active login sessions, and releases their 4-digit ID for new students.
             </p>
+
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Graduation Date
+                </label>
+                <input
+                  type="date"
+                  value={graduatedAtInput}
+                  onChange={(e) => setGraduatedAtInput(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-[#c41e2e] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Certificate / Notes (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={graduationNotesInput}
+                  onChange={(e) => setGraduationNotesInput(e.target.value)}
+                  maxLength={500}
+                  placeholder="e.g., Completed IELTS Band 7.5"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {passOutError && (
+              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                {passOutError}
+              </div>
+            )}
+
             <div className="mt-5 flex items-center justify-end gap-2.5">
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
+                onClick={() => setPassOutTarget(null)}
+                disabled={passingOut}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={() => void confirmDeleteStudent()}
-                disabled={deleting}
+                onClick={() => void confirmPassOutStudent()}
+                disabled={passingOut}
                 className="rounded-xl bg-[#c41e2e] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {deleting ? "Deleting..." : "Yes"}
+                {passingOut ? "Moving..." : "Confirm Pass Out"}
               </button>
             </div>
           </div>
