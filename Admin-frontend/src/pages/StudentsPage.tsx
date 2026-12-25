@@ -77,9 +77,9 @@ export function StudentsPage() {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+      <div className="space-y-4">
         {/* Search & Filter Chips */}
-        <div className="space-y-3 border-b border-slate-100 p-4 sm:px-6">
+        <div className="space-y-3 border-b border-slate-300/60 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-xs">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -88,7 +88,7 @@ export function StudentsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by Name or ID..."
-                className="w-full rounded-full border border-slate-300/70 bg-[#eaecef]/80 py-2 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:bg-[#f5f6f8] focus:outline-none"
+                className="w-full rounded-full border border-slate-300/70 bg-white/80 py-2 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
               />
             </div>
             <p className="text-xs text-slate-500">
@@ -107,7 +107,7 @@ export function StudentsPage() {
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                   courseFilter === course
                     ? "bg-[#c41e2e] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-[#c41e2e]"
+                    : "bg-white/70 text-slate-600 hover:bg-rose-50 hover:text-[#c41e2e]"
                 }`}
               >
                 {course}
