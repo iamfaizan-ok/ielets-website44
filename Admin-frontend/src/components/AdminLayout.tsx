@@ -68,12 +68,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div>
           {/* Brand Lockup */}
           <div
-            className={`flex items-center border-b border-white/15 py-4 transition-all duration-200 ${
+            className={`flex h-16 items-center border-b border-white/15 transition-all duration-200 ${
               isExpanded ? "justify-between gap-2.5 px-4" : "justify-center px-2"
             }`}
           >
             <div className={`flex items-center ${isExpanded ? "gap-3" : "justify-center"}`}>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
                 <img
                   src="/logo.png?v=2"
                   alt="Prime IELTS College"
@@ -138,35 +138,37 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                         "radial-gradient(circle at 0 100%, transparent 20px, #eaecef 20.5px)",
                     }}
                   />
-                  <svg
-                    viewBox="0 0 242 84"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute -top-5 left-0 z-10 h-[calc(100%+40px)] w-full overflow-visible"
-                  >
-                    <defs>
-                      <linearGradient
-                        id="admin-tab-shiner-grad"
-                        x1="0%"
-                        y1="0%"
-                        x2="100%"
-                        y2="100%"
-                      >
-                        <stop offset="0%" stopColor="#c41e2e" />
-                        <stop offset="50%" stopColor="#fb7185" />
-                        <stop offset="100%" stopColor="#991623" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M 242 0 A 20 20 0 0 1 222 20 L 22 20 A 22 22 0 0 0 22 64 L 222 64 A 20 20 0 0 1 242 84"
-                      fill="none"
-                      stroke="url(#admin-tab-shiner-grad)"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                      pathLength={100}
-                      className="admin-tab-shiner-path"
-                    />
-                  </svg>
+                  {isExpanded && (
+                    <svg
+                      viewBox="0 0 242 84"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute -top-5 left-0 z-10 h-[calc(100%+40px)] w-full overflow-visible"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="admin-tab-shiner-grad"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <stop offset="0%" stopColor="#c41e2e" />
+                          <stop offset="50%" stopColor="#fb7185" />
+                          <stop offset="100%" stopColor="#991623" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M 242 0 A 20 20 0 0 1 222 20 L 22 20 A 22 22 0 0 0 22 64 L 222 64 A 20 20 0 0 1 242 84"
+                        fill="none"
+                        stroke="url(#admin-tab-shiner-grad)"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
+                        pathLength={100}
+                        className="admin-tab-shiner-path"
+                      />
+                    </svg>
+                  )}
                 </div>
               )}
 
