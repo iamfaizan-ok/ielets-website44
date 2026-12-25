@@ -69,9 +69,9 @@ export function SkillLearningModule({
   return (
     <section
       id={module.id}
-      className="site-container pb-8 sm:px-6 lg:px-10 xl:px-12"
+      className="site-container pb-8"
     >
-      <div className="rounded-3xl border border-border bg-surface p-5 sm:p-7">
+      <div>
         {/* Compact Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
           <div>

@@ -27,7 +27,7 @@ export function ModulesSection() {
   }
 
   return (
-    <section id="modules" className="site-container pt-8 pb-12 sm:px-6 lg:px-10 xl:px-12 sm:pt-10 sm:pb-14">
+    <section id="modules" className="site-container pt-8 pb-12 sm:pt-10 sm:pb-14">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
