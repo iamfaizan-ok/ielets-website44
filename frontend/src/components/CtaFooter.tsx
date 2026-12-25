@@ -11,13 +11,13 @@ export function CtaFooter() {
   const { openAuthModal } = useAuth();
   return (
     <>
-      <section id="get-started" className="site-container pb-16 sm:px-6 lg:px-10 xl:px-12">
-        <div className="rounded-3xl bg-forest/85 px-6 py-10 text-white sm:px-12 sm:py-12 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <section id="get-started" className="site-container pb-14">
+        <div className="rounded-3xl bg-forest/85 px-6 py-9 text-white sm:px-10 sm:py-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
               Get Started
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
               Give your ambition a little more.
             </h2>
             <p className="mt-3 text-sm text-slate-200 sm:text-base">

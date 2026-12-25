@@ -35,28 +35,28 @@ export function DashboardHero() {
             Student Dashboard · Target Band {user?.target_band ?? "7.5"}
           </span>
 
-          <h1 className="mt-4 font-serif text-2xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-3xl lg:text-[2.1rem] sm:whitespace-nowrap">
+          <h1 className="mt-3.5 font-serif text-2xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-[1.75rem] lg:text-[2rem] sm:whitespace-nowrap">
             Welcome back, {displayName}!
           </h1>
 
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-3.5 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
             Your personalized IELTS workspace is synced with PostgreSQL. Pick
             any skill below and keep building steady momentum toward your target
             band score.
           </p>
 
-          <div className="mt-7 w-full max-w-md space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.35fr_1fr]">
+          <div className="mt-6 w-full max-w-md space-y-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1.35fr_1fr]">
               <Link
                 href="#modules"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-forest/35 bg-surface px-5 py-3 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-forest/35 bg-surface px-5 py-2.5 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
               >
                 Start your Daily Practice
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
               <Link
                 href="#history-analytics"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-forest/35 bg-surface px-5 py-3 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-forest/35 bg-surface px-5 py-2.5 text-sm font-semibold text-forest shadow-2xs transition-colors hover:border-forest hover:bg-forest/5"
               >
                 My Progress
               </Link>
@@ -71,7 +71,7 @@ export function DashboardHero() {
                 type="button"
                 onClick={() => setAcademicOpen((prev) => !prev)}
                 aria-expanded={academicOpen}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest-dark"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-forest-dark"
               >
                 <GraduationCap className="h-4 w-4 shrink-0" />
                 Student Academic

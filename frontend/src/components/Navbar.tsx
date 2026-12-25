@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 xl:px-3 py-1.5 text-[13px] xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-[12.5px] xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -53,10 +53,10 @@ export function BrandLogo({
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 60 : 44}
-        height={isLg ? 60 : 44}
+        width={isLg ? 56 : 40}
+        height={isLg ? 56 : 40}
         className={`${
-          isLg ? "h-16 w-16" : "h-10 w-10 sm:h-11 sm:w-11"
+          isLg ? "h-14 w-14" : "h-9 w-9 sm:h-10 sm:w-10"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,15 +64,15 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-sm sm:text-base lg:text-lg"
+            isLg ? "text-lg sm:text-xl" : "text-sm sm:text-base xl:text-lg"
           } font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
         </span>
         <span
           className={`mt-1 truncate ${
-            isLg ? "text-[11px]" : "text-[9px] sm:text-[10px]"
-          } font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] ${
+            isLg ? "text-[10px]" : "text-[8.5px] sm:text-[9px] xl:text-[10px]"
+          } font-semibold uppercase tracking-[0.12em] xl:tracking-[0.16em] ${
             light ? "text-slate-300" : "text-crimson"
           }`}
         >
@@ -186,10 +186,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="site-container flex items-center justify-between gap-3 py-2.5">
+      <div className="site-container flex items-center justify-between gap-2 xl:gap-4 py-2.5">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden shrink-0 items-center gap-0.5 xl:gap-1.5 lg:mt-1 lg:flex">
+        <nav className="hidden min-w-0 items-center gap-0.5 xl:gap-1 lg:flex">
           <div
             ref={dropdownRef}
             className="relative"
@@ -385,7 +385,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="whitespace-nowrap rounded-full border border-border bg-surface px-3.5 xl:px-4 py-1.5 xl:py-2 text-[13px] xl:text-sm font-semibold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
             </button>

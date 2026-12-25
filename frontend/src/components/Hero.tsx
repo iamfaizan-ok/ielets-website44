@@ -69,23 +69,23 @@ export function Hero() {
   }
 
   return (
-    <section className="site-container pt-6 pb-8 sm:px-6 lg:px-10 xl:px-12 sm:pt-8 sm:pb-10">
+    <section className="site-container pt-6 pb-8 sm:pt-8 sm:pb-10">
       <div className="grid items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6 min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-crimson">
             Online IELTS Preparation
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem] xl:text-[3.75rem]">
+          <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] xl:text-[3.1rem]">
             Big ambitions.
             <br />
             Better English.
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
             Meet PRIME IELTS COLLEGE. Your structured space to train English
             skills, build daily study habits, and move from prep to perfect.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             {user ? (
               <>
                 <button
