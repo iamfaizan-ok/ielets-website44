@@ -64,7 +64,7 @@ export function ModulesSection() {
                 <h3 className="mt-5 font-serif text-xl font-semibold text-ink sm:text-[22px]">
                   {mod.title}
                 </h3>
-                <p className="mt-2.5 text-base leading-relaxed text-muted">
+                <p className="mt-2 text-sm leading-relaxed text-muted">
                   {mod.description}
                 </p>
               </div>
