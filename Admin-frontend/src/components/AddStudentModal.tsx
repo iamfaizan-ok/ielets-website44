@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 function normalizeModalCourse(course?: string): string {
@@ -29,8 +30,8 @@ export function AddStudentModal({
     onClose();
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-2xl bg-[#f5f6f8] p-6 shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <h2 className="text-base font-bold text-slate-900">
@@ -105,6 +106,7 @@ export function AddStudentModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
