@@ -29,23 +29,23 @@ export function TestimonialsSection() {
             <div>
               <div className="flex gap-1 text-amber" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-amber text-amber" />
+                  <Star key={i} className="h-5 w-5 fill-amber text-amber" />
                 ))}
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-ink">
+              <p className="mt-4 text-base leading-relaxed text-ink">
                 &ldquo;{item.quote}&rdquo;
               </p>
             </div>
 
             <div className="mt-6 flex items-center gap-3 pt-4 border-t border-border/60">
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold ${item.avatarBg}`}
+                className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${item.avatarBg}`}
               >
                 {item.initials}
               </span>
               <div>
-                <p className="text-sm font-semibold text-ink">{item.name}</p>
-                <p className="text-xs font-medium text-forest">{item.score}</p>
+                <p className="text-base font-semibold text-ink">{item.name}</p>
+                <p className="text-sm font-medium text-forest">{item.score}</p>
               </div>
             </div>
           </article>

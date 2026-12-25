@@ -13,7 +13,7 @@ export function PracticeSection() {
         <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Less overthinking. More doing.
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+        <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">
           No cluttered dashboards. Just clear, focused tools that help you
           practice effectively.
         </p>
@@ -23,23 +23,23 @@ export function PracticeSection() {
         {/* Left Soft Rose Card — Speaking */}
         <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-rose-200/80 bg-rose-50/70 p-7 text-ink sm:p-8 xl:p-10">
           <div>
-            <span className="inline-block rounded-full bg-forest/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-forest">
+            <span className="inline-block rounded-full bg-forest/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-forest">
               Speaking
             </span>
             <h3 className="mt-4 font-serif text-2xl font-semibold text-ink sm:text-3xl">
               A safe space to speak up.
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted">
+            <p className="mt-2.5 text-base leading-relaxed text-muted">
               Practice speaking aloud without pressure and get instant fluency
               and pronunciation cues.
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl border border-rose-200/80 bg-surface p-4">
+          <div className="mt-8 rounded-2xl border border-rose-200/80 bg-surface p-5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest/15 text-forest">
-                  <Mic className="h-4 w-4" />
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest/15 text-forest">
+                  <Mic className="h-5 w-5" />
                 </span>
                 <div className="flex items-center gap-1" aria-hidden="true">
                   {WAVE_HEIGHTS.map((h, i) => (
@@ -51,16 +51,16 @@ export function PracticeSection() {
                   ))}
                 </div>
               </div>
-              <span className="text-xs font-medium text-muted">
+              <span className="text-sm font-medium text-muted">
                 02:00
               </span>
             </div>
             <Link
               href="#challenge"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-dark transition-colors"
+              className="mt-4 inline-flex items-center gap-2 text-[15px] font-semibold text-forest hover:text-forest-dark transition-colors"
             >
               Start a 2-min session
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-[18px] w-[18px]" />
             </Link>
           </div>
         </div>
@@ -68,14 +68,14 @@ export function PracticeSection() {
         {/* Right Light Card — Writing */}
         <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-border bg-surface p-7 sm:p-8 xl:p-10">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-700">
-              <Sparkles className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-700">
+              <Sparkles className="h-3.5 w-3.5" />
               Writing Feedback
             </span>
             <h3 className="mt-4 font-serif text-2xl font-semibold text-ink sm:text-3xl">
               Your ideas, expressed better.
             </h3>
-            <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-muted">
+            <p className="mt-2.5 max-w-lg text-base leading-relaxed text-muted">
               See how small vocabulary and coherence upgrades lift your Task 2
               essays from Band 6.5 to Band 7.5+.
             </p>
@@ -85,7 +85,7 @@ export function PracticeSection() {
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               Sample Revision
             </p>
-            <p className="mt-2.5 text-sm leading-relaxed text-ink">
+            <p className="mt-2.5 text-base leading-relaxed text-ink">
               &ldquo;Governments should{" "}
               <span className="line-through text-muted">put more money</span>{" "}
               <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-900">

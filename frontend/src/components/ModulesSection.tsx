@@ -14,7 +14,7 @@ const MODULE_ICONS: Record<string, typeof Headphones> = {
 };
 
 const MODULE_CTA_CLASS =
-  "mt-6 inline-flex w-fit items-center gap-1.5 rounded-full border border-forest-dark bg-surface px-4 py-2 text-sm font-bold text-forest-dark transition-colors hover:bg-forest/5";
+  "mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-forest-dark bg-surface px-5 py-2.5 text-[15px] font-bold text-forest-dark transition-colors hover:bg-forest/5";
 
 export function ModulesSection() {
   const { user } = useAuth();
@@ -57,14 +57,14 @@ export function ModulesSection() {
             >
               <div>
                 <div
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${mod.badgeBg} ${mod.badgeText}`}
+                  className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${mod.badgeBg} ${mod.badgeText}`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="mt-5 font-serif text-xl font-semibold text-ink">
+                <h3 className="mt-5 font-serif text-xl font-semibold text-ink sm:text-[22px]">
                   {mod.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
+                <p className="mt-2.5 text-base leading-relaxed text-muted">
                   {mod.description}
                 </p>
               </div>
