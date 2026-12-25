@@ -15,7 +15,8 @@ function IeltsDashboardIllustration() {
         width={980}
         height={576}
         priority
-        className="h-auto w-full select-none"
+        unoptimized
+        className="h-auto w-full select-none bg-transparent"
       />
     </div>
   );
