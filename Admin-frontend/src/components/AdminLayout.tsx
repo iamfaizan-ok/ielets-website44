@@ -214,7 +214,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     }`
                   }
                 >
-                  <Icon className="h-5 w-5 shrink-0" />
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
                   <span
                     className={`whitespace-nowrap transition-all duration-200 ${
                       isExpanded

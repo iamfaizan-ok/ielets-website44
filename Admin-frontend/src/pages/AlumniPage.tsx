@@ -126,37 +126,37 @@ export function AlumniPage() {
             DASHBOARD <span className="mx-1">/</span>{" "}
             <span className="text-[#c41e2e]">STUDENT ALUMNI</span>
           </p>
-          <h1 className="mt-1 font-serif text-[26px] font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-900">
             Student Alumni &amp; Pass-Out Reports
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void handleExport("xlsx")}
             disabled={exporting !== null}
-            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-5 text-[15px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
           >
-            <FileSpreadsheet className="h-[18px] w-[18px] shrink-0" />
+            <FileSpreadsheet className="h-4 w-4 shrink-0" />
             {exporting === "xlsx" ? "Exporting..." : "Export Excel"}
           </button>
           <button
             type="button"
             onClick={() => void handleExport("csv")}
             disabled={exporting !== null}
-            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300/80 bg-white px-5 text-[15px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300/80 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
           >
-            <Download className="h-[18px] w-[18px] shrink-0" />
+            <Download className="h-4 w-4 shrink-0" />
             {exporting === "csv" ? "Exporting..." : "CSV"}
           </button>
           <button
             type="button"
             onClick={() => void handleExport("pdf")}
             disabled={exporting !== null}
-            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#c41e2e] px-5 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#c41e2e] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#991623] disabled:opacity-60"
           >
-            <FileText className="h-[18px] w-[18px] shrink-0" />
+            <FileText className="h-4 w-4 shrink-0" />
             {exporting === "pdf" ? "Exporting..." : "Export PDF"}
           </button>
         </div>
@@ -204,13 +204,13 @@ export function AlumniPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-300/60 pb-4">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, archived ID, email..."
-            className="h-11 w-full rounded-full border border-slate-300/70 bg-white pl-11 pr-5 text-[15px] text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
+            className="h-10 w-full rounded-full border border-slate-300/70 bg-white pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:outline-none"
           />
         </div>
 
@@ -220,16 +220,16 @@ export function AlumniPage() {
             type="button"
             onClick={() => setDatePickerOpen((prev) => !prev)}
             aria-expanded={datePickerOpen}
-            className={`inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border px-5 text-[15px] font-semibold transition-colors ${
+            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors ${
               yearFilter || selectedMonths.length > 0
                 ? "border-[#b91c1c]/40 bg-rose-50 text-[#b91c1c]"
                 : "border-slate-300/70 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <Calendar className="h-[18px] w-[18px] shrink-0 text-[#b91c1c]" />
+            <Calendar className="h-4 w-4 shrink-0 text-[#b91c1c]" />
             <span>{dateBadgeLabel}</span>
             <ChevronDown
-              className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 ${
+              className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
                 datePickerOpen ? "rotate-180" : ""
               }`}
             />
@@ -333,7 +333,7 @@ export function AlumniPage() {
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="h-11 rounded-full border border-slate-300/70 bg-white px-5 text-[15px] font-semibold text-slate-700 focus:border-[#c41e2e] focus:outline-none"
+          className="h-10 rounded-full border border-slate-300/70 bg-white px-4 text-sm font-semibold text-slate-700 focus:border-[#c41e2e] focus:outline-none"
         >
           <option value="All">All Courses</option>
           {(report?.available_courses ?? []).map((c) => (
@@ -348,47 +348,47 @@ export function AlumniPage() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[13px] font-bold uppercase tracking-wider text-slate-500">
-              <th className="px-5 py-3.5">Student</th>
-              <th className="px-5 py-3.5">Archived ID</th>
-              <th className="px-5 py-3.5">Enrolled</th>
-              <th className="px-5 py-3.5">Graduated</th>
-              <th className="px-5 py-3.5">Stu-score</th>
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-[12.5px] font-bold uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3">Student</th>
+              <th className="px-4 py-3">Archived ID</th>
+              <th className="px-4 py-3">Enrolled</th>
+              <th className="px-4 py-3">Graduated</th>
+              <th className="px-4 py-3">Stu-score</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70">
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-[15px] text-slate-500">
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">
                   Loading alumni directory...
                 </td>
               </tr>
             ) : alumni.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-[15px] text-slate-500">
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">
                   No alumni records found for the selected filters.
                 </td>
               </tr>
             ) : (
               alumni.map((student) => (
                 <tr key={student.id} className="hover:bg-white/60">
-                  <td className="px-5 py-3.5">
-                    <p className="text-base font-semibold text-slate-900">{student.name}</p>
+                  <td className="px-4 py-3">
+                    <p className="text-[15px] font-semibold text-slate-900">{student.name}</p>
                     <p className="text-[13px] font-medium text-[#c41e2e]">{student.course}</p>
                   </td>
-                  <td className="px-5 py-3.5">
-                    <span className="inline-block rounded-full border border-slate-300/70 bg-white px-3.5 py-1 font-mono text-[13px] font-semibold text-slate-700">
+                  <td className="px-4 py-3">
+                    <span className="inline-block rounded-full border border-slate-300/70 bg-white px-3 py-1 font-mono text-[13px] font-semibold text-slate-700">
                       #{student.studentId || "—"}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-[15px] text-slate-600">
+                  <td className="px-4 py-3 text-sm text-slate-600">
                     {student.enrolledAt || student.startDate || "—"}
                   </td>
-                  <td className="px-5 py-3.5 text-[15px] font-semibold text-slate-800">
+                  <td className="px-4 py-3 text-sm font-semibold text-slate-800">
                     {student.graduatedAt || "—"}
                   </td>
-                  <td className="px-5 py-3.5">
-                    <span className="inline-flex items-center rounded-full border border-rose-200/80 bg-rose-50 px-3.5 py-1 font-mono text-[13px] font-bold text-[#991623]">
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center rounded-full border border-rose-200/80 bg-rose-50 px-3 py-1 font-mono text-[13px] font-bold text-[#991623]">
                       {student.graduationNotes || "—"}
                     </span>
                   </td>
