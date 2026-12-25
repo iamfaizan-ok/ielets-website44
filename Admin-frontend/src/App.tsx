@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminLoginPage } from "./components/AdminLoginPage";
 import { AdminProvider, useAdmin } from "./context/AdminContext";
+import { AlumniPage } from "./pages/AlumniPage";
 import { AttendancePage } from "./pages/AttendancePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { FinancePage } from "./pages/FinancePage";
@@ -31,6 +32,7 @@ function AdminShell() {
         <Route path="/students" element={<StudentsPage />} />
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/finance" element={<FinancePage />} />
+        <Route path="/alumni" element={<AlumniPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AdminLayout>

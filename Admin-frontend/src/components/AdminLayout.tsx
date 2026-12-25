@@ -5,6 +5,7 @@ import {
   Bell,
   Calendar,
   ChevronDown,
+  GraduationCap,
   LayoutGrid,
   LogOut,
   Mail,
@@ -22,6 +23,7 @@ const SIDEBAR_ITEMS = [
   { to: "/students", label: "All Students", icon: Users, end: false },
   { to: "/attendance", label: "Attendance", icon: Calendar, end: false },
   { to: "/finance", label: "Finance Report", icon: Wallet, end: false },
+  { to: "/alumni", label: "Student Alumni", icon: GraduationCap, end: false },
 ];
 
 export function AdminLayout({ children }: { children: ReactNode }) {
