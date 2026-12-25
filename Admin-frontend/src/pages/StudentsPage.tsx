@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  FileText,
   Pencil,
   Plus,
   Search,
@@ -151,11 +152,11 @@ export function StudentsPage() {
                       <button
                         type="button"
                         onClick={() => setStatusStudent(student)}
-                        aria-label={`View status for ${student.name}`}
-                        title="View student performance, attendance & finance"
+                        aria-label={`View report for ${student.name}`}
+                        title="View student report (Performance, Attendance & Finance)"
                         className="rounded-full p-2 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#c41e2e]"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <FileText className="h-4 w-4" />
                       </button>
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -164,6 +165,7 @@ export function StudentsPage() {
                           type="button"
                           onClick={() => setEditing(student)}
                           aria-label={`Edit ${student.name}`}
+                          title="Edit student profile"
                           className="rounded-full p-2 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#c41e2e]"
                         >
                           <Pencil className="h-4 w-4" />
@@ -172,6 +174,7 @@ export function StudentsPage() {
                           type="button"
                           onClick={() => deleteStudent(student.id)}
                           aria-label={`Delete ${student.name}`}
+                          title="Delete student"
                           className="rounded-full p-2 text-rose-500 transition-colors hover:bg-rose-50"
                         >
                           <Trash2 className="h-4 w-4" />
