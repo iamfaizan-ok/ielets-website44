@@ -64,7 +64,9 @@ export function SkillLearningModule({
       ? "/reading"
       : module.icon === "writing"
         ? "/writing"
-        : "/dashboard";
+        : module.icon === "speaking"
+          ? "/speaking"
+          : "/dashboard";
 
   return (
     <section

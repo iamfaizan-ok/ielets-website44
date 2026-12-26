@@ -56,7 +56,7 @@ export function PracticeSection() {
               </span>
             </div>
             <Link
-              href="#challenge"
+              href="/speaking"
               className="mt-4 inline-flex items-center gap-2 text-[15px] font-semibold text-forest hover:text-forest-dark transition-colors"
             >
               Start a 2-min session

@@ -46,7 +46,7 @@ export const PRACTICE_ITEMS = [
   {
     id: "speaking",
     label: "Speaking",
-    href: "#practice",
+    href: "/speaking",
     badgeBg: "bg-rose-50",
     badgeText: "text-rose-700",
   },
@@ -117,7 +117,7 @@ export const SKILL_MODULES: SkillModule[] = [
       "Build fluency and confidence with guided Part 1–3 speaking prompts.",
     badgeBg: "bg-rose-50",
     badgeText: "text-rose-700",
-    href: "#practice",
+    href: "/speaking",
   },
 ];
 
