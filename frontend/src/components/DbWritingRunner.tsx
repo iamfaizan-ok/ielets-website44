@@ -459,7 +459,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
         {test.title}
       </h1>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-2.5">
         {/* Task 1 */}
         <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

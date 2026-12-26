@@ -142,7 +142,7 @@ export function ReadingPractice({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3.5 lg:gap-4 lg:grid-cols-12">
+      <div className="mt-4 grid gap-2.5 lg:gap-3 lg:grid-cols-12">
         {/* Left: Passage */}
         <article className="lg:col-span-6 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-border pb-4">

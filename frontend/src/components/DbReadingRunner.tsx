@@ -270,7 +270,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
       )}
 
       {activePassage && (
-        <div className="mt-4 grid gap-3.5 lg:gap-4 lg:grid-cols-12 items-start">
+        <div className="mt-4 grid gap-2.5 lg:gap-3 lg:grid-cols-12 items-start">
           <article className="lg:col-span-6 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:max-h-[75vh] lg:overflow-y-auto">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-forest">
@@ -297,8 +297,8 @@ export function DbReadingRunner({ slug }: { slug: string }) {
             </div>
           </article>
 
-          <div className="lg:col-span-6 space-y-4">
-            <div className="rounded-3xl border border-border bg-surface p-5">
+          <div className="lg:col-span-6 space-y-2.5">
+            <div className="rounded-2xl border border-border bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted">
                   Question Palette
@@ -345,7 +345,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5">
+            <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5">
               {(activePassage.questions || []).map((q) => {
                 const key = String(q.number);
                 const val = answers[key] || "";
