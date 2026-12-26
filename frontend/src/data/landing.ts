@@ -32,7 +32,7 @@ export const PRACTICE_ITEMS = [
   {
     id: "listening",
     label: "Listening",
-    href: "#modules",
+    href: "/listening",
     badgeBg: "bg-forest/10",
     badgeText: "text-forest",
   },
@@ -90,7 +90,7 @@ export const SKILL_MODULES: SkillModule[] = [
       "Train your ear across accents with real exam-style audio and transcripts.",
     badgeBg: "bg-forest/10",
     badgeText: "text-forest",
-    href: "#practice",
+    href: "/listening",
   },
   {
     id: "reading",
