@@ -851,16 +851,16 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               top: `${hlPopover.y}px`,
               transform: "translate(-50%, -100%)",
             }}
-            className="fixed z-50 flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-1 shadow-lg"
+            className="fixed z-50 flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1 py-0.5 shadow-md"
           >
             {hlPopover.mode === "add" ? (
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={applyHighlight}
-                className="inline-flex items-center gap-1.5 rounded-full bg-yellow-300 px-3 py-1 text-xs font-bold text-slate-900 transition-colors hover:bg-yellow-400"
+                className="inline-flex items-center gap-1 rounded-full bg-yellow-300 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 transition-colors hover:bg-yellow-400"
               >
-                <Highlighter className="h-3.5 w-3.5" />
+                <Highlighter className="h-3 w-3" />
                 Highlight
               </button>
             ) : (
@@ -868,9 +868,9 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={removeHighlight}
-                className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#c41e2e] transition-colors hover:bg-rose-100"
+                className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-[#c41e2e] transition-colors hover:bg-rose-100"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-3 w-3" />
                 Remove
               </button>
             )}
