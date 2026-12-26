@@ -6,11 +6,13 @@ import { useAuth } from "@/context/AuthContext";
 import {
   ArrowLeft,
   CheckCircle2,
+  Highlighter,
   Loader2,
   Maximize2,
   Minimize2,
   MoveHorizontal,
   ShieldAlert,
+  Trash2,
 } from "lucide-react";
 import { useGlobalLoading } from "./BrandLoadingOverlay";
 import { useExamGuard } from "@/lib/useExamGuard";
@@ -27,6 +29,93 @@ import {
   ReadingProgressSection,
 } from "./ReadingProgressSection";
 import { markTodayPracticed } from "./WritingTracker";
+
+interface HighlightRange {
+  start: number;
+  end: number;
+}
+
+type PassageHighlights = Record<number, Record<number, HighlightRange[]>>;
+
+type HighlightPopoverState =
+  | {
+      mode: "add";
+      x: number;
+      y: number;
+      passageId: number;
+      items: Array<{ paraIdx: number; start: number; end: number }>;
+    }
+  | {
+      mode: "remove";
+      x: number;
+      y: number;
+      passageId: number;
+      paraIdx: number;
+      range: HighlightRange;
+    }
+  | null;
+
+function mergeHighlightRanges(ranges: HighlightRange[]): HighlightRange[] {
+  if (ranges.length === 0) return [];
+  const sorted = [...ranges].sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged: HighlightRange[] = [{ ...sorted[0] }];
+  for (let i = 1; i < sorted.length; i += 1) {
+    const prev = merged[merged.length - 1];
+    const cur = sorted[i];
+    if (cur.start <= prev.end) {
+      prev.end = Math.max(prev.end, cur.end);
+    } else {
+      merged.push({ ...cur });
+    }
+  }
+  return merged;
+}
+
+function getParagraphOffset(
+  paraEl: HTMLElement,
+  targetNode: Node,
+  targetOffset: number,
+): number {
+  const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT);
+  let offset = 0;
+  let node = walker.nextNode();
+  while (node) {
+    if (node === targetNode) {
+      return offset + targetOffset;
+    }
+    offset += (node.textContent ?? "").length;
+    node = walker.nextNode();
+  }
+  return offset;
+}
+
+function extractSelectedParagraphItems(
+  articleEl: HTMLElement,
+  range: Range,
+): Array<{ paraIdx: number; start: number; end: number }> {
+  const items: Array<{ paraIdx: number; start: number; end: number }> = [];
+  const paraEls = articleEl.querySelectorAll<HTMLElement>("[data-para-body]");
+  paraEls.forEach((paraEl) => {
+    if (!range.intersectsNode(paraEl)) return;
+    const paraIdx = Number(paraEl.dataset.paraBody);
+    const totalLen = (paraEl.textContent ?? "").length;
+    if (!Number.isFinite(paraIdx) || totalLen <= 0) return;
+
+    const start = paraEl.contains(range.startContainer)
+      ? getParagraphOffset(paraEl, range.startContainer, range.startOffset)
+      : 0;
+    const end = paraEl.contains(range.endContainer)
+      ? getParagraphOffset(paraEl, range.endContainer, range.endOffset)
+      : totalLen;
+
+    const clampedStart = Math.max(0, Math.min(totalLen, start));
+    const clampedEnd = Math.max(0, Math.min(totalLen, end));
+    if (clampedEnd > clampedStart) {
+      items.push({ paraIdx, start: clampedStart, end: clampedEnd });
+    }
+  });
+  return items;
+}
 
 const OPTION_VARIANT_STYLES = {
   correct_selected: "border-amber-400 bg-amber-400 text-ink",
@@ -45,9 +134,13 @@ export function DbReadingRunner({ slug }: { slug: string }) {
 
   const [activePassageIdx, setActivePassageIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [highlights, setHighlights] = useState<PassageHighlights>({});
+  const [hlPopover, setHlPopover] = useState<HighlightPopoverState>(null);
   const [splitPct, setSplitPct] = useState(50);
   const [isDraggingSplit, setIsDraggingSplit] = useState(false);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const passageArticleRef = useRef<HTMLElement | null>(null);
+  const hlPopoverRef = useRef<HTMLDivElement | null>(null);
   const secondsLeftRef = useRef(60 * 60);
 
   const [submitting, setSubmitting] = useState(false);
@@ -61,6 +154,33 @@ export function DbReadingRunner({ slug }: { slug: string }) {
     module: "reading",
     active: Boolean(!loading && test && !result),
   });
+
+  useEffect(() => {
+    if (!hlPopover) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (hlPopoverRef.current?.contains(target)) return;
+      if (target?.closest("mark[data-hl-mark='true']")) return;
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && passageArticleRef.current?.contains(target)) {
+        return;
+      }
+      setHlPopover(null);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setHlPopover(null);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [hlPopover]);
+
+  useEffect(() => {
+    setHlPopover(null);
+  }, [activePassageIdx]);
 
   useEffect(() => {
     if (!isDraggingSplit) return;
@@ -225,6 +345,64 @@ export function DbReadingRunner({ slug }: { slug: string }) {
     )
   );
 
+  function handlePassageMouseUp() {
+    const articleEl = passageArticleRef.current;
+    if (!articleEl || !activePassage) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+    const range = sel.getRangeAt(0);
+    if (!articleEl.contains(range.commonAncestorContainer)) return;
+
+    const items = extractSelectedParagraphItems(articleEl, range);
+    if (items.length === 0) return;
+
+    const rect = range.getBoundingClientRect();
+    if (rect.width <= 0 && rect.height <= 0) return;
+
+    const clampedX = Math.min(window.innerWidth - 90, Math.max(90, rect.left + rect.width / 2));
+    const clampedY = Math.max(52, rect.top - 8);
+    setHlPopover({
+      mode: "add",
+      x: clampedX,
+      y: clampedY,
+      passageId: activePassage.id,
+      items,
+    });
+  }
+
+  function applyHighlight() {
+    if (!hlPopover || hlPopover.mode !== "add") return;
+    const { passageId, items } = hlPopover;
+    setHighlights((prev) => {
+      const passageMap = { ...(prev[passageId] ?? {}) };
+      for (const item of items) {
+        const existing = passageMap[item.paraIdx] ?? [];
+        passageMap[item.paraIdx] = mergeHighlightRanges([
+          ...existing,
+          { start: item.start, end: item.end },
+        ]);
+      }
+      return { ...prev, [passageId]: passageMap };
+    });
+    window.getSelection()?.removeAllRanges();
+    setHlPopover(null);
+  }
+
+  function removeHighlight() {
+    if (!hlPopover || hlPopover.mode !== "remove") return;
+    const { passageId, paraIdx, range } = hlPopover;
+    setHighlights((prev) => {
+      const passageMap = { ...(prev[passageId] ?? {}) };
+      const existing = passageMap[paraIdx] ?? [];
+      passageMap[paraIdx] = existing.filter(
+        (r) => !(r.start === range.start && r.end === range.end),
+      );
+      return { ...prev, [passageId]: passageMap };
+    });
+    setHlPopover(null);
+  }
+
   return (
     <section className="site-container pt-2.5 pb-12 sm:pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -343,6 +521,8 @@ export function DbReadingRunner({ slug }: { slug: string }) {
             className="flex flex-col gap-2.5 lg:flex-row lg:items-start lg:gap-0"
           >
             <article
+              ref={passageArticleRef}
+              onMouseUp={handlePassageMouseUp}
               style={{ ["--split-w" as string]: `${splitPct}%` }}
               className="w-full shrink-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:w-[var(--split-w)] lg:h-[1850px] lg:overflow-y-auto"
             >
@@ -360,14 +540,69 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                 )}
               </div>
               <div className="space-y-4 text-base leading-relaxed text-ink">
-                {(activePassage.body_paragraphs || []).map((para, idx) => (
-                  <p key={idx}>
-                    {para.label && (
-                      <strong className="mr-2 text-forest">{para.label}</strong>
-                    )}
-                    {para.text}
-                  </p>
-                ))}
+                {(activePassage.body_paragraphs || []).map((para, idx) => {
+                  const ranges = highlights[activePassage.id]?.[idx] ?? [];
+                  const nodes: Array<{ text: string; range?: HighlightRange }> = [];
+                  let cursor = 0;
+                  for (const r of ranges) {
+                    if (r.start > cursor) {
+                      nodes.push({ text: para.text.slice(cursor, r.start) });
+                    }
+                    if (r.end > r.start) {
+                      nodes.push({
+                        text: para.text.slice(r.start, r.end),
+                        range: r,
+                      });
+                    }
+                    cursor = Math.max(cursor, r.end);
+                  }
+                  if (cursor < para.text.length) {
+                    nodes.push({ text: para.text.slice(cursor) });
+                  }
+
+                  return (
+                    <p key={idx}>
+                      {para.label && (
+                        <strong className="mr-2 text-forest">{para.label}</strong>
+                      )}
+                      <span data-para-body={idx}>
+                        {nodes.map((seg, sIdx) =>
+                          seg.range ? (
+                            <mark
+                              key={`${seg.range.start}-${seg.range.end}`}
+                              data-hl-mark="true"
+                              onClick={(e) => {
+                                const sel = window.getSelection();
+                                if (sel && !sel.isCollapsed) return;
+                                e.stopPropagation();
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const clampedX = Math.min(
+                                  window.innerWidth - 90,
+                                  Math.max(90, rect.left + rect.width / 2),
+                                );
+                                const clampedY = Math.max(52, rect.top - 8);
+                                setHlPopover({
+                                  mode: "remove",
+                                  x: clampedX,
+                                  y: clampedY,
+                                  passageId: activePassage.id,
+                                  paraIdx: idx,
+                                  range: seg.range!,
+                                });
+                              }}
+                              title="Click to remove highlight"
+                              className="cursor-pointer rounded-[3px] bg-yellow-200/90 px-0.5 text-ink transition-colors hover:bg-yellow-300/95"
+                            >
+                              {seg.text}
+                            </mark>
+                          ) : (
+                            <span key={sIdx}>{seg.text}</span>
+                          ),
+                        )}
+                      </span>
+                    </p>
+                  );
+                })}
               </div>
             </article>
 
@@ -556,6 +791,40 @@ export function DbReadingRunner({ slug }: { slug: string }) {
         aiError={aiError}
         onRequestAI={() => void handleRequestAI()}
       />
+
+      {hlPopover && (
+        <div
+          ref={hlPopoverRef}
+          style={{
+            left: `${hlPopover.x}px`,
+            top: `${hlPopover.y}px`,
+            transform: "translate(-50%, -100%)",
+          }}
+          className="fixed z-50 flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-1 shadow-lg"
+        >
+          {hlPopover.mode === "add" ? (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={applyHighlight}
+              className="inline-flex items-center gap-1.5 rounded-full bg-yellow-300 px-3 py-1 text-xs font-bold text-slate-900 transition-colors hover:bg-yellow-400"
+            >
+              <Highlighter className="h-3.5 w-3.5" />
+              Highlight
+            </button>
+          ) : (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={removeHighlight}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#c41e2e] transition-colors hover:bg-rose-100"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Remove
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
