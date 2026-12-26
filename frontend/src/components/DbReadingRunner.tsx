@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -76,17 +77,14 @@ function getParagraphOffset(
   targetNode: Node,
   targetOffset: number,
 ): number {
-  const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT);
-  let offset = 0;
-  let node = walker.nextNode();
-  while (node) {
-    if (node === targetNode) {
-      return offset + targetOffset;
-    }
-    offset += (node.textContent ?? "").length;
-    node = walker.nextNode();
+  try {
+    const preRange = document.createRange();
+    preRange.selectNodeContents(paraEl);
+    preRange.setEnd(targetNode, targetOffset);
+    return preRange.toString().length;
+  } catch {
+    return 0;
   }
-  return offset;
 }
 
 function extractSelectedParagraphItems(
@@ -181,6 +179,57 @@ export function DbReadingRunner({ slug }: { slug: string }) {
   useEffect(() => {
     setHlPopover(null);
   }, [activePassageIdx]);
+
+  useEffect(() => {
+    const checkSelection = () => {
+      const articleEl = passageArticleRef.current;
+      const currentPassageId =
+        test?.passages?.[activePassageIdx]?.id ?? test?.passages?.[0]?.id;
+      if (!articleEl || !currentPassageId) return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+      const range = sel.getRangeAt(0);
+      if (
+        !articleEl.contains(range.commonAncestorContainer) &&
+        !range.intersectsNode(articleEl)
+      ) {
+        return;
+      }
+
+      const items = extractSelectedParagraphItems(articleEl, range);
+      if (items.length === 0) return;
+
+      const rect = range.getBoundingClientRect();
+      if (rect.width <= 0 && rect.height <= 0) return;
+
+      const clampedX = Math.min(
+        window.innerWidth - 90,
+        Math.max(90, rect.left + rect.width / 2),
+      );
+      const clampedY = Math.max(52, rect.top - 8);
+      setHlPopover({
+        mode: "add",
+        x: clampedX,
+        y: clampedY,
+        passageId: currentPassageId,
+        items,
+      });
+    };
+
+    const handlePointerUp = () => {
+      window.setTimeout(checkSelection, 10);
+    };
+
+    document.addEventListener("mouseup", handlePointerUp);
+    document.addEventListener("touchend", handlePointerUp);
+    document.addEventListener("keyup", handlePointerUp);
+    return () => {
+      document.removeEventListener("mouseup", handlePointerUp);
+      document.removeEventListener("touchend", handlePointerUp);
+      document.removeEventListener("keyup", handlePointerUp);
+    };
+  }, [test, activePassageIdx]);
 
   useEffect(() => {
     if (!isDraggingSplit) return;
@@ -792,39 +841,42 @@ export function DbReadingRunner({ slug }: { slug: string }) {
         onRequestAI={() => void handleRequestAI()}
       />
 
-      {hlPopover && (
-        <div
-          ref={hlPopoverRef}
-          style={{
-            left: `${hlPopover.x}px`,
-            top: `${hlPopover.y}px`,
-            transform: "translate(-50%, -100%)",
-          }}
-          className="fixed z-50 flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-1 shadow-lg"
-        >
-          {hlPopover.mode === "add" ? (
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={applyHighlight}
-              className="inline-flex items-center gap-1.5 rounded-full bg-yellow-300 px-3 py-1 text-xs font-bold text-slate-900 transition-colors hover:bg-yellow-400"
-            >
-              <Highlighter className="h-3.5 w-3.5" />
-              Highlight
-            </button>
-          ) : (
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={removeHighlight}
-              className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#c41e2e] transition-colors hover:bg-rose-100"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Remove
-            </button>
-          )}
-        </div>
-      )}
+      {hlPopover &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={hlPopoverRef}
+            style={{
+              left: `${hlPopover.x}px`,
+              top: `${hlPopover.y}px`,
+              transform: "translate(-50%, -100%)",
+            }}
+            className="fixed z-50 flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-1 shadow-lg"
+          >
+            {hlPopover.mode === "add" ? (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={applyHighlight}
+                className="inline-flex items-center gap-1.5 rounded-full bg-yellow-300 px-3 py-1 text-xs font-bold text-slate-900 transition-colors hover:bg-yellow-400"
+              >
+                <Highlighter className="h-3.5 w-3.5" />
+                Highlight
+              </button>
+            ) : (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={removeHighlight}
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#c41e2e] transition-colors hover:bg-rose-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Remove
+              </button>
+            )}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
