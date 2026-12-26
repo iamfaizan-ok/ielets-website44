@@ -9,6 +9,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  MoveHorizontal,
   ShieldAlert,
 } from "lucide-react";
 import { useGlobalLoading } from "./BrandLoadingOverlay";
@@ -44,6 +45,9 @@ export function DbReadingRunner({ slug }: { slug: string }) {
 
   const [activePassageIdx, setActivePassageIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [splitPct, setSplitPct] = useState(50);
+  const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const secondsLeftRef = useRef(60 * 60);
 
   const [submitting, setSubmitting] = useState(false);
@@ -57,6 +61,27 @@ export function DbReadingRunner({ slug }: { slug: string }) {
     module: "reading",
     active: Boolean(!loading && test && !result),
   });
+
+  useEffect(() => {
+    if (!isDraggingSplit) return;
+    const handlePointerMove = (e: PointerEvent) => {
+      const container = splitContainerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setSplitPct(Math.min(68, Math.max(32, pct)));
+    };
+    const stopDrag = () => setIsDraggingSplit(false);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopDrag);
+    window.addEventListener("pointercancel", stopDrag);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopDrag);
+      window.removeEventListener("pointercancel", stopDrag);
+    };
+  }, [isDraggingSplit]);
 
   useEffect(() => {
     let active = true;
@@ -270,82 +295,122 @@ export function DbReadingRunner({ slug }: { slug: string }) {
       )}
 
       {activePassage && (
-        <div className="mt-4 grid gap-2.5 lg:gap-3 lg:grid-cols-12 items-start">
-          <article className="lg:col-span-6 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:max-h-[75vh] lg:overflow-y-auto">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-forest">
-                Passage {activePassage.passage_number}
-              </span>
-              <h2 className="mt-1 font-serif text-xl font-semibold text-ink">
-                {activePassage.heading}
-              </h2>
-              {activePassage.subheading && (
-                <p className="mt-1 text-xs italic text-muted">
-                  {activePassage.subheading}
-                </p>
+        <div className="mt-3 space-y-2.5">
+          {/* Full-width Question Palette */}
+          <div className="rounded-2xl border border-border bg-surface p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                Question Palette
+              </p>
+              {result && (
+                <div className="flex items-center gap-3 text-[11px] font-semibold">
+                  <span className="inline-flex items-center gap-1 text-amber-800">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />
+                    Correct
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-rose-700">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" />
+                    Wrong
+                  </span>
+                </div>
               )}
             </div>
-            <div className="space-y-4 text-base leading-relaxed text-ink">
-              {(activePassage.body_paragraphs || []).map((para, idx) => (
-                <p key={idx}>
-                  {para.label && (
-                    <strong className="mr-2 text-forest">{para.label}</strong>
-                  )}
-                  {para.text}
-                </p>
-              ))}
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {allQuestions.map((q) => {
+                const key = String(q.number);
+                const isFilled = Boolean((answers[key] || "").trim());
+                const qr = resultByNumber.get(key);
+                const paletteCls = qr
+                  ? qr.is_correct
+                    ? "bg-amber-400 text-ink"
+                    : "bg-rose-600 text-white"
+                  : isFilled
+                    ? "bg-forest text-white"
+                    : "bg-cream-dark text-muted";
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      const targetIdx = passageByQuestion.get(key);
+                      if (targetIdx !== undefined) setActivePassageIdx(targetIdx);
+                    }}
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold transition-colors ${paletteCls}`}
+                  >
+                    {key}
+                  </button>
+                );
+              })}
             </div>
-          </article>
+          </div>
 
-          <div className="lg:col-span-6 space-y-2.5">
-            <div className="rounded-2xl border border-border bg-surface p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Question Palette
-                </p>
-                {result && (
-                  <div className="flex items-center gap-3 text-[11px] font-semibold">
-                    <span className="inline-flex items-center gap-1 text-amber-800">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />
-                      Correct
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-rose-700">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" />
-                      Wrong
-                    </span>
-                  </div>
+          {/* Resizable Split-Pane: Passage (Left) | Divider | Questions (Right) */}
+          <div
+            ref={splitContainerRef}
+            className="flex flex-col gap-2.5 lg:flex-row lg:items-start lg:gap-0"
+          >
+            <article
+              style={{ ["--split-w" as string]: `${splitPct}%` }}
+              className="w-full shrink-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:w-[var(--split-w)] lg:max-h-[75vh] lg:overflow-y-auto"
+            >
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-forest">
+                  Passage {activePassage.passage_number}
+                </span>
+                <h2 className="mt-1 font-serif text-xl font-semibold text-ink">
+                  {activePassage.heading}
+                </h2>
+                {activePassage.subheading && (
+                  <p className="mt-1 text-xs italic text-muted">
+                    {activePassage.subheading}
+                  </p>
                 )}
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {allQuestions.map((q) => {
-                  const key = String(q.number);
-                  const isFilled = Boolean((answers[key] || "").trim());
-                  const qr = resultByNumber.get(key);
-                  const paletteCls = qr
-                    ? qr.is_correct
-                      ? "bg-amber-400 text-ink"
-                      : "bg-rose-600 text-white"
-                    : isFilled
-                      ? "bg-forest text-white"
-                      : "bg-cream-dark text-muted";
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => {
-                        const targetIdx = passageByQuestion.get(key);
-                        if (targetIdx !== undefined) setActivePassageIdx(targetIdx);
-                      }}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold transition-colors ${paletteCls}`}
-                    >
-                      {key}
-                    </button>
-                  );
-                })}
+              <div className="space-y-4 text-base leading-relaxed text-ink">
+                {(activePassage.body_paragraphs || []).map((para, idx) => (
+                  <p key={idx}>
+                    {para.label && (
+                      <strong className="mr-2 text-forest">{para.label}</strong>
+                    )}
+                    {para.text}
+                  </p>
+                ))}
+              </div>
+            </article>
+
+            {/* Draggable Split Handle (← || →) */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize passage and question panels"
+              aria-valuemin={32}
+              aria-valuemax={68}
+              aria-valuenow={Math.round(splitPct)}
+              tabIndex={0}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                setIsDraggingSplit(true);
+              }}
+              onDoubleClick={() => setSplitPct(50)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") setSplitPct((p) => Math.max(32, p - 3));
+                if (e.key === "ArrowRight") setSplitPct((p) => Math.min(68, p + 3));
+              }}
+              title="Drag to resize panels (double-click to reset)"
+              className="hidden lg:flex w-4 shrink-0 self-stretch cursor-col-resize select-none items-center justify-center group"
+            >
+              <div
+                className={`flex h-12 w-3.5 items-center justify-center rounded-full border transition-colors ${
+                  isDraggingSplit
+                    ? "border-forest bg-forest text-white shadow-sm"
+                    : "border-border bg-surface text-muted group-hover:border-forest/50 group-hover:text-forest"
+                }`}
+              >
+                <MoveHorizontal className="h-3 w-3" />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5">
+            <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5 lg:max-h-[75vh] lg:overflow-y-auto">
               {(activePassage.questions || []).map((q) => {
                 const key = String(q.number);
                 const val = answers[key] || "";
