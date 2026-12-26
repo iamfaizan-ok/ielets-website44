@@ -227,17 +227,9 @@ export function DbReadingRunner({ slug }: { slug: string }) {
 
   return (
     <section className="site-container pt-5 pb-12 sm:pt-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/reading"
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark hover:text-forest"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Reading Library
-        </Link>
-        {!result && (
-          <div className="flex flex-wrap items-center gap-2">
-            {examGuard.warnings > 0 && (
+      {!result && (
+        <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
+          {examGuard.warnings > 0 && (
               <span
                 title={examGuard.lastWarning}
                 className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
@@ -258,9 +250,8 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               )}
               {examGuard.isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
             </button>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">
         {test.category_name} ·{" "}
