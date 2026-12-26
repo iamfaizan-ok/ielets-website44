@@ -226,10 +226,15 @@ export function DbReadingRunner({ slug }: { slug: string }) {
   );
 
   return (
-    <section className="site-container pt-5 pb-12 sm:pt-6">
-      {!result && (
-        <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
-          {examGuard.warnings > 0 && (
+    <section className="site-container pt-2.5 pb-12 sm:pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">
+          {test.category_name} ·{" "}
+          {test.module_scope === "general" ? "General Training" : "Academic"}
+        </p>
+        {!result && (
+          <div className="flex flex-wrap items-center gap-2">
+            {examGuard.warnings > 0 && (
               <span
                 title={examGuard.lastWarning}
                 className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
@@ -241,7 +246,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={examGuard.toggleFullscreen}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1 text-xs font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
             >
               {examGuard.isFullscreen ? (
                 <Minimize2 className="h-3.5 w-3.5" />
@@ -250,19 +255,16 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               )}
               {examGuard.isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
             </button>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
 
-      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">
-        {test.category_name} ·{" "}
-        {test.module_scope === "general" ? "General Training" : "Academic"}
-      </p>
       <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
         {test.title}
       </h1>
 
       {passages.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex flex-wrap gap-2">
             {passages.map((p, idx) => (
               <button
