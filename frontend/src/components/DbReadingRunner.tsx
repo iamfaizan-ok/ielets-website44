@@ -344,7 +344,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
           >
             <article
               style={{ ["--split-w" as string]: `${splitPct}%` }}
-              className="w-full shrink-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:w-[var(--split-w)] lg:h-[85vh] lg:overflow-y-auto"
+              className="w-full shrink-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:w-[var(--split-w)] lg:h-[115vh] lg:overflow-y-auto"
             >
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-forest">
@@ -403,7 +403,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5 lg:h-[85vh] lg:overflow-y-auto">
+            <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5 lg:h-[115vh] lg:overflow-y-auto">
               {(activePassage.questions || []).map((q) => {
                 const key = String(q.number);
                 const val = answers[key] || "";
