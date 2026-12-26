@@ -415,7 +415,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
   const w2 = countWords(task2Text);
 
   return (
-    <section className="site-container pt-6 pb-14 sm:px-6 lg:px-10 xl:px-12 sm:pt-8">
+    <section className="site-container pt-5 pb-12 sm:pt-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/practice"
@@ -459,9 +459,9 @@ export function DbWritingRunner({ slug }: { slug: string }) {
         {test.title}
       </h1>
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-5 space-y-4">
         {/* Task 1 */}
-        <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full bg-forest/10 px-3 py-1 text-xs font-bold text-forest">
               Task 1 · {test.task1_type.replace(/_/g, " ")}
@@ -507,7 +507,7 @@ export function DbWritingRunner({ slug }: { slug: string }) {
         </div>
 
         {/* Task 2 */}
-        <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">
               Task 2 · Essay

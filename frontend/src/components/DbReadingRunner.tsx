@@ -201,7 +201,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
   );
 
   return (
-    <section className="site-container pt-6 pb-14 sm:px-6 lg:px-10 xl:px-12 sm:pt-8">
+    <section className="site-container pt-5 pb-12 sm:pt-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/reading"
@@ -270,8 +270,8 @@ export function DbReadingRunner({ slug }: { slug: string }) {
       )}
 
       {activePassage && (
-        <div className="mt-5 grid gap-6 lg:grid-cols-12 items-start">
-          <article className="lg:col-span-6 rounded-3xl border border-border bg-surface p-5 sm:p-6 space-y-4 lg:max-h-[75vh] lg:overflow-y-auto">
+        <div className="mt-4 grid gap-3.5 lg:gap-4 lg:grid-cols-12 items-start">
+          <article className="lg:col-span-6 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 lg:max-h-[75vh] lg:overflow-y-auto">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-forest">
                 Passage {activePassage.passage_number}
@@ -345,7 +345,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6 space-y-5">
+            <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5">
               {(activePassage.questions || []).map((q) => {
                 const key = String(q.number);
                 const val = answers[key] || "";

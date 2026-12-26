@@ -101,7 +101,7 @@ export function ReadingPractice({
   return (
     <section
       id="reading-practice"
-      className="site-container pt-6 pb-10 sm:px-6 lg:px-10 xl:px-12 sm:pt-8"
+      className="site-container pt-5 pb-10 sm:pt-6"
     >
       <div className="mb-5">
         <Link
@@ -142,9 +142,9 @@ export function ReadingPractice({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-12">
+      <div className="mt-4 grid gap-3.5 lg:gap-4 lg:grid-cols-12">
         {/* Left: Passage */}
-        <article className="lg:col-span-6 rounded-3xl border border-border bg-surface p-6 sm:p-7">
+        <article className="lg:col-span-6 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
             <span className="text-xs font-semibold text-forest">
               {liveExam ? liveExam.book_series : passage.topic}
@@ -175,7 +175,7 @@ export function ReadingPractice({
         </article>
 
         {/* Right: Questions & Instant Answers */}
-        <div className="lg:col-span-6 rounded-3xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between">
+        <div className="lg:col-span-6 rounded-2xl border border-border bg-surface p-4 sm:p-5 flex flex-col justify-between">
           {apiError && (
             <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800">
               {apiError}
