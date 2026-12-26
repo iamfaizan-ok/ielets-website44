@@ -403,7 +403,7 @@ export function DbReadingRunner({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5 lg:h-[1850px] lg:overflow-y-auto">
+            <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5 [overflow-anchor:none] lg:h-[1850px] lg:overflow-y-auto">
               {(activePassage.questions || []).map((q) => {
                 const key = String(q.number);
                 const val = answers[key] || "";
@@ -452,32 +452,29 @@ export function DbReadingRunner({ slug }: { slug: string }) {
                     )}
 
                     {defaultOptions.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`Question ${key} options`}>
                         {defaultOptions.map((opt) => {
                           const variant = getReadingOptionVariant(opt, val, qr);
                           return (
-                            <label
+                            <button
                               key={opt}
-                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${OPTION_VARIANT_STYLES[variant]}`}
+                              type="button"
+                              role="radio"
+                              aria-checked={val === opt}
+                              disabled={Boolean(result)}
+                              onClick={(e) => {
+                                e.currentTarget.focus({ preventScroll: true });
+                                setAnswers((prev) => ({ ...prev, [key]: opt }));
+                              }}
+                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${OPTION_VARIANT_STYLES[variant]}`}
                             >
-                              <input
-                                type="radio"
-                                name={`q_${key}`}
-                                value={opt}
-                                disabled={Boolean(result)}
-                                checked={val === opt}
-                                onChange={() =>
-                                  setAnswers((prev) => ({ ...prev, [key]: opt }))
-                                }
-                                className="sr-only"
-                              />
                               {opt}
                               {variant === "wrong_correct_answer" && (
                                 <span className="ml-1 text-[10px] font-bold uppercase tracking-wide">
                                   (Correct)
                                 </span>
                               )}
-                            </label>
+                            </button>
                           );
                         })}
                       </div>
