@@ -403,22 +403,19 @@ export function AttendancePage() {
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-sm font-semibold">
+          <div className="flex items-center gap-4 text-sm font-semibold text-slate-600">
             <button
               type="button"
               onClick={() => {
                 setAttendanceListDayIdx(3);
                 setAttendanceListMode("present");
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3.5 py-1.5 text-emerald-800 transition-colors hover:bg-emerald-100"
+              className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-emerald-700"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-3 w-3" />
               </span>
-              <span>Present</span>
-              <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                {filtered.filter((s) => s.attendance[3]).length}
-              </span>
+              Present
             </button>
             <button
               type="button"
@@ -426,15 +423,12 @@ export function AttendancePage() {
                 setAttendanceListDayIdx(3);
                 setAttendanceListMode("absent");
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 bg-rose-50/80 px-3.5 py-1.5 text-[#991623] transition-colors hover:bg-rose-100"
+              className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-[#c41e2e]"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-100 text-rose-500">
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3 w-3" />
               </span>
-              <span>Absent</span>
-              <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-[#c41e2e]">
-                {filtered.filter((s) => !s.attendance[3]).length}
-              </span>
+              Absent
             </button>
           </div>
         </div>
