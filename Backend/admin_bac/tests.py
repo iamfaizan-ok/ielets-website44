@@ -82,6 +82,26 @@ class AdminBacSecurityAndApiTests(TestCase):
         self.assertEqual(locked.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         cache.clear()
 
+    def test_admin_refresh_lifetime_max_1_day_and_logout_revokes_access_token(self):
+        from django.core.cache import cache
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        cache.clear()
+        access, refresh = self._login_admin()
+        token_obj = RefreshToken(refresh)
+        lifetime_seconds = int(token_obj["exp"]) - int(token_obj["iat"])
+        self.assertLessEqual(lifetime_seconds, 24 * 3600)
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+        logout_res = self.client.post("/api/admin-bac/auth/logout/", {"refresh": refresh}, format="json")
+        self.assertEqual(logout_res.status_code, status.HTTP_200_OK)
+
+        # Previously captured access token must be immediately rejected after logout
+        me_res = self.client.get("/api/admin-bac/auth/me/")
+        self.assertEqual(me_res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.client.credentials()
+        cache.clear()
+
     def test_students_finance_attendance_and_logout_flow(self):
         access, refresh = self._login_admin()
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")

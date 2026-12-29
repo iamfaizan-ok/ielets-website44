@@ -352,7 +352,7 @@ class AuditedTokenObtainPairView(APIView):
             if fail_count >= 5:
                 logger.warning("Login locked (student_code=%s ip=%s ua=%r)", student_code, ip, ua)
                 return Response(
-                    {"detail": "Too many failed login attempts. Please wait 15 minutes and try again."},
+                    {"detail": "Too many failed login attempts. Please wait 10 seconds and try again."},
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                 )
             if not verify_turnstile_if_required(request, fail_count):
@@ -375,7 +375,7 @@ class AuditedTokenObtainPairView(APIView):
             # Constant-time hash work prevents timing-based user enumeration without a 2nd DB query
             make_password(password)
             if lock_key:
-                increment_lockout_counter(lock_key, timeout=900)
+                increment_lockout_counter(lock_key, timeout=10)
             return Response(
                 {"detail": "Invalid 4-digit ID or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
@@ -395,7 +395,7 @@ class AuditedTokenObtainPairView(APIView):
 
         if not lookup_user.check_password(password) or not lookup_user.is_active:
             if lock_key:
-                increment_lockout_counter(lock_key, timeout=900)
+                increment_lockout_counter(lock_key, timeout=10)
             logger.warning("Failed login attempt (ip=%s ua=%r)", ip, ua)
             return Response(
                 {"detail": "Invalid 4-digit ID or password."},
@@ -484,7 +484,7 @@ class PasswordResetConfirmView(APIView):
         reset_lock_key = f"accounts:reset_fail:{email}:{ip}"
         if int(cache.get(reset_lock_key) or 0) >= 5:
             return Response(
-                {"detail": "Too many failed reset attempts. Please wait 15 minutes and try again."},
+                {"detail": "Too many failed reset attempts. Please wait 10 seconds and try again."},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
 
@@ -501,7 +501,7 @@ class PasswordResetConfirmView(APIView):
             if not check_password(otp, record.otp_hash):
                 record.attempts += 1
                 record.save(update_fields=["attempts"])
-                increment_lockout_counter(reset_lock_key, timeout=900)
+                increment_lockout_counter(reset_lock_key, timeout=10)
                 return Response({"detail": "Invalid reset code."}, status=status.HTTP_400_BAD_REQUEST)
 
             user = User.objects.select_for_update().filter(
@@ -511,7 +511,7 @@ class PasswordResetConfirmView(APIView):
                 is_verified=True,
             ).first()
             if not user:
-                increment_lockout_counter(reset_lock_key, timeout=900)
+                increment_lockout_counter(reset_lock_key, timeout=10)
                 return Response(
                     {"detail": "Invalid reset details."},
                     status=status.HTTP_400_BAD_REQUEST,
@@ -524,7 +524,7 @@ class PasswordResetConfirmView(APIView):
 
             record.delete()
             user.set_password(password)
-            user.active_session_id = ""
+            user.active_session_id = f"revoked:{uuid.uuid4().hex}"
             user.save(update_fields=["password", "active_session_id"])
             log_user_activity(user, UserActivityLog.Action.PASSWORD_RESET, request)
             cache.delete(reset_lock_key)

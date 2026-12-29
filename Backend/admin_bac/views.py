@@ -1,7 +1,8 @@
-from datetime import date as dt_date
+from datetime import date as dt_date, timedelta
 import logging
 import uuid
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import transaction
@@ -52,7 +53,7 @@ class AdminLoginView(APIView):
         if fail_count >= 5:
             logger.warning("Admin login locked (ip=%s ua=%r)", ip, ua)
             return Response(
-                {"detail": "Too many failed login attempts. Please wait 15 minutes and try again."},
+                {"detail": "Too many failed login attempts. Please wait 10 seconds and try again."},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
         if not verify_turnstile_if_required(request, fail_count):
@@ -67,7 +68,7 @@ class AdminLoginView(APIView):
             user = User.objects.filter(username__iexact=identifier).first()
 
         if user is None or not user.check_password(password):
-            increment_lockout_counter(lock_key, timeout=900)
+            increment_lockout_counter(lock_key, timeout=10)
             logger.warning("Failed admin login attempt (ip=%s ua=%r)", ip, ua)
             return Response(
                 {"detail": "Invalid admin credentials."},
@@ -94,11 +95,12 @@ class AdminLoginView(APIView):
             user.save(update_fields=["active_session_id"])
 
         refresh = RefreshToken.for_user(user)
+        refresh.set_exp(lifetime=timedelta(hours=12))
         refresh["sid"] = sid
         access = refresh.access_token
         access["sid"] = sid
 
-        return Response(
+        response = Response(
             {
                 "access": str(access),
                 "refresh": str(refresh),
@@ -112,13 +114,24 @@ class AdminLoginView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+        response.set_cookie(
+            "refresh_token",
+            str(refresh),
+            max_age=12 * 3600,
+            httponly=True,
+            secure=not settings.DEBUG,
+            samesite="Lax",
+        )
+        return response
 
 
 class AdminLogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        refresh_token = (request.data.get("refresh") or "").strip()
+        refresh_token = (
+            request.data.get("refresh") or request.COOKIES.get("refresh_token") or ""
+        ).strip()
         if refresh_token:
             try:
                 token = RefreshToken(refresh_token)
@@ -128,10 +141,12 @@ class AdminLogoutView(APIView):
 
         user = request.user
         if hasattr(user, "active_session_id"):
-            user.active_session_id = ""
+            user.active_session_id = f"revoked:{uuid.uuid4().hex}"
             user.save(update_fields=["active_session_id"])
 
-        return Response({"detail": "Signed out."}, status=status.HTTP_200_OK)
+        response = Response({"detail": "Signed out."}, status=status.HTTP_200_OK)
+        response.delete_cookie("refresh_token")
+        return response
 
 
 class AdminMeView(APIView):

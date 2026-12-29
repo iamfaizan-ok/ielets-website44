@@ -14,7 +14,7 @@ from .models import PrimeHubUser
 ACCESS_LIFETIME = timedelta(minutes=30)
 REFRESH_LIFETIME = timedelta(days=7)
 LOCKOUT_MAX_ATTEMPTS = 5
-LOCKOUT_WINDOW_SECONDS = 15 * 60
+LOCKOUT_WINDOW_SECONDS = 10
 
 
 def get_client_ip(request) -> str:

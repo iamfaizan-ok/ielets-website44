@@ -131,6 +131,32 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setStudents([]);
   }
 
+  useEffect(() => {
+    if (!user) return;
+    const IDLE_MS = 30 * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      void logout().then(() => {
+        setApiError("Session expired due to 30 minutes of inactivity. Please sign in again.");
+      });
+    }, IDLE_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void logout().then(() => {
+          setApiError("Session expired due to 30 minutes of inactivity. Please sign in again.");
+        });
+      }, IDLE_MS);
+    };
+
+    const events = ["mousemove", "keydown", "click", "scroll"] as const;
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [user]);
+
   async function addStudent(payload: {
     name: string;
     studentId: string;

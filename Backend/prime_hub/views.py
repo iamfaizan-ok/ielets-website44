@@ -262,7 +262,7 @@ class PrimeHubLoginView(APIView):
         if is_login_locked(user_id, ip):
             return Response(
                 {
-                    "detail": "Too many failed login attempts. Please wait 15 minutes before trying again."
+                    "detail": "Too many failed login attempts. Please wait 10 seconds before trying again."
                 },
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
