@@ -137,6 +137,16 @@ if REDIS_URL:
         }
     }
 else:
+    if not DEBUG:
+        import warnings
+
+        warnings.warn(
+            "REDIS_URL is unset while DJANGO_DEBUG=False; falling back to per-process LocMemCache.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        if os.getenv("REQUIRE_REDIS_IN_PROD", "False").lower() in ("1", "true", "yes"):
+            raise RuntimeError("REDIS_URL must be set in production when REQUIRE_REDIS_IN_PROD=True.")
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -171,6 +181,8 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "0"))
+
 # DRF Configuration with Multi-Tier Rate Limiting
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -183,6 +195,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT if TRUSTED_PROXY_COUNT > 0 else None,
     "DEFAULT_THROTTLE_RATES": {
         "anon": "30/minute",
         "user": "120/minute",

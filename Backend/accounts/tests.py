@@ -543,3 +543,57 @@ class StudentAcademicSelfReportTests(TestCase):
         unverified.refresh_from_db()
         self.assertTrue(unverified.check_password("OriginalPassword123!"))
         self.assertEqual(unverified.first_name, "Original")
+
+    def test_two_user_private_api_headers_prevent_cdn_and_cross_user_leakage(self):
+        self.client.force_authenticate(user=self.student1)
+        res1 = self.client.get("/api/accounts/me/")
+        self.assertEqual(res1.status_code, 200)
+        self.assertEqual(res1.data["email"], self.student1.email)
+        self.assertEqual(res1["Cache-Control"], "private, no-store")
+        self.assertEqual(res1.get("Pragma"), "no-cache")
+        vary = res1.get("Vary", "")
+        self.assertIn("Authorization", vary)
+        self.assertIn("Cookie", vary)
+
+        self.client.force_authenticate(user=self.student2)
+        res2 = self.client.get("/api/accounts/me/")
+        self.assertEqual(res2.status_code, 200)
+        self.assertEqual(res2.data["email"], self.student2.email)
+        self.assertNotEqual(res1.data["email"], res2.data["email"])
+
+    def test_get_client_ip_ignores_spoofed_xff_by_default(self):
+        from rest_framework.test import APIRequestFactory
+        from .models import get_client_ip
+
+        factory = APIRequestFactory()
+        req = factory.post(
+            "/api/accounts/login/",
+            REMOTE_ADDR="198.51.100.10",
+            HTTP_X_FORWARDED_FOR="1.2.3.4, 198.51.100.20",
+        )
+        with override_settings(TRUSTED_PROXY_COUNT=0):
+            self.assertEqual(get_client_ip(req), "198.51.100.10")
+        with override_settings(TRUSTED_PROXY_COUNT=1):
+            self.assertEqual(get_client_ip(req), "198.51.100.20")
+
+    def test_password_reset_request_enforces_60s_per_email_cooldown(self):
+        from django.core import mail
+        from django.core.cache import cache
+
+        cache.clear()
+        mail.outbox.clear()
+        res1 = self.client.post(
+            "/api/accounts/password-reset/",
+            {"email": self.student1.email},
+            format="json",
+        )
+        res2 = self.client.post(
+            "/api/accounts/password-reset/",
+            {"email": self.student1.email},
+            format="json",
+        )
+        self.assertEqual(res1.status_code, 200)
+        self.assertEqual(res2.status_code, 200)
+        # Second request within 60s must NOT dispatch a second email
+        self.assertEqual(len(mail.outbox), 1)
+        cache.clear()

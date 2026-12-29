@@ -18,10 +18,9 @@ LOCKOUT_WINDOW_SECONDS = 10
 
 
 def get_client_ip(request) -> str:
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR") or "unknown"
+    from accounts.models import get_client_ip as _accounts_get_client_ip
+
+    return _accounts_get_client_ip(request) or "unknown"
 
 
 def _lockout_keys(user_id: str, ip: str) -> tuple[str, str]:

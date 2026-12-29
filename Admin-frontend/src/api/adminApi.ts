@@ -88,6 +88,8 @@ async function apiRequest<T>(
   try {
     response = await fetch(`${ADMIN_API_BASE}${path}`, {
       ...options,
+      credentials: options.credentials ?? "include",
+      cache: options.cache ?? "no-store",
       signal: options.signal ?? AbortSignal.timeout(30_000),
       headers,
     });

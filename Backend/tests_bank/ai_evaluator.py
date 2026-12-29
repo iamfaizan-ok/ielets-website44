@@ -8,6 +8,8 @@ import re
 from typing import Literal
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone
 from google import genai
 from google.genai import types as genai_types
@@ -20,6 +22,7 @@ from .models import WritingSubmission
 logger = logging.getLogger(__name__)
 DAILY_AI_LIMIT = 5
 GEMINI_TIMEOUT_MS = 35_000
+User = get_user_model()
 
 
 class Task1Feedback(BaseModel):
@@ -95,22 +98,24 @@ def has_exceeded_daily_ai_quota(user) -> bool:
     from .models import ReadingSubmission
 
     window_start = timezone.now() - timedelta(hours=24)
-    recent_writing_count = (
-        WritingSubmission.objects.filter(
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=user.pk)
+        recent_writing_count = (
+            WritingSubmission.objects.filter(
+                user=user,
+                ai_status=WritingSubmission.AIStatus.COMPLETED,
+                ai_evaluated_at__gte=window_start,
+            )
+            .values("submission_hash")
+            .distinct()
+            .count()
+        )
+        recent_reading_count = ReadingSubmission.objects.filter(
             user=user,
             ai_status=WritingSubmission.AIStatus.COMPLETED,
             ai_evaluated_at__gte=window_start,
-        )
-        .values("submission_hash")
-        .distinct()
-        .count()
-    )
-    recent_reading_count = ReadingSubmission.objects.filter(
-        user=user,
-        ai_status=WritingSubmission.AIStatus.COMPLETED,
-        ai_evaluated_at__gte=window_start,
-    ).count()
-    return (recent_writing_count + recent_reading_count) >= DAILY_AI_LIMIT
+        ).count()
+        return (recent_writing_count + recent_reading_count) >= DAILY_AI_LIMIT
 
 
 def run_writing_ai_evaluation(submission: WritingSubmission) -> tuple[str, dict | None, str | None]:

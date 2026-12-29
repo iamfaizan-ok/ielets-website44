@@ -221,6 +221,17 @@ class VerifyOTPView(APIView):
         email = serializer.validated_data["email"].strip().lower()
         submitted_otp = serializer.validated_data["otp"]
 
+        ip = get_client_ip(request) or "unknown"
+        verify_lock_key = f"accounts:verify_fail:{email}:{ip}"
+        if int(cache.get(verify_lock_key) or 0) >= 5:
+            return Response(
+                {
+                    "valid": False,
+                    "message": "Too many failed verification attempts. Please wait 10 seconds and try again.",
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
         record = EmailOTP.objects.filter(email=email).first()
         if not record or record.attempts >= OTP_MAX_ATTEMPTS or timezone.now() > record.expires_at:
             if record:
@@ -236,6 +247,7 @@ class VerifyOTPView(APIView):
         if not check_password(submitted_otp, record.otp_hash):
             record.attempts += 1
             record.save(update_fields=["attempts"])
+            increment_lockout_counter(verify_lock_key, timeout=10)
             return Response(
                 {
                     "valid": False,
@@ -450,10 +462,13 @@ class PasswordResetRequestView(APIView):
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].strip().lower()
-        user = User.objects.filter(email__iexact=email, is_active=True).first()
-        if user:
-            if smtp_error := _send_otp_or_503(email):
-                return smtp_error
+        cooldown_key = f"reset_cooldown:{email}"
+        if cache.add(cooldown_key, 1, timeout=OTP_RESEND_COOLDOWN_SECONDS):
+            user = User.objects.filter(email__iexact=email, is_active=True).first()
+            if user:
+                if smtp_error := _send_otp_or_503(email):
+                    cache.delete(cooldown_key)
+                    return smtp_error
         return Response(
             {"detail": "If an account exists for this email, a 4-digit reset code has been sent."},
             status=status.HTTP_200_OK,

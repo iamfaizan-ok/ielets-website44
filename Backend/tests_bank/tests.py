@@ -621,3 +621,14 @@ class CacheAsideAndTTLTests(APITestCase):
             or any("categories" in str(k) for k in getattr(cache, "_cache", {}).keys())
         )
         cache.clear()
+
+    def test_daily_ai_quota_check_locks_user_row_atomically(self):
+        from tests_bank.ai_evaluator import has_exceeded_daily_ai_quota
+
+        user = User.objects.create_user(
+            username="quota_lock_user", email="quotalock@example.com", password="StrongPassword123!"
+        )
+        with patch("tests_bank.ai_evaluator.User.objects.select_for_update") as mock_lock:
+            mock_lock.return_value.get.return_value = user
+            self.assertFalse(has_exceeded_daily_ai_quota(user))
+            mock_lock.assert_called_once()

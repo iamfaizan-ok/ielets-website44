@@ -257,6 +257,7 @@ def _validate_and_clear_bank_timer(
     key = _bank_timer_key(kind, user_id, test_id)
     started_at = cache.get(key)
     if started_at is None:
+        # Practice-mode exception: direct API / practice submits without prior GET use client_seconds
         return True, client_seconds
     elapsed = int(max(0, time.time() - float(started_at)))
     budget = max(1, duration_minutes) * 60

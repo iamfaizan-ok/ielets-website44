@@ -113,7 +113,7 @@ class PrimeHubEndToEndTests(TestCase):
             "/api/prime-hub/auth/login/",
             {"user_id": student.user_id, "password": "ValidPass123", "role": "student"},
             format="json",
-            HTTP_X_FORWARDED_FOR="203.0.113.99",
+            REMOTE_ADDR="203.0.113.99",
         )
         self.assertEqual(other_ip_ok.status_code, status.HTTP_200_OK)
 

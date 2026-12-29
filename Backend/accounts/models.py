@@ -122,9 +122,14 @@ class EmailOTP(models.Model):
 def get_client_ip(request) -> str | None:
     if request is None:
         return None
+    from django.conf import settings
+
+    trusted = int(getattr(settings, "TRUSTED_PROXY_COUNT", 0) or 0)
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    if trusted > 0 and forwarded:
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        if hops:
+            return hops[-trusted] if len(hops) >= trusted else hops[0]
     return request.META.get("REMOTE_ADDR")
 
 

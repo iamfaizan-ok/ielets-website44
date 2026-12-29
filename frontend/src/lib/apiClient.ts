@@ -139,6 +139,7 @@ export async function apiFetch<T>(
   try {
     res = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
+      cache: rest.cache ?? "no-store",
       signal: rest.signal ?? AbortSignal.timeout(30_000),
       headers: reqHeaders,
     });
