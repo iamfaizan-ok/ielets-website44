@@ -165,9 +165,16 @@ export function StudentsPage() {
                         <p className="text-[15px] font-semibold text-slate-900">
                           {student.name}
                         </p>
-                        <span className="mt-1 inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-[#c41e2e]">
-                          {student.course}
-                        </span>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span className="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-[#c41e2e]">
+                            {student.course}
+                          </span>
+                          {student.shift && (
+                            <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                              {student.shift}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-5 py-3.5">

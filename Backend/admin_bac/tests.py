@@ -283,8 +283,7 @@ class StudentVerificationFlowTests(TestCase):
                 format="json",
             )
             self.assertEqual(signup.status_code, 201)
-            student = User.objects.get(email="zainab@example.com")
-            self.assertFalse(student.is_approved)
+            self.assertFalse(User.objects.filter(email="zainab@example.com").exists())
 
             EmailOTP.objects.filter(email="zainab@example.com").update(otp_hash=make_password("2468"))
             with self.captureOnCommitCallbacks(execute=True):
@@ -294,6 +293,8 @@ class StudentVerificationFlowTests(TestCase):
                     format="json",
                 )
             self.assertEqual(verify.status_code, 200)
+            student = User.objects.get(email="zainab@example.com")
+            self.assertFalse(student.is_approved)
 
             # Login blocked before admin approval
             blocked_login = self.client.post(
@@ -330,6 +331,7 @@ class StudentVerificationFlowTests(TestCase):
                         "name": "Zainab Khan",
                         "start_date": "2026-12-15",
                         "course": "PTE",
+                        "shift": "Evening",
                         "fees": 45000,
                     },
                     format="json",
@@ -352,6 +354,7 @@ class StudentVerificationFlowTests(TestCase):
             ]
             self.assertEqual(len(matched), 1)
             self.assertEqual(matched[0]["course"], "PTE")
+            self.assertEqual(matched[0]["shift"], "Evening")
             self.assertEqual(matched[0]["standardFee"], 45000)
             self.assertEqual(matched[0]["startDate"], "2026-12-15")
 

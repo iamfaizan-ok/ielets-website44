@@ -340,9 +340,8 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
             format="json",
         )
         self.assertEqual(signup_res.status_code, 201)
-        user = User.objects.get(email="student@example.com")
-        self.assertRegex(user.student_code, r"^\d{4}$")
-        self.assertFalse(user.is_verified)
+        # User must NOT be saved in DB until OTP verification succeeds
+        self.assertFalse(User.objects.filter(email="student@example.com").exists())
 
         # Email 1: OTP only — must go strictly to student@example.com (never sender/admin)
         self.assertEqual(len(mail.outbox), 1)
@@ -350,10 +349,9 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         self.assertEqual(email1.to, ["student@example.com"])
         self.assertNotIn("fa4756309@gmail.com", email1.to)
         self.assertEqual(email1.subject, "Your Bandora IELTS Email Verification Code")
-        self.assertNotIn(user.student_code, email1.body)
         self.assertNotIn("StrongPassword123!", email1.body)
 
-        # Verify OTP -> triggers Email 2 via transaction.on_commit
+        # Verify OTP -> creates verified User in DB and triggers Email 2 via transaction.on_commit
         EmailOTP.objects.filter(email="student@example.com").update(otp_hash=make_password("7391"))
         with self.captureOnCommitCallbacks(execute=True):
             verify_res = self.client.post(
@@ -363,6 +361,9 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
             )
         self.assertEqual(verify_res.status_code, 200)
         self.assertTrue(verify_res.data["valid"])
+        user = User.objects.get(email="student@example.com")
+        self.assertTrue(user.is_verified)
+        self.assertRegex(user.student_code, r"^\d{4}$")
         self.assertEqual(verify_res.data["student_code"], user.student_code)
         self.assertEqual(verify_res.data["email"], "student@example.com")
 
@@ -374,6 +375,58 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         self.assertEqual(email2.subject, "Your Prime IELTS Account ID")
         self.assertIn(f"Your 4-digit Account ID is: {user.student_code}", email2.body)
         self.assertNotIn("StrongPassword123!", email2.body)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        EMAIL_HOST_USER="fa4756309@gmail.com",
+        EMAIL_HOST_PASSWORD="app-password",
+        DEFAULT_FROM_EMAIL="Bandora IELTS <fa4756309@gmail.com>",
+    )
+    def test_abandoned_signup_does_not_save_user_and_allows_retry_and_rejects_typo_domain(self):
+        # 1. Typo domain (@gamil.com) is rejected without creating any User
+        typo_res = self.client.post(
+            "/api/accounts/signup/",
+            {
+                "first_name": "Faizan",
+                "last_name": "Aslam",
+                "email": "fa4756309@gamil.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(typo_res.status_code, 400)
+        self.assertFalse(User.objects.filter(email="fa4756309@gamil.com").exists())
+
+        # 2. First signup with valid email stages in cache only (not saved in DB)
+        first_res = self.client.post(
+            "/api/accounts/signup/",
+            {
+                "first_name": "Faizan",
+                "last_name": "Aslam",
+                "email": "retry.user@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(first_res.status_code, 201)
+        self.assertFalse(User.objects.filter(email="retry.user@example.com").exists())
+
+        # 3. Retrying signup with the same unverified email succeeds (does not say already registered)
+        retry_res = self.client.post(
+            "/api/accounts/signup/",
+            {
+                "first_name": "Faizan",
+                "last_name": "Aslam",
+                "email": "retry.user@example.com",
+                "password": "NewStrongPassword123!",
+                "confirm_password": "NewStrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(retry_res.status_code, 201)
+        self.assertFalse(User.objects.filter(email="retry.user@example.com").exists())
 
 
 class StudentAcademicSelfReportTests(TestCase):

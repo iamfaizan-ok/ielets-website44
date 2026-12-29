@@ -199,6 +199,7 @@ class PendingStudentListView(APIView):
 
 
 ALLOWED_VERIFICATION_COURSES = ("IELTS", "PTE", "Duolingo", "Spoken English")
+ALLOWED_VERIFICATION_SHIFTS = ("Morning", "Evening")
 LEGACY_COURSE_ALIASES = {"English Spoken": "Spoken English"}
 
 
@@ -261,6 +262,17 @@ class ApprovePendingStudentView(APIView):
         else:
             resolved_fees = DEFAULT_STANDARD_FEE
 
+        raw_shift = data.get("shift")
+        if raw_shift is not None and str(raw_shift).strip():
+            resolved_shift = str(raw_shift).strip().title()
+            if resolved_shift not in ALLOWED_VERIFICATION_SHIFTS:
+                return Response(
+                    {"detail": "Shift must be either Morning or Evening."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        else:
+            resolved_shift = "Morning"
+
         with transaction.atomic():
             user = (
                 User.objects.select_for_update()
@@ -290,6 +302,7 @@ class ApprovePendingStudentView(APIView):
                     defaults={
                         "name": resolved_name,
                         "course": resolved_course,
+                        "shift": resolved_shift,
                         "standard_fee": resolved_fees,
                         "status": AdminStudent.Status.ACTIVE,
                         "start_date": resolved_start_date,

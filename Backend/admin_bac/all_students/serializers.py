@@ -31,6 +31,7 @@ class AdminStudentSerializer(serializers.ModelSerializer):
             "name",
             "studentId",
             "course",
+            "shift",
             "standardFee",
             "status",
             "startDate",

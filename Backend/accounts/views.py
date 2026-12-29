@@ -172,7 +172,7 @@ def _finalize_google_login(user, request) -> Response:
 
 
 class SignupView(APIView):
-    """Registers an unverified user (or refreshes unverified account) and emails a 4-digit OTP."""
+    """Stages a pending signup in cache (no DB User until OTP verified) and emails a 4-digit OTP."""
 
     permission_classes = [AllowAny]
     throttle_classes = [AuthIPRateThrottle]
@@ -183,27 +183,36 @@ class SignupView(APIView):
 
         if existing is not None:
             return Response(
-                {"detail": "Email already registered. Please log in or verify your email."},
+                {"detail": "Email already registered. Please log in."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         serializer = RegisterSerializer(data={**request.data, "email": email})
         serializer.is_valid(raise_exception=True)
-        try:
-            with transaction.atomic():
-                user = serializer.save()
-        except IntegrityError:
-            return Response(
-                {"detail": "Email already registered. Please log in or verify your email."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        validated = serializer.validated_data
+        pending_payload = {
+            "username": validated["username"],
+            "email": validated["email"],
+            "first_name": validated.get("first_name", ""),
+            "last_name": validated.get("last_name", ""),
+            "password_hash": make_password(validated["password"]),
+            "target_band": (
+                str(validated["target_band"])
+                if validated.get("target_band") is not None
+                else None
+            ),
+        }
 
-        full_name = f"{user.first_name} {user.last_name}".strip()
-        if smtp_error := _send_otp_or_503(user.email, full_name=full_name):
+        full_name = f"{pending_payload['first_name']} {pending_payload['last_name']}".strip()
+        if smtp_error := _send_otp_or_503(pending_payload["email"], full_name=full_name):
             return smtp_error
-        log_user_activity(user, UserActivityLog.Action.REGISTER, request)
+
+        cache.set(f"pending_signup:{pending_payload['email']}", pending_payload, timeout=15 * 60)
         return Response(
-            {"email": user.email, "message": "4-digit verification code sent to your Gmail."},
+            {
+                "email": pending_payload["email"],
+                "message": "4-digit verification code sent to your Gmail.",
+            },
             status=status.HTTP_201_CREATED,
         )
 
@@ -257,26 +266,62 @@ class VerifyOTPView(APIView):
             )
 
         user = User.objects.filter(email__iexact=email).first()
-        if not user:
+        pending_key = f"pending_signup:{email}"
+        pending = None if user else cache.get(pending_key)
+        if not user and not pending:
             return Response(
-                {"valid": False, "message": "Account not found."},
+                {
+                    "valid": False,
+                    "message": "Signup session expired or account not found. Please sign up again.",
+                },
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        verified_email = email or (user.email or "").strip().lower()
-        full_name = f"{user.first_name} {user.last_name}".strip()
+        verified_email = email or (user.email if user else "").strip().lower()
         with transaction.atomic():
             record.delete()
-            was_already_verified = user.is_verified
-            user.is_verified = True
-            user.is_active = True
-            update_fields = ["is_verified", "is_active"]
-            if verified_email and user.email != verified_email:
-                user.email = verified_email
-                update_fields.append("email")
-            if not user.student_code:
-                update_fields.append("student_code")
-            user.save(update_fields=update_fields)
+            if user is None and pending is not None:
+                if User.objects.filter(email__iexact=verified_email).exists():
+                    return Response(
+                        {"valid": False, "message": "Email already registered. Please log in."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                base_username = (pending.get("username") or verified_email.split("@")[0])[:120]
+                candidate = base_username
+                idx = 1
+                while User.objects.filter(username=candidate).exists():
+                    candidate = f"{base_username}_{idx}"
+                    idx += 1
+                user_kwargs = {
+                    "username": candidate,
+                    "email": verified_email,
+                    "first_name": pending.get("first_name", ""),
+                    "last_name": pending.get("last_name", ""),
+                    "is_verified": True,
+                    "is_active": True,
+                    "is_approved": False,
+                }
+                if pending.get("target_band") is not None:
+                    user_kwargs["target_band"] = pending["target_band"]
+                user = User(**user_kwargs)
+                user.password = pending["password_hash"]
+                user.save()
+                cache.delete(pending_key)
+                log_user_activity(user, UserActivityLog.Action.REGISTER, request)
+                was_already_verified = False
+            else:
+                was_already_verified = user.is_verified
+                user.is_verified = True
+                user.is_active = True
+                update_fields = ["is_verified", "is_active"]
+                if verified_email and user.email != verified_email:
+                    user.email = verified_email
+                    update_fields.append("email")
+                if not user.student_code:
+                    update_fields.append("student_code")
+                user.save(update_fields=update_fields)
+
+            full_name = f"{user.first_name} {user.last_name}".strip()
             update_last_login(None, user)
             log_user_activity(user, UserActivityLog.Action.EMAIL_VERIFIED, request)
             if not was_already_verified and verified_email and user.student_code:
@@ -314,9 +359,10 @@ class ResendOTPView(APIView):
         email = serializer.validated_data["email"].strip().lower()
 
         user = User.objects.filter(email__iexact=email).first()
-        if not user:
+        pending = None if user else cache.get(f"pending_signup:{email}")
+        if not user and not pending:
             return Response({"detail": "Account not found."}, status=status.HTTP_404_NOT_FOUND)
-        if user.is_verified:
+        if user and user.is_verified:
             return Response(
                 {"detail": "Email is already verified. Please log in."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -329,7 +375,10 @@ class ResendOTPView(APIView):
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
 
-        full_name = f"{user.first_name} {user.last_name}".strip()
+        if user:
+            full_name = f"{user.first_name} {user.last_name}".strip()
+        else:
+            full_name = f"{pending.get('first_name', '')} {pending.get('last_name', '')}".strip()
         if smtp_error := _send_otp_or_503(email, full_name=full_name):
             return smtp_error
         cache.set(cooldown_key, 1, timeout=OTP_RESEND_COOLDOWN_SECONDS)

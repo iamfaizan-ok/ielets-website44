@@ -3,6 +3,7 @@ export interface AdminStudent {
   name: string;
   studentId: string;
   course: string;
+  shift?: "Morning" | "Evening";
   standardFee: number;
   status?: "active" | "graduated";
   startDate?: string | null;

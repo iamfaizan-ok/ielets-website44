@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -45,6 +46,8 @@ export function StudentVerificationPage() {
   const [approveStartDate, setApproveStartDate] = useState(getTodayIsoDate);
   const [approveCourse, setApproveCourse] =
     useState<ApprovePendingPayload["course"]>("IELTS");
+  const [approveShift, setApproveShift] =
+    useState<ApprovePendingPayload["shift"]>("Morning");
   const [approveFees, setApproveFees] = useState("60,000");
   const [approveFormError, setApproveFormError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -84,6 +87,7 @@ export function StudentVerificationPage() {
     setApproveName(target.name);
     setApproveStartDate(getTodayIsoDate());
     setApproveCourse("IELTS");
+    setApproveShift("Morning");
     setApproveFees("60,000");
     setApproveFormError(null);
   }
@@ -116,13 +120,14 @@ export function StudentVerificationPage() {
         name: trimmedName,
         start_date: approveStartDate,
         course: approveCourse,
+        shift: approveShift,
         fees: parsedFees,
       });
       setUsers((prev) => prev.filter((u) => u.id !== target.id));
       await refreshStudents();
       setConfirmApproveTarget(null);
       setStatusMessage(
-        `${trimmedName} (ID: ${target.student_code || target.id}) approved for ${approveCourse} (Rs. ${parsedFees.toLocaleString()})! Approval email sent to ${target.email}.`,
+        `${trimmedName} (ID: ${target.student_code || target.id}) approved for ${approveCourse} (${approveShift} Shift, Rs. ${parsedFees.toLocaleString()})! Approval email sent to ${target.email}.`,
       );
     } catch (err) {
       setApproveFormError(err instanceof Error ? err.message : "Failed to approve student.");
@@ -270,19 +275,20 @@ export function StudentVerificationPage() {
         )}
       </section>
 
-      {confirmApproveTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm and approve student enrollment"
-          onClick={() => {
-            if (busyId === null) setConfirmApproveTarget(null);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
-        >
+      {confirmApproveTarget &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm and approve student enrollment"
+            onClick={() => {
+              if (busyId === null) setConfirmApproveTarget(null);
+            }}
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-md"
+          >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-[#c41e2e]/20 bg-white p-6 shadow-2xl"
+            className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-[#c41e2e]/20 bg-white p-5 shadow-2xl sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -309,7 +315,7 @@ export function StudentVerificationPage() {
               </button>
             </div>
 
-            <form onSubmit={handleConfirmApprove} className="mt-5 space-y-4">
+            <form onSubmit={handleConfirmApprove} className="mt-4 space-y-3.5">
               {approveFormError && (
                 <p
                   role="alert"
@@ -376,6 +382,40 @@ export function StudentVerificationPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
+                  Shift
+                </label>
+                <div className="mt-1.5 grid grid-cols-2 gap-2.5">
+                  {(["Morning", "Evening"] as const).map((shiftOption) => {
+                    const selected = approveShift === shiftOption;
+                    return (
+                      <button
+                        key={shiftOption}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          setApproveFormError(null);
+                          setApproveShift(shiftOption);
+                        }}
+                        className={`flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all ${
+                          selected
+                            ? "border-[#c41e2e] bg-rose-50 text-[#c41e2e] ring-2 ring-[#c41e2e]/15"
+                            : "border-slate-300 bg-slate-50/70 text-slate-700 hover:border-slate-400 hover:bg-white"
+                        }`}
+                      >
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full ${
+                            selected ? "bg-[#c41e2e]" : "bg-slate-300"
+                          }`}
+                        />
+                        {shiftOption}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
                   Fees (PKR)
                 </label>
                 <input
@@ -412,16 +452,21 @@ export function StudentVerificationPage() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
 
-      {confirmTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm permanent user deletion"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
-        >
+      {confirmTarget &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm permanent user deletion"
+            onClick={() => {
+              if (busyId === null) setConfirmTarget(null);
+            }}
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-md"
+          >
           <div className="w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-[#c41e2e]">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-50">
@@ -458,8 +503,9 @@ export function StudentVerificationPage() {
               </CooldownButton>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </div>
   );
 }

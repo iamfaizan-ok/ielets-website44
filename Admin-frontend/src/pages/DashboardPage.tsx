@@ -13,17 +13,23 @@ import { useAdmin } from "../context/AdminContext";
 
 export function DashboardPage() {
   const { students } = useAdmin();
+  const [shiftFilter, setShiftFilter] = useState<"All" | "Morning" | "Evening">("All");
 
-  const totalStudents = students.length;
-  const todayPresent = students.filter((s) => s.attendance[3]).length;
+  const visibleStudents =
+    shiftFilter === "All"
+      ? students
+      : students.filter((s) => (s.shift || "Morning") === shiftFilter);
+
+  const totalStudents = visibleStudents.length;
+  const todayPresent = visibleStudents.filter((s) => s.attendance[3]).length;
   const todayAbsent = totalStudents - todayPresent;
-  const feeCollected = students.reduce((sum, s) => sum + s.paidAmount, 0);
-  const expectedFee = students.reduce((sum, s) => sum + s.standardFee, 0);
+  const feeCollected = visibleStudents.reduce((sum, s) => sum + s.paidAmount, 0);
+  const expectedFee = visibleStudents.reduce((sum, s) => sum + s.standardFee, 0);
 
   return (
     <div className="space-y-4">
       {/* Clean Open Header (No Box, Tight Vertical Spacing) */}
-      <section className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/60 pb-3.5">
+      <section className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-300/60 pb-3.5">
         <div>
           <h1 className="font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Welcome back, Administrator
@@ -33,13 +39,36 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <Link
-          to="/verification"
-          className="inline-flex items-center gap-2 rounded-full bg-[#c41e2e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
-        >
-          <UserCheck className="h-4 w-4" />
-          Student Verification
-        </Link>
+        <div className="flex flex-col items-end gap-2">
+          <Link
+            to="/verification"
+            className="inline-flex items-center gap-2 rounded-full bg-[#c41e2e] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991623]"
+          >
+            <UserCheck className="h-4 w-4" />
+            Student Verification
+          </Link>
+
+          <div className="flex items-center gap-1.5">
+            {(["Morning", "Evening"] as const).map((shift) => {
+              const active = shiftFilter === shift;
+              return (
+                <button
+                  key={shift}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setShiftFilter(active ? "All" : shift)}
+                  className={`rounded-full border px-3.5 py-1 text-xs font-semibold transition-all ${
+                    active
+                      ? "border-[#c41e2e] bg-rose-50 text-[#c41e2e] shadow-xs"
+                      : "border-slate-300/80 bg-white text-slate-600 hover:border-[#c41e2e]/40 hover:text-[#c41e2e]"
+                  }`}
+                >
+                  {shift}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* 4 Animated Digital Circular Gauges (no boxes) */}

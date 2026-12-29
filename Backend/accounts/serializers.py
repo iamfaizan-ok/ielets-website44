@@ -29,7 +29,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         read_only_fields = ("id",)
 
     def validate_email(self, value: str) -> str:
-        return value.strip().lower()
+        normalized = value.strip().lower()
+        domain = normalized.split("@")[-1] if "@" in normalized else ""
+        if domain in {"gamil.com", "gmial.com", "gmal.com", "gnail.com", "gmail.con"}:
+            raise serializers.ValidationError(
+                "Did you mean @gmail.com? Please check your email spelling."
+            )
+        return normalized
 
     def validate_password(self, value: str) -> str:
         validate_balanced_password(value)

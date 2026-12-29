@@ -11,6 +11,10 @@ class AdminStudent(models.Model):
         ACTIVE = "active", "Active"
         GRADUATED = "graduated", "Graduated"
 
+    class Shift(models.TextChoices):
+        MORNING = "Morning", "Morning"
+        EVENING = "Evening", "Evening"
+
     name = models.CharField(max_length=150)
     student_id = models.CharField(
         max_length=32, unique=True, null=True, blank=True, db_index=True
@@ -18,6 +22,9 @@ class AdminStudent(models.Model):
     archived_student_id = models.CharField(max_length=32, blank=True, default="", db_index=True)
     linked_user_email = models.EmailField(blank=True, default="")
     course = models.CharField(max_length=100, default="IELTS Academic")
+    shift = models.CharField(
+        max_length=16, choices=Shift.choices, default=Shift.MORNING, db_index=True
+    )
     standard_fee = models.PositiveIntegerField(default=DEFAULT_STANDARD_FEE)
     status = models.CharField(
         max_length=16, choices=Status.choices, default=Status.ACTIVE, db_index=True

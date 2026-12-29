@@ -330,6 +330,7 @@ export interface ApprovePendingPayload {
   name: string;
   start_date: string;
   course: "IELTS" | "PTE" | "Duolingo" | "Spoken English";
+  shift: "Morning" | "Evening";
   fees: number;
 }
 
