@@ -102,6 +102,25 @@ class AdminBacSecurityAndApiTests(TestCase):
         self.client.credentials()
         cache.clear()
 
+    def test_approved_verified_user_auto_syncs_to_admin_students(self):
+        from accounts.services import get_or_create_google_user
+        from admin_bac.all_students.models import AdminStudent
+
+        user = get_or_create_google_user(
+            {
+                "sub": "google-sub-sync-123",
+                "email": "autosync@example.com",
+                "given_name": "Auto",
+                "family_name": "Sync",
+            }
+        )
+        self.assertTrue(user.student_code)
+        self.assertTrue(
+            AdminStudent.objects.filter(
+                student_id=user.student_code, status=AdminStudent.Status.ACTIVE
+            ).exists()
+        )
+
     def test_students_finance_attendance_and_logout_flow(self):
         access, refresh = self._login_admin()
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")

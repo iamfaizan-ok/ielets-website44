@@ -1,4 +1,7 @@
+from django.conf import settings
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 DEFAULT_STANDARD_FEE = 60000
 
@@ -42,3 +45,30 @@ class AdminStudent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} (#{self.display_student_id})"
+
+
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def sync_approved_user_to_admin_student(sender, instance, **kwargs):
+    """Ensure every active, verified, approved student User has an AdminStudent record."""
+    if (
+        not instance.is_active
+        or not instance.is_verified
+        or not instance.is_approved
+        or instance.is_staff
+        or instance.is_superuser
+        or getattr(instance, "account_status", "active") != "active"
+        or not instance.student_code
+    ):
+        return
+
+    full_name = f"{instance.first_name} {instance.last_name}".strip() or instance.username
+    AdminStudent.objects.get_or_create(
+        student_id=instance.student_code,
+        defaults={
+            "name": full_name[:150],
+            "linked_user_email": instance.email or "",
+            "course": "IELTS",
+            "standard_fee": DEFAULT_STANDARD_FEE,
+            "status": AdminStudent.Status.ACTIVE,
+        },
+    )
