@@ -120,18 +120,18 @@ export function DashboardPage() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-[#c41e2e]">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600">
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                     {card.badge}
                   </span>
                 </div>
-                <h2 className="mt-5 font-serif text-lg font-bold text-slate-900 group-hover:text-[#c41e2e]">
+                <h2 className="mt-5 font-serif text-xl font-bold text-slate-900 group-hover:text-[#c41e2e]">
                   {card.title}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
                   {card.desc}
                 </p>
               </div>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-bold text-[#c41e2e]">
+              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-sm font-bold text-[#c41e2e]">
                 <span>Open workspace</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
@@ -224,17 +224,17 @@ function DigitalCircularStat({
           >
             <Icon className="h-3.5 w-3.5" />
           </span>
-          <span className="font-serif text-lg font-bold tabular-nums tracking-tight text-slate-900">
+          <span className="font-serif text-xl font-bold tabular-nums tracking-tight text-slate-900">
             {prefix}
             {displayValue.toLocaleString()}
           </span>
         </div>
       </div>
 
-      <p className="mt-2.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+      <p className="mt-2.5 text-[13px] font-bold uppercase tracking-wider text-slate-700">
         {label}
       </p>
-      <p className="text-[11px] text-slate-400">{meta}</p>
+      <p className="text-xs text-slate-500">{meta}</p>
     </div>
   );
 }

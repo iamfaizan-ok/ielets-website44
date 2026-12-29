@@ -87,11 +87,11 @@ export function StudentsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
             DASHBOARD <span className="mx-1">/</span>{" "}
             <span className="text-[#c41e2e]">ALL STUDENTS</span>
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Student Directory
           </h1>
         </div>
@@ -120,7 +120,7 @@ export function StudentsPage() {
                 className="h-10 w-full rounded-full border border-slate-300/70 bg-white/80 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#c41e2e] focus:bg-white focus:outline-none"
               />
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-500">
               Showing{" "}
               <span className="font-bold text-slate-900">{filtered.length}</span>{" "}
               registered students
@@ -133,7 +133,7 @@ export function StudentsPage() {
                 key={course}
                 type="button"
                 onClick={() => setCourseFilter(course)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
                   courseFilter === course
                     ? "bg-[#c41e2e] text-white"
                     : "bg-white/70 text-slate-600 hover:bg-rose-50 hover:text-[#c41e2e]"
@@ -147,9 +147,9 @@ export function StudentsPage() {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-[15px]">
             <thead>
-              <tr className="border-b border-slate-200/80 bg-[#eceef2] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b-2 border-[#c41e2e]/35 bg-[#eceef2] text-[13px] font-extrabold uppercase tracking-wider text-slate-700">
                 <th className="px-5 py-3.5">STUDENT</th>
                 <th className="px-5 py-3.5">STUDENT ID</th>
                 <th className="px-5 py-3.5">STUDENT STATUS</th>
@@ -162,16 +162,16 @@ export function StudentsPage() {
                   <tr key={student.id} className="hover:bg-rose-50/25">
                     <td className="px-5 py-3.5">
                       <div>
-                        <p className="font-semibold text-slate-900">
+                        <p className="text-[15px] font-semibold text-slate-900">
                           {student.name}
                         </p>
-                        <span className="mt-0.5 inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#c41e2e]">
+                        <span className="mt-1 inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-[#c41e2e]">
                           {student.course}
                         </span>
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="inline-block rounded-full border border-slate-300/70 bg-[#eaecef] px-3 py-1 text-xs font-semibold text-slate-700">
+                      <span className="inline-block rounded-full border border-slate-300/70 bg-[#eaecef] px-3 py-1 text-[13px] font-semibold text-slate-700">
                         #{student.studentId}
                       </span>
                     </td>

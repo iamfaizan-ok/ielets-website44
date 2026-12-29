@@ -123,11 +123,11 @@ export function AlumniPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300/60 pb-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
             DASHBOARD <span className="mx-1">/</span>{" "}
             <span className="text-[#c41e2e]">STUDENT ALUMNI</span>
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Student Alumni &amp; Pass-Out Reports
           </h1>
         </div>
@@ -172,7 +172,7 @@ export function AlumniPage() {
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-bold uppercase tracking-wider text-slate-500">
             <span>Total Alumni</span>
             <GraduationCap className="h-4 w-4 text-[#c41e2e]" />
           </div>
@@ -182,7 +182,7 @@ export function AlumniPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-bold uppercase tracking-wider text-slate-500">
             <span>Selected ({dateBadgeLabel})</span>
             <Calendar className="h-4 w-4 text-[#c41e2e]" />
           </div>
@@ -192,7 +192,7 @@ export function AlumniPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-bold uppercase tracking-wider text-slate-500">
             <span>Filtered Matches</span>
             <Users className="h-4 w-4 text-[#c41e2e]" />
           </div>
@@ -349,7 +349,7 @@ export function AlumniPage() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[12.5px] font-bold uppercase tracking-wider text-slate-500">
+            <tr className="border-b-2 border-[#c41e2e]/35 bg-slate-50/70 text-[13px] font-extrabold uppercase tracking-wider text-slate-700">
               <th className="px-4 py-3">Student</th>
               <th className="px-4 py-3">Archived ID</th>
               <th className="px-4 py-3">Enrolled</th>
