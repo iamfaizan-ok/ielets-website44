@@ -33,6 +33,8 @@ export function AttendancePage() {
   const [searchInput, setSearchInput] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [statusStudent, setStatusStudent] = useState<AdminStudent | null>(null);
+  const [attendanceListMode, setAttendanceListMode] = useState<"present" | "absent" | null>(null);
+  const [attendanceListDayIdx, setAttendanceListDayIdx] = useState<number>(3);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [openWindows, setOpenWindows] = useState<AttendanceTimeSlot[]>([
     { start: "00:00", end: "23:59" },
@@ -48,6 +50,15 @@ export function AttendancePage() {
     const id = window.setInterval(() => setNowTick(new Date()), 30000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!attendanceListMode) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setAttendanceListMode(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [attendanceListMode]);
 
   useEffect(() => {
     let active = true;
@@ -392,19 +403,39 @@ export function AttendancePage() {
             </button>
           </form>
 
-          <div className="flex items-center gap-4 text-sm font-semibold text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2.5 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setAttendanceListDayIdx(3);
+                setAttendanceListMode("present");
+              }}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3.5 py-1.5 text-emerald-800 transition-colors hover:bg-emerald-100"
+            >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                <Check className="h-3 w-3" />
+                <Check className="h-3.5 w-3.5" />
               </span>
-              Present
-            </span>
-            <span className="inline-flex items-center gap-1.5">
+              <span>Present</span>
+              <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-emerald-700">
+                {filtered.filter((s) => s.attendance[3]).length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAttendanceListDayIdx(3);
+                setAttendanceListMode("absent");
+              }}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 bg-rose-50/80 px-3.5 py-1.5 text-[#991623] transition-colors hover:bg-rose-100"
+            >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-100 text-rose-500">
-                <X className="h-3 w-3" />
+                <X className="h-3.5 w-3.5" />
               </span>
-              Absent
-            </span>
+              <span>Absent</span>
+              <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-[#c41e2e]">
+                {filtered.filter((s) => !s.attendance[3]).length}
+              </span>
+            </button>
           </div>
         </div>
 
@@ -504,6 +535,182 @@ export function AttendancePage() {
           </table>
         </div>
       </div>
+      )}
+
+      {attendanceListMode && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            attendanceListMode === "present" ? "Present Students List" : "Absent Students List"
+          }
+          onClick={() => setAttendanceListMode(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-admin-page-swap flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#c41e2e]/20 bg-[#f5f6f8] shadow-2xl"
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200/80 bg-white px-6 py-4">
+              <div className="flex items-center gap-3">
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                    attendanceListMode === "present"
+                      ? "bg-emerald-50 text-emerald-600"
+                      : "bg-rose-50 text-[#c41e2e]"
+                  }`}
+                >
+                  {attendanceListMode === "present" ? (
+                    <Check className="h-5 w-5" />
+                  ) : (
+                    <X className="h-5 w-5" />
+                  )}
+                </span>
+                <div>
+                  <h2 className="font-serif text-xl font-bold text-slate-900">
+                    {attendanceListMode === "present" ? "Present Students" : "Absent Students"}
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    {ATTENDANCE_DAYS[attendanceListDayIdx].day} •{" "}
+                    {ATTENDANCE_DAYS[attendanceListDayIdx].date}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAttendanceListMode(null)}
+                aria-label="Close list"
+                className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Day & Status Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-[#eaecef]/60 px-6 py-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[3, 2, 1, 0].map((idx) => {
+                  const d = ATTENDANCE_DAYS[idx];
+                  const active = attendanceListDayIdx === idx;
+                  return (
+                    <button
+                      key={d.date}
+                      type="button"
+                      onClick={() => setAttendanceListDayIdx(idx)}
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                        active
+                          ? "bg-[#c41e2e] text-white"
+                          : "bg-white text-slate-600 hover:bg-rose-50 hover:text-[#c41e2e]"
+                      }`}
+                    >
+                      {d.day} ({d.date.slice(0, 5)})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1.5 rounded-full bg-white p-1 border border-slate-200/80">
+                <button
+                  type="button"
+                  onClick={() => setAttendanceListMode("present")}
+                  className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                    attendanceListMode === "present"
+                      ? "bg-emerald-600 text-white"
+                      : "text-slate-600 hover:text-emerald-700"
+                  }`}
+                >
+                  Present ({students.filter((s) => s.attendance[attendanceListDayIdx]).length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAttendanceListMode("absent")}
+                  className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                    attendanceListMode === "absent"
+                      ? "bg-[#c41e2e] text-white"
+                      : "text-slate-600 hover:text-[#c41e2e]"
+                  }`}
+                >
+                  Absent ({students.filter((s) => !s.attendance[attendanceListDayIdx]).length})
+                </button>
+              </div>
+            </div>
+
+            {/* Students List */}
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              {(() => {
+                const list = students.filter((s) =>
+                  attendanceListMode === "present"
+                    ? s.attendance[attendanceListDayIdx]
+                    : !s.attendance[attendanceListDayIdx],
+                );
+                if (list.length === 0) {
+                  return (
+                    <div className="py-10 text-center">
+                      <p className="text-base font-semibold text-slate-800">
+                        No {attendanceListMode} students on {ATTENDANCE_DAYS[attendanceListDayIdx].day}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-500">
+                        Switch day or toggle between Present and Absent above.
+                      </p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="divide-y divide-slate-200/70 rounded-2xl border border-slate-200/80 bg-white">
+                    {list.map((student) => (
+                      <div
+                        key={student.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-rose-50/25"
+                      >
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAttendanceListMode(null);
+                              setStatusStudent(student);
+                            }}
+                            className="inline-flex items-center gap-1.5 text-left text-[15px] font-semibold text-slate-900 hover:text-[#c41e2e]"
+                          >
+                            {student.name}
+                            <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                          </button>
+                          <p className="text-xs font-medium text-slate-500">{student.course}</p>
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          <span className="rounded-full border border-slate-300/70 bg-[#eaecef] px-3 py-1 font-mono text-xs font-semibold text-slate-700">
+                            #{student.studentId}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
+                              attendanceListMode === "present"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-rose-50 text-[#c41e2e]"
+                            }`}
+                          >
+                            {attendanceListMode === "present" ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                Present
+                              </>
+                            ) : (
+                              <>
+                                <X className="h-3.5 w-3.5" />
+                                Absent
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
       )}
 
       {statusStudent && (
