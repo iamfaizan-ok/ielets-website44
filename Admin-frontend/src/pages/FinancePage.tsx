@@ -126,15 +126,6 @@ export function FinancePage() {
       {/* Student Fee Management Table */}
       <div className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
-          <div>
-            <h2 className="font-serif text-base font-bold text-slate-900">
-              Student Fee Management
-            </h2>
-            <p className="text-xs text-slate-400">
-              Individual fee statements and installments
-            </p>
-          </div>
-
           <form onSubmit={handleSearch} className="flex w-full max-w-sm items-center gap-2">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -156,6 +147,15 @@ export function FinancePage() {
               Search
             </button>
           </form>
+
+          <div className="sm:text-right">
+            <h2 className="font-serif text-base font-bold text-slate-900">
+              Student Fee Management
+            </h2>
+            <p className="text-xs text-slate-400">
+              Individual fee statements and installments
+            </p>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
