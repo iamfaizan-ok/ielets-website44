@@ -109,12 +109,13 @@ function silentRefresh(): Promise<string | null> {
   return refreshInFlight;
 }
 
-function formatErrorMessage(status: number, rawDetail?: string): string {
+function formatErrorMessage(status: number, rawDetail?: string, retryAfter?: string | null): string {
   if (status === 402) {
     return rawDetail || "You are out of AI credits. Upgrade to Pro to continue.";
   }
   if (status === 429) {
-    return "Too many requests. Please wait a minute and try again.";
+    const base = rawDetail || "Too many requests. Please wait a minute and try again.";
+    return retryAfter && !base.includes(retryAfter) ? `${base} (Retry in ${retryAfter}s)` : base;
   }
   return rawDetail || `Request failed (${status}).`;
 }
@@ -138,6 +139,7 @@ export async function apiFetch<T>(
   try {
     res = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
+      signal: rest.signal ?? AbortSignal.timeout(30_000),
       headers: reqHeaders,
     });
   } catch {
@@ -170,7 +172,7 @@ export async function apiFetch<T>(
     } catch {
       // Non-JSON error body
     }
-    throw new ApiError(res.status, formatErrorMessage(res.status, detail));
+    throw new ApiError(res.status, formatErrorMessage(res.status, detail, res.headers.get("Retry-After")));
   }
 
   if (res.status === 204) return undefined as T;

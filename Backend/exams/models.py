@@ -65,20 +65,29 @@ class Question(models.Model):
 
 
 EXAMS_CACHE_VERSION_KEY = "exams:cache_version"
+EXAMS_CACHE_VERSION_TTL = 86400
 
 
 def get_exams_cache_version() -> int:
-    ver = cache.get(EXAMS_CACHE_VERSION_KEY)
-    if ver is None:
-        cache.set(EXAMS_CACHE_VERSION_KEY, 1, timeout=None)
+    try:
+        ver = cache.get(EXAMS_CACHE_VERSION_KEY)
+        if ver is None:
+            cache.set(EXAMS_CACHE_VERSION_KEY, 1, timeout=EXAMS_CACHE_VERSION_TTL)
+            return 1
+        return int(ver)
+    except Exception:
         return 1
-    return int(ver)
 
 
 @receiver([post_save, post_delete], sender=IELTSTest)
 @receiver([post_save, post_delete], sender=Question)
 def invalidate_exams_cache(**_kwargs) -> None:
     try:
-        cache.incr(EXAMS_CACHE_VERSION_KEY)
-    except ValueError:
-        cache.set(EXAMS_CACHE_VERSION_KEY, 2, timeout=None)
+        new_ver = cache.incr(EXAMS_CACHE_VERSION_KEY)
+        if new_ver is None:
+            cache.set(EXAMS_CACHE_VERSION_KEY, 2, timeout=EXAMS_CACHE_VERSION_TTL)
+    except Exception:
+        try:
+            cache.set(EXAMS_CACHE_VERSION_KEY, 2, timeout=EXAMS_CACHE_VERSION_TTL)
+        except Exception:
+            pass

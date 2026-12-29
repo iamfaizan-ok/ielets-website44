@@ -441,3 +441,105 @@ class StudentAcademicSelfReportTests(TestCase):
         self.assertEqual(res.data["attendance"]["present_count"], 1)
         self.assertEqual(res.data["attendance"]["absent_count"], 1)
         self.assertEqual(res.data["attendance"]["attendance_percentage"], 50)
+
+    def test_student_code_login_locks_out_after_5_failed_attempts(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        for _ in range(5):
+            res = self.client.post(
+                "/api/accounts/login/",
+                {"student_code": self.student1.student_code, "password": "WrongPassword!999"},
+                format="json",
+            )
+            self.assertEqual(res.status_code, 401)
+
+        locked = self.client.post(
+            "/api/accounts/login/",
+            {"student_code": self.student1.student_code, "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(locked.status_code, 429)
+        cache.clear()
+
+    def test_increment_lockout_counter_is_atomic_and_fails_open(self):
+        from django.core.cache import cache
+        from .permissions import increment_lockout_counter
+
+        cache.clear()
+        self.assertEqual(increment_lockout_counter("test:lock:1", timeout=60), 1)
+        self.assertEqual(increment_lockout_counter("test:lock:1", timeout=60), 2)
+        with patch("accounts.permissions.cache.add", side_effect=ConnectionError("redis down")):
+            self.assertEqual(increment_lockout_counter("test:lock:down", timeout=60), 0)
+        cache.clear()
+
+    def test_sliding_window_throttle_lua_and_fail_open(self):
+        from unittest.mock import MagicMock, patch
+        from rest_framework.test import APIRequestFactory
+        from .permissions import AuthIPRateThrottle
+
+        throttle = AuthIPRateThrottle()
+        req = APIRequestFactory().post("/api/accounts/login/")
+        mock_conn = MagicMock()
+        # Simulate blocked response from Lua: [0, oldest_ts]
+        mock_conn.eval.return_value = [0, 1000.0]
+        with patch("accounts.permissions._get_redis_conn", return_value=mock_conn), patch(
+            "accounts.permissions.time.time", return_value=1010.0
+        ):
+            self.assertFalse(throttle.allow_request(req, None))
+            self.assertGreater(throttle.wait(), 0)
+
+        # Fail-open when Redis raises ConnectionError
+        mock_conn.eval.side_effect = ConnectionError("redis down")
+        with patch("accounts.permissions._get_redis_conn", return_value=mock_conn):
+            self.assertTrue(throttle.allow_request(req, None))
+
+    def test_health_and_readiness_endpoints(self):
+        health = self.client.get("/api/health/")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json(), {"status": "ok"})
+
+        ready = self.client.get("/api/ready/")
+        self.assertEqual(ready.status_code, 200)
+        self.assertEqual(ready.json()["db"], "ok")
+
+    @override_settings(TURNSTILE_SECRET_KEY="test-turnstile-secret")
+    def test_turnstile_challenge_enforced_after_3_failures_when_configured(self):
+        from django.core.cache import cache
+        from .permissions import verify_turnstile_if_required
+
+        cache.clear()
+        req = self.client.post(
+            "/api/accounts/login/",
+            {"student_code": self.student1.student_code, "password": "x"},
+            format="json",
+        ).wsgi_request
+        # Below threshold (0 failures): no challenge required
+        self.assertTrue(verify_turnstile_if_required(req, failure_count=0))
+        # At threshold (3 failures) without token: challenge required -> False
+        self.assertFalse(verify_turnstile_if_required(req, failure_count=3))
+        cache.clear()
+
+    def test_duplicate_email_signup_never_overwrites_existing_user(self):
+        unverified = User.objects.create_user(
+            username="dup_unverified",
+            email="dupuser@example.com",
+            password="OriginalPassword123!",
+            first_name="Original",
+            is_verified=False,
+        )
+        res = self.client.post(
+            "/api/accounts/signup/",
+            {
+                "first_name": "Attacker",
+                "last_name": "Name",
+                "email": "DupUser@Example.com",
+                "password": "AttackerPassword999!",
+                "confirm_password": "AttackerPassword999!",
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
+        unverified.refresh_from_db()
+        self.assertTrue(unverified.check_password("OriginalPassword123!"))
+        self.assertEqual(unverified.first_name, "Original")

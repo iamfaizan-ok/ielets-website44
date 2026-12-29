@@ -14,7 +14,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import update_last_login
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -29,7 +29,11 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from .models import EmailOTP, UserActivityLog, get_client_ip, log_user_activity
-from .permissions import AuthIPRateThrottle
+from .permissions import (
+    AuthIPRateThrottle,
+    increment_lockout_counter,
+    verify_turnstile_if_required,
+)
 from .serializers import RegisterSerializer, UserActivityLogSerializer, UserProfileSerializer
 from .services import (
     EmailNotConfiguredError,
@@ -177,34 +181,22 @@ class SignupView(APIView):
         email = str(request.data.get("email", "")).strip().lower()
         existing = User.objects.filter(email__iexact=email).first() if email else None
 
-        if existing and existing.is_verified:
+        if existing is not None:
             return Response(
-                {"detail": "Email already registered. Please log in."},
+                {"detail": "Email already registered. Please log in or verify your email."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if existing and not existing.is_verified:
-            password = str(request.data.get("password", ""))
-            confirm = request.data.get("confirm_password")
-            if confirm is not None and confirm != password:
-                return Response(
-                    {"confirm_password": ["Passwords do not match."]},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            try:
-                validate_balanced_password(password, existing)
-            except DjangoValidationError as exc:
-                return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
-            existing.first_name = str(request.data.get("first_name", existing.first_name))
-            existing.last_name = str(request.data.get("last_name", existing.last_name))
-            existing.is_approved = False
-            existing.set_password(password)
-            existing.save(update_fields=["first_name", "last_name", "is_approved", "password"])
-            user = existing
-        else:
-            serializer = RegisterSerializer(data={**request.data, "email": email})
-            serializer.is_valid(raise_exception=True)
-            user = serializer.save()
+        serializer = RegisterSerializer(data={**request.data, "email": email})
+        serializer.is_valid(raise_exception=True)
+        try:
+            with transaction.atomic():
+                user = serializer.save()
+        except IntegrityError:
+            return Response(
+                {"detail": "Email already registered. Please log in or verify your email."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         full_name = f"{user.first_name} {user.last_name}".strip()
         if smtp_error := _send_otp_or_503(user.email, full_name=full_name):
@@ -351,13 +343,22 @@ class AuditedTokenObtainPairView(APIView):
         password = serializer.validated_data["password"]
 
         lock_key = None
+        fail_count = 0
+        ip = get_client_ip(request) or "unknown"
+        ua = (request.META.get("HTTP_USER_AGENT") or "")[:120]
         if student_code:
-            ip = get_client_ip(request) or "unknown"
             lock_key = f"accounts:login_fail:code:{student_code}:{ip}"
-            if int(cache.get(lock_key) or 0) >= 5:
+            fail_count = int(cache.get(lock_key) or 0)
+            if fail_count >= 5:
+                logger.warning("Login locked (student_code=%s ip=%s ua=%r)", student_code, ip, ua)
                 return Response(
                     {"detail": "Too many failed login attempts. Please wait 15 minutes and try again."},
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            if not verify_turnstile_if_required(request, fail_count):
+                return Response(
+                    {"detail": "Verification challenge required.", "captcha_required": True},
+                    status=status.HTTP_403_FORBIDDEN,
                 )
             lookup_user = User.objects.filter(student_code=student_code).first()
         elif email:
@@ -374,7 +375,7 @@ class AuditedTokenObtainPairView(APIView):
             # Constant-time hash work prevents timing-based user enumeration without a 2nd DB query
             make_password(password)
             if lock_key:
-                cache.set(lock_key, int(cache.get(lock_key) or 0) + 1, timeout=900)
+                increment_lockout_counter(lock_key, timeout=900)
             return Response(
                 {"detail": "Invalid 4-digit ID or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
@@ -394,7 +395,8 @@ class AuditedTokenObtainPairView(APIView):
 
         if not lookup_user.check_password(password) or not lookup_user.is_active:
             if lock_key:
-                cache.set(lock_key, int(cache.get(lock_key) or 0) + 1, timeout=900)
+                increment_lockout_counter(lock_key, timeout=900)
+            logger.warning("Failed login attempt (ip=%s ua=%r)", ip, ua)
             return Response(
                 {"detail": "Invalid 4-digit ID or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
@@ -499,7 +501,7 @@ class PasswordResetConfirmView(APIView):
             if not check_password(otp, record.otp_hash):
                 record.attempts += 1
                 record.save(update_fields=["attempts"])
-                cache.set(reset_lock_key, int(cache.get(reset_lock_key) or 0) + 1, timeout=900)
+                increment_lockout_counter(reset_lock_key, timeout=900)
                 return Response({"detail": "Invalid reset code."}, status=status.HTTP_400_BAD_REQUEST)
 
             user = User.objects.select_for_update().filter(
@@ -509,9 +511,9 @@ class PasswordResetConfirmView(APIView):
                 is_verified=True,
             ).first()
             if not user:
-                cache.set(reset_lock_key, int(cache.get(reset_lock_key) or 0) + 1, timeout=900)
+                increment_lockout_counter(reset_lock_key, timeout=900)
                 return Response(
-                    {"detail": "Email or 4-Digit ID does not exist."},
+                    {"detail": "Invalid reset details."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 

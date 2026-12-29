@@ -98,11 +98,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        const me = await fetchAdminMe();
+        const [me, list] = await Promise.all([fetchAdminMe(), fetchStudents()]);
         if (!active) return;
         setUser(me);
-        const list = await fetchStudents();
-        if (active) setStudents(list);
+        setStudents(list);
       } catch {
         if (active) {
           clearAdminSession();

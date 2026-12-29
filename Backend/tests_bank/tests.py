@@ -586,3 +586,38 @@ class CategoryProgressTests(APITestCase):
         self.assertEqual(row_r["total_tests"], 1)
         self.assertEqual(row_r["solved_tests"], 1)
         self.assertEqual(row_r["progress_percent"], 100.0)
+
+
+class EndpointThrottleTests(APITestCase):
+    def test_writing_submit_and_presigned_upload_declare_burst_throttles(self):
+        from accounts.permissions import AIHourThrottle, AIMinuteThrottle, UploadMinuteThrottle
+        from exams.views import PresignedUploadUrlView
+        from tests_bank.views import WritingSubmitView
+
+        self.assertIn(AIHourThrottle, WritingSubmitView.throttle_classes)
+        self.assertIn(UploadMinuteThrottle, PresignedUploadUrlView.throttle_classes)
+
+
+class CacheAsideAndTTLTests(APITestCase):
+    def test_category_list_uses_cache_aside_on_repeat_request(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        cat = TestCategory.objects.create(
+            name="Cache Test Book",
+            slug="cache-test-book",
+            module_scope="academic",
+            display_order=1,
+        )
+        ReadingTest.objects.create(
+            category=cat, test_number=1, title="Cache R1", slug="cache-r1", is_published=True
+        )
+
+        url = reverse("tests_bank:category-list")
+        first = self.client.get(url, {"module": "reading"})
+        self.assertEqual(first.status_code, 200)
+        self.assertTrue(
+            cache.get("tests_bank:categories:v1:reading") is not None
+            or any("categories" in str(k) for k in getattr(cache, "_cache", {}).keys())
+        )
+        cache.clear()

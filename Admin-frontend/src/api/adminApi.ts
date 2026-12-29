@@ -88,6 +88,7 @@ async function apiRequest<T>(
   try {
     response = await fetch(`${ADMIN_API_BASE}${path}`, {
       ...options,
+      signal: options.signal ?? AbortSignal.timeout(30_000),
       headers,
     });
   } catch {
@@ -117,6 +118,11 @@ async function apiRequest<T>(
       data && typeof data === "object" && "detail" in data
         ? String((data as { detail: unknown }).detail)
         : `Request failed (${response.status})`;
+    if (response.status === 429) {
+      const retryAfter = response.headers.get("Retry-After");
+      const suffix = retryAfter && !detail.includes(retryAfter) ? ` (Retry in ${retryAfter}s)` : "";
+      throw new Error(`${detail}${suffix}`);
+    }
     throw new Error(detail);
   }
 

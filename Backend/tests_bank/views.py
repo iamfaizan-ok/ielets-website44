@@ -42,10 +42,20 @@ class TestCategoryListView(generics.ListAPIView):
     serializer_class = TestCategorySerializer
 
     def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        base_categories = list(self.get_serializer(queryset, many=True).data)
-
         module = (request.query_params.get("module") or "").strip().lower()
+        cache_key = f"tests_bank:categories:v{get_tests_bank_cache_version()}:{module or 'all'}"
+        base_categories = None
+        try:
+            base_categories = cache.get(cache_key)
+        except Exception:
+            base_categories = None
+        if base_categories is None:
+            queryset = self.filter_queryset(self.get_queryset())
+            base_categories = list(self.get_serializer(queryset, many=True).data)
+            try:
+                cache.set(cache_key, base_categories, timeout=600)
+            except Exception:
+                pass
         reading_solved = {}
         writing_solved = {}
         if request.user and request.user.is_authenticated:
@@ -541,6 +551,7 @@ class WritingSubmitView(APIView):
     """Saves WritingSubmission (150+ Task 1, 250+ Task 2) and returns sample answers + rubric."""
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [AIHourThrottle]
 
     def post(self, request, slug: str):
         writing_test = get_object_or_404(
@@ -757,8 +768,14 @@ class SecurityEventView(APIView):
             return Response({"detail": "Test not found."}, status=status.HTTP_404_NOT_FOUND)
 
         warn_key = f"bank_warnings:{module}:{request.user.id}:{slug}"
-        cache.add(warn_key, 0, timeout=14400)
-        count = cache.incr(warn_key)
+        count = 1
+        try:
+            cache.add(warn_key, 0, timeout=14400)
+            inc = cache.incr(warn_key)
+            if inc is not None:
+                count = inc
+        except Exception:
+            count = 1
 
         log_user_activity(
             request.user,

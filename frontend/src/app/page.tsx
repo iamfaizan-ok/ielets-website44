@@ -5,6 +5,7 @@ import { ModulesSection } from "@/components/ModulesSection";
 import { PracticeSection } from "@/components/PracticeSection";
 import { ChallengeBanner } from "@/components/ChallengeBanner";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { FaqSection } from "@/components/FaqSection";
 import { ResourcesSection } from "@/components/ResourcesSection";
 import { CtaFooter } from "@/components/CtaFooter";
 
@@ -19,6 +20,7 @@ export default function HomePage() {
         <PracticeSection />
         <ChallengeBanner />
         <TestimonialsSection />
+        <FaqSection />
         <ResourcesSection />
       </main>
       <CtaFooter />

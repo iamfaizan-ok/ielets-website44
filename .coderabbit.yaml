@@ -1,0 +1,15 @@
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "Backend/**"
+      instructions: "Verify DRF permission_classes, user=request.user IDOR scoping, throttling on auth/AI/upload endpoints, and no secret or raw SQL exposure."
+    - path: "frontend/**"
+      instructions: "Verify no private API keys in NEXT_PUBLIC_* vars, no XSS sinks, and proper auth/accessibility handling."
+    - path: "Admin-frontend/**"
+      instructions: "Verify admin routes stay gated behind auth and no private secrets are bundled."

@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import UploadMinuteThrottle
 from evaluations.models import TestAttempt
 
 from .lessons import PROTECTED_LESSONS, PROTECTED_TEACHER_URLS
@@ -128,6 +129,7 @@ class PresignedUploadUrlView(APIView):
     """Generates a 5-minute user-scoped R2 Presigned PUT URL for Speaking audio."""
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UploadMinuteThrottle]
 
     def post(self, request):
         serializer = PresignedUploadRequestSerializer(data=request.data)
@@ -139,8 +141,13 @@ class PresignedUploadUrlView(APIView):
                 content_type=serializer.validated_data["content_type"],
                 file_size=serializer.validated_data["file_size"],
             )
-        except (RuntimeError, ValueError) as exc:
+        except ValueError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except RuntimeError:
+            return Response(
+                {"detail": "Upload service is temporarily unavailable."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         return Response(data, status=status.HTTP_200_OK)
 

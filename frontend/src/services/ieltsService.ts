@@ -111,6 +111,7 @@ export async function submitSpeakingWithPresignedUpload(
     method: "PUT",
     headers: { "Content-Type": contentType },
     body: audioBlob,
+    signal: AbortSignal.timeout(45_000),
   });
   if (!putRes.ok) {
     throw new Error("Failed to upload speaking audio to Cloudflare R2.");

@@ -56,6 +56,9 @@ export function CtaFooter() {
   );
 }
 
+const WHATSAPP_HREF =
+  process.env.NEXT_PUBLIC_WHATSAPP_URL || "https://wa.me";
+
 const SOCIAL_LINKS = [
   {
     name: "Facebook",
@@ -121,7 +124,7 @@ const SOCIAL_LINKS = [
   },
   {
     name: "WhatsApp",
-    href: "https://wa.me",
+    href: WHATSAPP_HREF,
     shapeClass: "rounded-full bg-[#25D366] text-white",
     icon: (
       <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -168,17 +171,26 @@ export function Footer() {
 
       <div className="border-t border-forest/15 bg-[#FDF7F8]">
         <div className="site-container flex flex-col items-start justify-between gap-3 py-4 text-xs text-muted sm:flex-row sm:items-center sm:text-[13px]">
-          <p>© 2026 PRIME IELTS COLLEGE. All rights reserved.</p>
+          <div>
+            <p>© 2026 PRIME IELTS COLLEGE. All rights reserved.</p>
+            <p className="mt-0.5 text-[11px] text-muted/90">
+              Academy Support &amp; Data Requests: [Contact Email / Address — Review Required]
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-4 font-medium">
-            <Link href="/#get-started" className="hover:text-forest transition-colors">
+            <Link href="/privacy" className="hover:text-forest transition-colors">
               Privacy Policy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link href="/#get-started" className="hover:text-forest transition-colors">
+            <Link href="/terms" className="hover:text-forest transition-colors">
               Terms of Service
             </Link>
             <span aria-hidden="true">·</span>
-            <Link href="/#get-started" className="hover:text-forest transition-colors">
+            <Link href="/refund" className="hover:text-forest transition-colors">
+              Refund Policy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/cookies" className="hover:text-forest transition-colors">
               Cookie Policy
             </Link>
           </div>

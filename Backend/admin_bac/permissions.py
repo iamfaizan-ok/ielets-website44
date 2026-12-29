@@ -1,6 +1,8 @@
 from rest_framework.permissions import BasePermission
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
+from accounts.permissions import AtomicSlidingWindowMixin
+
 
 class IsAdminStaff(BasePermission):
     """Allow access only to authenticated, active staff/admin users."""
@@ -12,9 +14,9 @@ class IsAdminStaff(BasePermission):
         return bool(user and user.is_authenticated and user.is_active and user.is_staff)
 
 
-class AdminAuthThrottle(AnonRateThrottle):
+class AdminAuthThrottle(AtomicSlidingWindowMixin, AnonRateThrottle):
     scope = "auth_burst"
 
 
-class AdminMutationThrottle(UserRateThrottle):
+class AdminMutationThrottle(AtomicSlidingWindowMixin, UserRateThrottle):
     rate = "30/minute"

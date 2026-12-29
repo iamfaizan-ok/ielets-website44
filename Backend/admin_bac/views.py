@@ -1,7 +1,9 @@
 from datetime import date as dt_date
+import logging
 import uuid
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
@@ -11,13 +13,15 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from accounts.models import EmailOTP
+from accounts.models import EmailOTP, get_client_ip
+from accounts.permissions import increment_lockout_counter, verify_turnstile_if_required
 from accounts.services import dispatch_email_async, send_account_approved_email
 from admin_bac.all_students.models import AdminStudent, DEFAULT_STANDARD_FEE
 
 from .permissions import AdminAuthThrottle, AdminMutationThrottle, IsAdminStaff
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 class AdminBacHealthView(APIView):
@@ -41,16 +45,36 @@ class AdminLoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        ip = get_client_ip(request) or "unknown"
+        ua = (request.META.get("HTTP_USER_AGENT") or "")[:120]
+        lock_key = f"admin_bac:login_fail:{identifier.lower()}:{ip}"
+        fail_count = int(cache.get(lock_key) or 0)
+        if fail_count >= 5:
+            logger.warning("Admin login locked (ip=%s ua=%r)", ip, ua)
+            return Response(
+                {"detail": "Too many failed login attempts. Please wait 15 minutes and try again."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        if not verify_turnstile_if_required(request, fail_count):
+            return Response(
+                {"detail": "Verification challenge required.", "captcha_required": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         if "@" in identifier:
             user = User.objects.filter(email__iexact=identifier).first()
         else:
             user = User.objects.filter(username__iexact=identifier).first()
 
         if user is None or not user.check_password(password):
+            increment_lockout_counter(lock_key, timeout=900)
+            logger.warning("Failed admin login attempt (ip=%s ua=%r)", ip, ua)
             return Response(
                 {"detail": "Invalid admin credentials."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
+
+        cache.delete(lock_key)
 
         if not user.is_active:
             return Response(

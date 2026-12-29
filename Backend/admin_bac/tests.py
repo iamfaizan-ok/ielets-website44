@@ -62,6 +62,26 @@ class AdminBacSecurityAndApiTests(TestCase):
             res = self.client.get(path)
             self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_admin_login_locks_out_after_5_failed_attempts(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        for _ in range(5):
+            res = self.client.post(
+                "/api/admin-bac/auth/login/",
+                {"username": "admin_staff", "password": "WrongPassword!"},
+                format="json",
+            )
+            self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        locked = self.client.post(
+            "/api/admin-bac/auth/login/",
+            {"username": "admin_staff", "password": self.admin_password},
+            format="json",
+        )
+        self.assertEqual(locked.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        cache.clear()
+
     def test_students_finance_attendance_and_logout_flow(self):
         access, refresh = self._login_admin()
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")

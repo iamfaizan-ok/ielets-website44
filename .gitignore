@@ -11,7 +11,11 @@ dist/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 .env*.local
+*.pem
+*.key
 
 # Logs & debug
 npm-debug.log*

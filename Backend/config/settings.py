@@ -64,6 +64,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "config.middleware.PrivateApiNoStoreMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -188,6 +189,7 @@ REST_FRAMEWORK = {
         "auth_burst": "10/minute",
         "ai_eval_min": "5/minute",
         "ai_eval_hour": "30/hour",
+        "upload_min": "15/minute",
     },
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
@@ -266,6 +268,7 @@ R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "")
 R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "")
 R2_BUCKET_NAME = os.getenv("R2_BUCKET_NAME", "bandora-ielts-media")
 R2_PUBLIC_BASE_URL = os.getenv("R2_PUBLIC_BASE_URL", "")
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
 
 # AI Providers
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")

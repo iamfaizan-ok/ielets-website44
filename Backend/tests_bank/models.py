@@ -241,14 +241,18 @@ class ReadingSubmission(models.Model):
 
 
 TESTS_BANK_CACHE_VERSION_KEY = "tests_bank:cache_version"
+TESTS_BANK_VERSION_TTL = 86400
 
 
 def get_tests_bank_cache_version() -> int:
-    ver = cache.get(TESTS_BANK_CACHE_VERSION_KEY)
-    if ver is None:
-        cache.set(TESTS_BANK_CACHE_VERSION_KEY, 1, timeout=None)
+    try:
+        ver = cache.get(TESTS_BANK_CACHE_VERSION_KEY)
+        if ver is None:
+            cache.set(TESTS_BANK_CACHE_VERSION_KEY, 1, timeout=TESTS_BANK_VERSION_TTL)
+            return 1
+        return int(ver)
+    except Exception:
         return 1
-    return int(ver)
 
 
 @receiver([post_save, post_delete], sender=TestCategory)
@@ -257,6 +261,11 @@ def get_tests_bank_cache_version() -> int:
 @receiver([post_save, post_delete], sender=WritingTest)
 def invalidate_tests_bank_cache(**_kwargs) -> None:
     try:
-        cache.incr(TESTS_BANK_CACHE_VERSION_KEY)
-    except ValueError:
-        cache.set(TESTS_BANK_CACHE_VERSION_KEY, 2, timeout=None)
+        new_ver = cache.incr(TESTS_BANK_CACHE_VERSION_KEY)
+        if new_ver is None:
+            cache.set(TESTS_BANK_CACHE_VERSION_KEY, 2, timeout=TESTS_BANK_VERSION_TTL)
+    except Exception:
+        try:
+            cache.set(TESTS_BANK_CACHE_VERSION_KEY, 2, timeout=TESTS_BANK_VERSION_TTL)
+        except Exception:
+            pass

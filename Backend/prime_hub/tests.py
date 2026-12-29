@@ -108,6 +108,15 @@ class PrimeHubEndToEndTests(TestCase):
         )
         self.assertEqual(locked.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
 
+        # Different IP must NOT be locked out (lockout DoS protection)
+        other_ip_ok = self.client.post(
+            "/api/prime-hub/auth/login/",
+            {"user_id": student.user_id, "password": "ValidPass123", "role": "student"},
+            format="json",
+            HTTP_X_FORWARDED_FOR="203.0.113.99",
+        )
+        self.assertEqual(other_ip_ok.status_code, status.HTTP_200_OK)
+
     def test_admin_approve_fee_absent_and_student_notifications_flow(self):
         # 1. Student signs up & verifies email OTP
         signup = self.client.post(

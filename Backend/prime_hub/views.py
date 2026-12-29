@@ -96,25 +96,26 @@ class PrimeHubSignupView(APIView):
 
         existing = PrimeHubUser.objects.filter(email__iexact=email).first()
         if existing is not None:
-            if existing.is_verified:
-                return Response(
-                    {"detail": "An account with this email already exists."},
-                    status=status.HTTP_400_BAD_REQUEST,
+            return Response(
+                {"detail": "An account with this email already exists. Please log in or verify your email."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            with transaction.atomic():
+                PrimeHubUser.create_with_unique_id(
+                    full_name=full_name,
+                    raw_password=password,
+                    email=email,
+                    whatsapp_number=whatsapp_number,
+                    role=PrimeHubUser.Role.STUDENT,
+                    approval_status=PrimeHubUser.ApprovalStatus.PENDING,
+                    is_verified=False,
                 )
-            existing.full_name = full_name
-            if whatsapp_number:
-                existing.whatsapp_number = whatsapp_number
-            existing.set_password(password)
-            existing.save()
-        else:
-            PrimeHubUser.create_with_unique_id(
-                full_name=full_name,
-                raw_password=password,
-                email=email,
-                whatsapp_number=whatsapp_number,
-                role=PrimeHubUser.Role.STUDENT,
-                approval_status=PrimeHubUser.ApprovalStatus.PENDING,
-                is_verified=False,
+        except IntegrityError:
+            return Response(
+                {"detail": "An account with this email already exists. Please log in or verify your email."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         _send_prime_hub_otp(email, full_name=full_name)
@@ -337,6 +338,7 @@ class PrimeHubRefreshView(APIView):
 class PrimeHubLogoutView(APIView):
     authentication_classes = [PrimeHubJWTAuthentication]
     permission_classes = [AllowAny]
+    throttle_classes = [AuthIPRateThrottle]
 
     def post(self, request):
         auth_header = request.META.get("HTTP_AUTHORIZATION", "")

@@ -8,6 +8,7 @@ from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import BasePermission
 
+from accounts.permissions import increment_lockout_counter
 from .models import PrimeHubUser
 
 ACCESS_LIFETIME = timedelta(minutes=30)
@@ -31,26 +32,27 @@ def _lockout_keys(user_id: str, ip: str) -> tuple[str, str]:
 
 
 def is_login_locked(user_id: str, ip: str) -> bool:
-    k_uid, k_uid_ip = _lockout_keys(user_id, ip)
-    return (
-        int(cache.get(k_uid) or 0) >= LOCKOUT_MAX_ATTEMPTS
-        or int(cache.get(k_uid_ip) or 0) >= LOCKOUT_MAX_ATTEMPTS
-    )
+    _, k_uid_ip = _lockout_keys(user_id, ip)
+    try:
+        return int(cache.get(k_uid_ip) or 0) >= LOCKOUT_MAX_ATTEMPTS
+    except Exception:
+        return False
 
 
 def record_failed_login(user_id: str, ip: str) -> int:
     k_uid, k_uid_ip = _lockout_keys(user_id, ip)
-    uid_count = int(cache.get(k_uid) or 0) + 1
-    uid_ip_count = int(cache.get(k_uid_ip) or 0) + 1
-    cache.set(k_uid, uid_count, timeout=LOCKOUT_WINDOW_SECONDS)
-    cache.set(k_uid_ip, uid_ip_count, timeout=LOCKOUT_WINDOW_SECONDS)
+    uid_count = increment_lockout_counter(k_uid, timeout=LOCKOUT_WINDOW_SECONDS)
+    increment_lockout_counter(k_uid_ip, timeout=LOCKOUT_WINDOW_SECONDS)
     return uid_count
 
 
 def clear_failed_logins(user_id: str, ip: str) -> None:
     k_uid, k_uid_ip = _lockout_keys(user_id, ip)
-    cache.delete(k_uid)
-    cache.delete(k_uid_ip)
+    try:
+        cache.delete(k_uid)
+        cache.delete(k_uid_ip)
+    except Exception:
+        pass
 
 
 def issue_prime_hub_tokens(user: PrimeHubUser) -> dict[str, str]:

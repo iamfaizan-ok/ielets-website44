@@ -18,7 +18,7 @@ const IELTS_MODULE_NOTES: Record<string, string> = {
   speaking:
     "IELTS Speaking is a face-to-face 11–14 minute interview across Part 1 (everyday topics), Part 2 (2-minute cue card), and Part 3 (abstract discussion). Natural fluency matters more than memorizing rare words.",
   listening:
-    "IELTS Listening tests your ability to follow four increasingly complex recordings once only. Spotting distractors, signposting words, and exact spelling guarantees steady Band 7.5+ accuracy.",
+    "IELTS Listening tests your ability to follow four increasingly complex recordings once only. Spotting distractors, signposting words, and exact spelling supports steady accuracy across all four parts.",
   reading:
     "IELTS Reading challenges you to answer 40 questions across three passages in 60 minutes. Mastering skimming, scanning, and True/False/Not Given logic saves crucial minutes on exam day.",
 };
