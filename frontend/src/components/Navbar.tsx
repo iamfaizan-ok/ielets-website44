@@ -126,6 +126,8 @@ export function Navbar() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handlePopState() {
@@ -179,8 +181,22 @@ export function Navbar() {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    function handleOutsideTouch(e: PointerEvent) {
+      const target = e.target as Node;
+      if (
+        mobileMenuRef.current?.contains(target) ||
+        mobileToggleRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    }
+
+    document.addEventListener("pointerdown", handleOutsideTouch, true);
     return () => {
       document.body.style.overflow = prevOverflow;
+      document.removeEventListener("pointerdown", handleOutsideTouch, true);
     };
   }, [open]);
 
@@ -458,6 +474,7 @@ export function Navbar() {
         </div>
 
         <button
+          ref={mobileToggleRef}
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
@@ -515,10 +532,12 @@ export function Navbar() {
         <>
           <div
             aria-hidden="true"
+            onPointerDown={() => setOpen(false)}
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[1px] xl:hidden"
           />
           <div
+            ref={mobileMenuRef}
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
