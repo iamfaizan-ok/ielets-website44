@@ -12,19 +12,13 @@ import {
 import { useAdmin } from "../context/AdminContext";
 
 export function DashboardPage() {
-  const { students } = useAdmin();
-  const [shiftFilter, setShiftFilter] = useState<"All" | "Morning" | "Evening">("All");
+  const { students, shiftFilter, setShiftFilter } = useAdmin();
 
-  const visibleStudents =
-    shiftFilter === "All"
-      ? students
-      : students.filter((s) => (s.shift || "Morning") === shiftFilter);
-
-  const totalStudents = visibleStudents.length;
-  const todayPresent = visibleStudents.filter((s) => s.attendance[3]).length;
+  const totalStudents = students.length;
+  const todayPresent = students.filter((s) => s.attendance[3]).length;
   const todayAbsent = totalStudents - todayPresent;
-  const feeCollected = visibleStudents.reduce((sum, s) => sum + s.paidAmount, 0);
-  const expectedFee = visibleStudents.reduce((sum, s) => sum + s.standardFee, 0);
+  const feeCollected = students.reduce((sum, s) => sum + s.paidAmount, 0);
+  const expectedFee = students.reduce((sum, s) => sum + s.standardFee, 0);
 
   return (
     <div className="space-y-4">

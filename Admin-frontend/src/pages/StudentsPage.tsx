@@ -236,6 +236,7 @@ export function StudentsPage() {
             name: editing.name,
             studentId: editing.studentId,
             course: editing.course,
+            shift: editing.shift,
           }}
           onClose={() => setEditing(null)}
           onSave={(payload) => updateStudent(editing.id, payload)}

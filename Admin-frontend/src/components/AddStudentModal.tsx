@@ -16,17 +16,28 @@ export function AddStudentModal({
   initial,
 }: {
   onClose: () => void;
-  onSave: (payload: { name: string; studentId: string; course: string }) => void;
-  initial?: { name: string; studentId: string; course: string };
+  onSave: (payload: {
+    name: string;
+    studentId: string;
+    course: string;
+    shift: "Morning" | "Evening";
+  }) => void;
+  initial?: {
+    name: string;
+    studentId: string;
+    course: string;
+    shift?: "Morning" | "Evening";
+  };
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [studentId, setStudentId] = useState(initial?.studentId ?? "");
   const [course, setCourse] = useState(() => normalizeModalCourse(initial?.course));
+  const [shift, setShift] = useState<"Morning" | "Evening">(initial?.shift ?? "Morning");
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim() || !studentId.trim()) return;
-    onSave({ name, studentId, course });
+    onSave({ name, studentId, course, shift });
     onClose();
   }
 
@@ -87,6 +98,37 @@ export function AddStudentModal({
               <option value="Duolingo">Duolingo</option>
               <option value="Spoken English">Spoken English</option>
             </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Shift
+            </label>
+            <div className="mt-1.5 grid grid-cols-2 gap-2.5">
+              {(["Morning", "Evening"] as const).map((option) => {
+                const selected = shift === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setShift(option)}
+                    className={`flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                      selected
+                        ? "border-[#c41e2e] bg-rose-50 text-[#c41e2e] ring-2 ring-[#c41e2e]/15"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        selected ? "bg-[#c41e2e]" : "bg-slate-300"
+                      }`}
+                    />
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">

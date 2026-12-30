@@ -375,7 +375,14 @@ export function AlumniPage() {
                 <tr key={student.id} className="hover:bg-white/60">
                   <td className="px-4 py-3">
                     <p className="text-[15px] font-semibold text-slate-900">{student.name}</p>
-                    <p className="text-[13px] font-medium text-[#c41e2e]">{student.course}</p>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <p className="text-[13px] font-medium text-[#c41e2e]">{student.course}</p>
+                      {student.shift && (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                          {student.shift}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <span className="inline-block rounded-full border border-slate-300/70 bg-white px-3 py-1 font-mono text-[13px] font-semibold text-slate-700">

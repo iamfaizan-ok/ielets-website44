@@ -91,6 +91,7 @@ class UserActivityLog(models.Model):
         SESSION_RESET = "SESSION_RESET", "Session Reset"
         GRADUATED = "GRADUATED", "Graduated / Alumni"
         RESTORED = "RESTORED", "Restored to Active"
+        SHIFT_UPDATED = "SHIFT_UPDATED", "Shift Updated"
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="activity_logs", db_index=True

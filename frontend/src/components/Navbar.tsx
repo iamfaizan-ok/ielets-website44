@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[14px] lg:text-[14.5px] font-medium text-ink transition-colors hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[14.5px] lg:text-[15px] font-bold text-ink transition-colors hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -53,10 +53,10 @@ export function BrandLogo({
       <Image
         src="/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
-        width={isLg ? 64 : 48}
-        height={isLg ? 64 : 48}
+        width={isLg ? 68 : 56}
+        height={isLg ? 68 : 56}
         className={`${
-          isLg ? "h-16 w-16" : "h-11 w-11 lg:h-12 lg:w-12"
+          isLg ? "h-16 w-16" : "h-12 w-12 lg:h-14 lg:w-14"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${
           light ? "bg-white p-0.5" : ""
         }`}
@@ -64,15 +64,15 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`font-serif truncate ${
-            isLg ? "text-xl sm:text-2xl" : "text-[16px] lg:text-[18px]"
-          } font-bold tracking-tight leading-tight ${light ? "text-white" : "text-ink"}`}
+            isLg ? "text-xl sm:text-2xl" : "text-[18px] lg:text-[21px]"
+          } font-extrabold tracking-tight leading-tight ${light ? "text-white" : "text-ink"}`}
         >
           PRIME IELTS COLLEGE
         </span>
         <span
           className={`mt-0.5 truncate ${
-            isLg ? "text-[11px]" : "text-[9.5px] sm:text-[10px]"
-          } font-semibold uppercase tracking-widest ${
+            isLg ? "text-[11px]" : "text-[10.5px] sm:text-[11px]"
+          } font-bold uppercase tracking-widest ${
             light ? "text-slate-300" : "text-crimson"
           }`}
         >
@@ -156,6 +156,7 @@ export function Navbar() {
       if (e.key === "Escape") {
         setPracticeOpen(false);
         setAccountOpen(false);
+        setOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -165,6 +166,15 @@ export function Navbar() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
 
   const accountName =
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
@@ -186,7 +196,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
-      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[68px] lg:px-8">
+      <div className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[74px] lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
         <nav className="hidden shrink-0 items-center gap-5 xl:flex 2xl:gap-6">
@@ -385,7 +395,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="inline-flex h-[40px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-cream-dark"
+              className="inline-flex h-[42px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-5 text-[14.5px] font-bold text-ink transition-colors hover:bg-cream-dark"
             >
               Login Free
             </button>
@@ -395,6 +405,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
           aria-label="Toggle navigation menu"
           className="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-ink hover:bg-cream-dark xl:hidden"
         >
@@ -446,116 +457,133 @@ export function Navbar() {
       )}
 
       {open && (
-        <div className="border-t border-border bg-cream px-4 py-4 xl:hidden">
-          <nav className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => setMobilePracticeOpen((prev) => !prev)}
-              className="flex items-center justify-between py-1.5 text-sm font-medium text-ink"
-            >
-              Practice
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${
-                  mobilePracticeOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-            {mobilePracticeOpen && (
-              <div className="ml-3 flex flex-col gap-1 border-l border-border pl-3 pb-1">
-                {PRACTICE_ITEMS.map((sub) => {
-                  const Icon = PRACTICE_ICONS[sub.id] ?? BookOpen;
-                  return (
-                    <Link
-                      key={sub.label}
-                      href={sub.href}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-2 py-1 text-sm font-medium text-muted hover:text-ink"
-                    >
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${sub.badgeBg} ${sub.badgeText}`}
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-x-0 bottom-0 top-[68px] z-40 bg-ink/35 backdrop-blur-xs xl:hidden"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-border bg-cream px-4 py-4 shadow-xl xl:hidden"
+          >
+            <nav className="flex flex-col gap-1">
+              <button
+                type="button"
+                aria-expanded={mobilePracticeOpen}
+                onClick={() => setMobilePracticeOpen((prev) => !prev)}
+                className="flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-bold text-ink transition-colors hover:bg-surface"
+              >
+                Practice
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    mobilePracticeOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {mobilePracticeOpen && (
+                <div className="ml-3 flex flex-col gap-1 border-l-2 border-border pl-3 pb-2">
+                  {PRACTICE_ITEMS.map((sub) => {
+                    const Icon = PRACTICE_ICONS[sub.id] ?? BookOpen;
+                    return (
+                      <Link
+                        key={sub.label}
+                        href={sub.href}
+                        onClick={() => {
+                          setMobilePracticeOpen(false);
+                          setOpen(false);
+                        }}
+                        className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-muted transition-colors hover:bg-surface hover:text-ink"
                       >
-                        <Icon className="h-3.5 w-3.5" />
-                      </span>
-                      {sub.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-
-            {NAV_LINKS.map((item) => {
-              const href =
-                user && item.label === "My Progress" ? "/performance" : item.href;
-              return (
-                <Link
-                  key={item.label}
-                  href={href}
-                  onClick={() => setOpen(false)}
-                  className="text-sm font-medium text-ink py-1.5"
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <div className="mt-2 flex flex-col gap-2 pt-3 border-t border-border">
-              {showExamTimer ? (
-                <div className="inline-flex items-center justify-between gap-2 rounded-full border border-border bg-surface px-3 py-1.5">
-                  <span className="inline-flex items-center gap-1.5 font-serif text-xs font-bold tabular-nums text-ink">
-                    <Clock className="h-3.5 w-3.5 text-forest" />
-                    {timerMins}:{timerSecs}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setTimerRunning((prev) => !prev)}
-                      aria-label={timerRunning ? "Pause timer" : "Resume timer"}
-                      title={timerRunning ? "Pause" : "Continue"}
-                      className="flex h-6 w-6 items-center justify-center rounded-full bg-amber text-white"
-                    >
-                      {timerRunning ? (
-                        <Pause className="h-3 w-3" />
-                      ) : (
-                        <Play className="h-3 w-3 fill-white" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTimerRunning(false);
-                        setSecondsLeft(WRITING_EXAM_SECONDS);
-                      }}
-                      aria-label="Reset exam timer"
-                      title="Reset"
-                      className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                    </button>
-                  </div>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${sub.badgeBg} ${sub.badgeText}`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        {sub.label}
+                      </Link>
+                    );
+                  })}
                 </div>
-              ) : isDashboard || user ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
-                >
-                  <LogOut className="h-4 w-4" />
-                  Log out
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    openAuthModal("login");
-                  }}
-                  className="text-left text-sm font-medium text-ink py-1.5"
-                >
-                  Login Free
-                </button>
               )}
-            </div>
-          </nav>
-        </div>
+
+              {NAV_LINKS.map((item) => {
+                const href =
+                  user && item.label === "My Progress" ? "/performance" : item.href;
+                return (
+                  <Link
+                    key={item.label}
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-[15px] font-bold text-ink transition-colors hover:bg-surface"
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+                {showExamTimer ? (
+                  <div className="inline-flex items-center justify-between gap-2 rounded-full border border-border bg-surface px-3 py-1.5">
+                    <span className="inline-flex items-center gap-1.5 font-serif text-xs font-bold tabular-nums text-ink">
+                      <Clock className="h-3.5 w-3.5 text-forest" />
+                      {timerMins}:{timerSecs}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTimerRunning((prev) => !prev)}
+                        aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+                        title={timerRunning ? "Pause" : "Continue"}
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-amber text-white"
+                      >
+                        {timerRunning ? (
+                          <Pause className="h-3 w-3" />
+                        ) : (
+                          <Play className="h-3 w-3 fill-white" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTimerRunning(false);
+                          setSecondsLeft(WRITING_EXAM_SECONDS);
+                        }}
+                        aria-label="Reset exam timer"
+                        title="Reset"
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-forest-dark"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                ) : isDashboard || user ? (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-[15px] font-bold text-ink transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log out
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      openAuthModal("login");
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-surface px-5 py-2.5 text-[15px] font-bold text-ink transition-colors hover:bg-cream-dark"
+                  >
+                    Login Free
+                  </button>
+                )}
+              </div>
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );

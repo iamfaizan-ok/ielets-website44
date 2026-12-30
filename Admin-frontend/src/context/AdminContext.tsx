@@ -25,6 +25,19 @@ import {
 } from "../api/adminApi";
 import type { AdminStudent } from "../data/adminData";
 
+export type ShiftFilter = "All" | "Morning" | "Evening";
+const SHIFT_STORAGE_KEY = "prime_admin_shift_filter";
+
+function readStoredShiftFilter(): ShiftFilter {
+  try {
+    const raw = window.localStorage.getItem(SHIFT_STORAGE_KEY);
+    if (raw === "Morning" || raw === "Evening" || raw === "All") return raw;
+  } catch {
+    // ignore storage errors
+  }
+  return "All";
+}
+
 interface AdminContextValue {
   user: AdminUser | null;
   authChecked: boolean;
@@ -32,6 +45,8 @@ interface AdminContextValue {
   apiError: string | null;
   clearApiError: () => void;
   students: AdminStudent[];
+  shiftFilter: ShiftFilter;
+  setShiftFilter: (shift: ShiftFilter) => void;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshStudents: () => Promise<void>;
@@ -39,10 +54,16 @@ interface AdminContextValue {
     name: string;
     studentId: string;
     course: string;
+    shift: "Morning" | "Evening";
   }) => Promise<void>;
   updateStudent: (
     id: number,
-    payload: { name: string; studentId: string; course: string },
+    payload: {
+      name: string;
+      studentId: string;
+      course: string;
+      shift: "Morning" | "Evening";
+    },
   ) => Promise<void>;
   deleteStudent: (id: number) => Promise<void>;
   addPayment: (id: number, amount: number, note?: string) => Promise<void>;
@@ -57,6 +78,16 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [students, setStudents] = useState<AdminStudent[]>([]);
+  const [shiftFilter, setShiftFilterState] = useState<ShiftFilter>(() => readStoredShiftFilter());
+
+  const setShiftFilter = useCallback((next: ShiftFilter) => {
+    setShiftFilterState(next);
+    try {
+      window.localStorage.setItem(SHIFT_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const clearApiError = useCallback(() => setApiError(null), []);
 
@@ -77,14 +108,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const refreshStudents = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await fetchStudents();
+      const list = await fetchStudents(shiftFilter);
       setStudents(list);
     } catch (err) {
       setApiError(err instanceof Error ? err.message : "Failed to load students.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [shiftFilter]);
 
   useEffect(() => {
     let active = true;
@@ -98,10 +129,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        const [me, list] = await Promise.all([fetchAdminMe(), fetchStudents()]);
+        const me = await fetchAdminMe();
         if (!active) return;
         setUser(me);
-        setStudents(list);
       } catch {
         if (active) {
           clearAdminSession();
@@ -118,11 +148,31 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setLoading(true);
+    fetchStudents(shiftFilter)
+      .then((list) => {
+        if (active) setStudents(list);
+      })
+      .catch((err) => {
+        if (active) {
+          setApiError(err instanceof Error ? err.message : "Failed to load students.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, shiftFilter]);
+
   async function login(username: string, password: string) {
     const session = await adminLogin(username, password);
     saveAdminSession(session);
     setUser(session.user);
-    await refreshStudents();
   }
 
   async function logout() {
@@ -161,10 +211,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     name: string;
     studentId: string;
     course: string;
+    shift: "Morning" | "Evening";
   }) {
     try {
       const created = await createStudent(payload);
-      setStudents((prev) => [created, ...prev]);
+      if (shiftFilter === "All" || (created.shift || "Morning") === shiftFilter) {
+        setStudents((prev) => [created, ...prev]);
+      }
     } catch (err) {
       setApiError(err instanceof Error ? err.message : "Failed to add student.");
       throw err;
@@ -173,11 +226,21 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   async function updateStudent(
     id: number,
-    payload: { name: string; studentId: string; course: string },
+    payload: {
+      name: string;
+      studentId: string;
+      course: string;
+      shift: "Morning" | "Evening";
+    },
   ) {
     try {
       const updated = await patchStudent(id, payload);
-      setStudents((prev) => prev.map((s) => (s.id === id ? updated : s)));
+      setStudents((prev) => {
+        if (shiftFilter !== "All" && (updated.shift || "Morning") !== shiftFilter) {
+          return prev.filter((s) => s.id !== id);
+        }
+        return prev.map((s) => (s.id === id ? updated : s));
+      });
     } catch (err) {
       setApiError(err instanceof Error ? err.message : "Failed to update student.");
       throw err;
@@ -225,6 +288,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         apiError,
         clearApiError,
         students,
+        shiftFilter,
+        setShiftFilter,
         login,
         logout,
         refreshStudents,

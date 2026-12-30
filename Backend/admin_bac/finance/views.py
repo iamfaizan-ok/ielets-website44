@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from admin_bac.all_students.models import AdminStudent
 from admin_bac.all_students.serializers import AdminStudentSerializer
-from admin_bac.all_students.views import _build_serializer_context
+from admin_bac.all_students.views import _build_serializer_context, parse_shift_param
 from admin_bac.permissions import AdminMutationThrottle, IsAdminStaff
 
 from .models import FeePayment
@@ -22,12 +22,12 @@ class FinanceHealthView(APIView):
 class FinanceSummaryView(APIView):
     permission_classes = [IsAdminStaff]
 
-    def get(self, _request):
-        students = list(
-            AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE).annotate(
-                paid_total=Sum("payments__amount")
-            )
-        )
+    def get(self, request):
+        shift_filter = parse_shift_param(request)
+        qs = AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE)
+        if shift_filter:
+            qs = qs.filter(shift=shift_filter)
+        students = list(qs.annotate(paid_total=Sum("payments__amount")))
         expected_total = sum(s.standard_fee for s in students)
         total_collected = sum(int(s.paid_total or 0) for s in students)
         pending_receivables = max(0, expected_total - total_collected)

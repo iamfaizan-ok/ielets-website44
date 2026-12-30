@@ -1,4 +1,5 @@
 from datetime import date as dt_date, timedelta
+import logging
 import secrets
 
 from django.contrib.auth import get_user_model
@@ -7,6 +8,7 @@ from django.db.models import Avg, Q, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
@@ -23,6 +25,7 @@ from .models import AdminStudent
 from .serializers import AdminStudentSerializer, rolling_four_days
 
 User = get_user_model()
+audit_logger = logging.getLogger("admin_bac.audit")
 
 
 class AllStudentsHealthView(APIView):
@@ -30,6 +33,18 @@ class AllStudentsHealthView(APIView):
 
     def get(self, _request):
         return Response({"status": "ok", "app": "all_students"})
+
+
+def parse_shift_param(request) -> str | None:
+    """Validate optional ?shift=morning|evening query param; return canonical DB value or None."""
+    raw = (request.query_params.get("shift") or "").strip().lower()
+    if not raw or raw == "all":
+        return None
+    if raw == "morning":
+        return AdminStudent.Shift.MORNING
+    if raw == "evening":
+        return AdminStudent.Shift.EVENING
+    raise ValidationError({"detail": "shift must be either 'morning' or 'evening'."})
 
 
 def _build_serializer_context(students):
@@ -48,8 +63,11 @@ class StudentListCreateView(APIView):
         qs = AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE).annotate(
             paid_total=Sum("payments__amount")
         )
+        shift_filter = parse_shift_param(request)
         search = (request.query_params.get("search") or "").strip()
         course = (request.query_params.get("course") or "").strip()
+        if shift_filter:
+            qs = qs.filter(shift=shift_filter)
         if search:
             qs = qs.filter(Q(name__icontains=search) | Q(student_id__icontains=search))
         if course and course.lower() != "all":
@@ -81,9 +99,30 @@ class StudentDetailView(APIView):
         student = self._get_student(pk)
         if student is None:
             return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
+        old_shift = student.shift
         serializer = AdminStudentSerializer(student, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         student = serializer.save()
+        if student.shift != old_shift:
+            audit_logger.info(
+                "Admin shift updated: admin_id=%s student_pk=%s student_id=%s old_shift=%s new_shift=%s",
+                request.user.id,
+                student.pk,
+                student.display_student_id,
+                old_shift,
+                student.shift,
+            )
+            log_user_activity(
+                request.user,
+                UserActivityLog.Action.SHIFT_UPDATED,
+                request,
+                metadata={
+                    "student_pk": student.pk,
+                    "student_id": student.display_student_id,
+                    "old_shift": old_shift,
+                    "new_shift": student.shift,
+                },
+            )
         return Response(
             AdminStudentSerializer(student, context=_build_serializer_context([student])).data
         )

@@ -656,3 +656,65 @@ class StudentVerificationFlowTests(TestCase):
             format="json",
         )
         self.assertEqual(restored_login.status_code, 200)
+
+    def test_shift_filtering_on_students_attendance_finance_and_alumni_shows_both(self):
+        from datetime import date
+        from admin_bac.all_students.models import AdminStudent
+
+        AdminStudent.objects.create(
+            name="Morning Active",
+            student_id="9101",
+            course="IELTS",
+            shift=AdminStudent.Shift.MORNING,
+            standard_fee=60000,
+        )
+        AdminStudent.objects.create(
+            name="Evening Active",
+            student_id="9102",
+            course="PTE",
+            shift=AdminStudent.Shift.EVENING,
+            standard_fee=45000,
+        )
+        AdminStudent.objects.create(
+            name="Morning Alumni",
+            archived_student_id="9201",
+            course="IELTS",
+            shift=AdminStudent.Shift.MORNING,
+            status=AdminStudent.Status.GRADUATED,
+            graduated_at=date(2026, 12, 10),
+        )
+        AdminStudent.objects.create(
+            name="Evening Alumni",
+            archived_student_id="9202",
+            course="PTE",
+            shift=AdminStudent.Shift.EVENING,
+            status=AdminStudent.Status.GRADUATED,
+            graduated_at=date(2026, 12, 11),
+        )
+
+        self._auth_admin()
+
+        # Invalid shift rejected with 400
+        self.assertEqual(self.client.get("/api/admin-bac/all-students/?shift=night").status_code, 400)
+        self.assertEqual(self.client.get("/api/admin-bac/attendance/?shift=night").status_code, 400)
+        self.assertEqual(self.client.get("/api/admin-bac/finance/?shift=night").status_code, 400)
+
+        # Morning filter on all-students, attendance, finance
+        m_students = self.client.get("/api/admin-bac/all-students/?shift=morning")
+        self.assertEqual(m_students.status_code, 200)
+        self.assertEqual([s["studentId"] for s in m_students.data["students"]], ["9101"])
+
+        e_att = self.client.get("/api/admin-bac/attendance/?shift=evening")
+        self.assertEqual(e_att.status_code, 200)
+        self.assertEqual([s["studentId"] for s in e_att.data["students"]], ["9102"])
+
+        e_fin = self.client.get("/api/admin-bac/finance/?shift=evening")
+        self.assertEqual(e_fin.status_code, 200)
+        self.assertEqual(e_fin.data["registered_students"], 1)
+        self.assertEqual(e_fin.data["expected_total"], 45000)
+
+        # Alumni always returns BOTH Morning and Evening
+        alumni_res = self.client.get("/api/admin-bac/all-students/alumni/")
+        self.assertEqual(alumni_res.status_code, 200)
+        alumni_ids = {s["studentId"] for s in alumni_res.data["alumni"]}
+        self.assertTrue({"9201", "9202"}.issubset(alumni_ids))

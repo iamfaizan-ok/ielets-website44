@@ -160,8 +160,14 @@ export function fetchAdminMe() {
   return apiRequest<AdminUser>("/auth/me/");
 }
 
-export async function fetchStudents(): Promise<AdminStudent[]> {
-  const data = await apiRequest<{ students: AdminStudent[] }>("/all-students/");
+export async function fetchStudents(
+  shift?: "All" | "Morning" | "Evening",
+): Promise<AdminStudent[]> {
+  const qs =
+    shift === "Morning" || shift === "Evening"
+      ? `?shift=${shift.toLowerCase()}`
+      : "";
+  const data = await apiRequest<{ students: AdminStudent[] }>(`/all-students/${qs}`);
   return data.students;
 }
 
@@ -169,6 +175,7 @@ export function createStudent(payload: {
   name: string;
   studentId: string;
   course: string;
+  shift: "Morning" | "Evening";
 }) {
   return apiRequest<AdminStudent>("/all-students/", {
     method: "POST",
@@ -178,7 +185,12 @@ export function createStudent(payload: {
 
 export function patchStudent(
   id: number,
-  payload: { name: string; studentId: string; course: string },
+  payload: {
+    name: string;
+    studentId: string;
+    course: string;
+    shift: "Morning" | "Evening";
+  },
 ) {
   return apiRequest<AdminStudent>(`/all-students/${id}/`, {
     method: "PATCH",
