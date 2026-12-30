@@ -69,7 +69,7 @@ export function Hero() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-6 sm:pb-12 lg:px-8 lg:pt-8 lg:pb-14">
       <div className="grid items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6 min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-crimson/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-crimson sm:text-xs">

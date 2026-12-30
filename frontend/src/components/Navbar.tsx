@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { NAV_LINKS, PRACTICE_ITEMS } from "@/data/landing";
+import { MORE_LINKS, NAV_LINKS, PRACTICE_ITEMS } from "@/data/landing";
 
 const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
   reading: BookOpen,
@@ -34,7 +34,7 @@ const PRACTICE_ICONS: Record<string, typeof BookOpen> = {
 };
 
 const NAV_BTN_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[14.5px] lg:text-[15px] font-bold text-ink transition-colors hover:text-forest";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1.5 text-[14px] lg:text-[14.5px] font-bold leading-none text-ink transition-colors hover:text-forest";
 
 const NAV_ACTIVE_CLASS = "nav-active-pill";
 
@@ -118,16 +118,20 @@ export function Navbar() {
     router.replace("/");
   }
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<{ path: string; label: string } | null>(null);
   const [mobilePracticeOpen, setMobilePracticeOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handlePopState() {
       setActiveNav(null);
       setPracticeOpen(false);
+      setMoreOpen(false);
       setAccountOpen(false);
     }
     window.addEventListener("popstate", handlePopState);
@@ -148,6 +152,9 @@ export function Navbar() {
       if (dropdownRef.current && !dropdownRef.current.contains(target)) {
         setPracticeOpen(false);
       }
+      if (moreRef.current && !moreRef.current.contains(target)) {
+        setMoreOpen(false);
+      }
       if (accountRef.current && !accountRef.current.contains(target)) {
         setAccountOpen(false);
       }
@@ -155,6 +162,7 @@ export function Navbar() {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setPracticeOpen(false);
+        setMoreOpen(false);
         setAccountOpen(false);
         setOpen(false);
       }
@@ -199,7 +207,7 @@ export function Navbar() {
       <div className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[74px] lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 
-        <nav className="hidden shrink-0 items-center gap-5 xl:flex 2xl:gap-6">
+        <nav className="hidden shrink-0 items-center gap-3.5 xl:flex 2xl:gap-5">
           <div
             ref={dropdownRef}
             className="relative"
@@ -266,6 +274,53 @@ export function Navbar() {
               </Link>
             );
           })}
+
+          <div
+            ref={moreRef}
+            className="relative"
+            onMouseEnter={() => setMoreOpen(true)}
+            onMouseLeave={() => setMoreOpen(false)}
+            onFocus={() => setMoreOpen(true)}
+            onBlur={(e) => {
+              if (!moreRef.current?.contains(e.relatedTarget as Node | null)) {
+                setMoreOpen(false);
+              }
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setMoreOpen((prev) => !prev)}
+              aria-expanded={moreOpen}
+              className={`${NAV_BTN_CLASS} ${moreOpen ? NAV_ACTIVE_CLASS : ""}`}
+            >
+              More
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${
+                  moreOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {moreOpen && (
+              <div className="absolute right-0 top-full pt-2">
+                <div className="w-44 rounded-xl border border-border bg-surface p-1.5 shadow-md">
+                  {MORE_LINKS.map((sub) => (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      onClick={() => {
+                        setActiveNav({ path: pathname ?? "/", label: sub.label });
+                        setMoreOpen(false);
+                      }}
+                      className="flex items-center rounded-lg px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream hover:text-forest"
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
@@ -395,7 +450,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal("login")}
-              className="inline-flex h-[42px] items-center justify-center whitespace-nowrap rounded-full border border-border bg-surface px-5 text-[14.5px] font-bold text-ink transition-colors hover:bg-cream-dark"
+              className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-crimson/25 bg-surface px-5 text-[14px] font-bold leading-none text-ink shadow-2xs transition-colors hover:border-crimson/50 hover:bg-cream-dark"
             >
               Login Free
             </button>
@@ -461,21 +516,21 @@ export function Navbar() {
           <div
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-[68px] z-40 bg-ink/35 backdrop-blur-xs xl:hidden"
+            className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[1px] xl:hidden"
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
             onClick={(e) => e.stopPropagation()}
-            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-border bg-cream px-4 py-4 shadow-xl xl:hidden"
+            className="fixed right-4 top-[72px] z-50 max-h-[calc(100dvh-5.5rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-2.5 shadow-xl xl:hidden"
           >
-            <nav className="flex flex-col gap-1">
+            <nav className="flex flex-col gap-0.5">
               <button
                 type="button"
                 aria-expanded={mobilePracticeOpen}
                 onClick={() => setMobilePracticeOpen((prev) => !prev)}
-                className="flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-bold text-ink transition-colors hover:bg-surface"
+                className="flex min-h-[40px] items-center justify-between rounded-xl px-3 py-2 text-[14.5px] font-bold text-ink transition-colors hover:bg-cream"
               >
                 Practice
                 <ChevronDown
@@ -485,7 +540,7 @@ export function Navbar() {
                 />
               </button>
               {mobilePracticeOpen && (
-                <div className="ml-3 flex flex-col gap-1 border-l-2 border-border pl-3 pb-2">
+                <div className="ml-2.5 flex flex-col gap-0.5 border-l-2 border-border pl-2.5 pb-1.5">
                   {PRACTICE_ITEMS.map((sub) => {
                     const Icon = PRACTICE_ICONS[sub.id] ?? BookOpen;
                     return (
@@ -496,7 +551,7 @@ export function Navbar() {
                           setMobilePracticeOpen(false);
                           setOpen(false);
                         }}
-                        className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-muted transition-colors hover:bg-surface hover:text-ink"
+                        className="flex min-h-[36px] items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
                       >
                         <span
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${sub.badgeBg} ${sub.badgeText}`}
@@ -518,13 +573,45 @@ export function Navbar() {
                     key={item.label}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-[15px] font-bold text-ink transition-colors hover:bg-surface"
+                    className="flex min-h-[40px] items-center rounded-xl px-3 py-2 text-[14.5px] font-bold text-ink transition-colors hover:bg-cream"
                   >
                     {item.label}
                   </Link>
                 );
               })}
-              <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+
+              <button
+                type="button"
+                aria-expanded={mobileMoreOpen}
+                onClick={() => setMobileMoreOpen((prev) => !prev)}
+                className="flex min-h-[40px] items-center justify-between rounded-xl px-3 py-2 text-[14.5px] font-bold text-ink transition-colors hover:bg-cream"
+              >
+                More
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    mobileMoreOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {mobileMoreOpen && (
+                <div className="ml-2.5 flex flex-col gap-0.5 border-l-2 border-border pl-2.5 pb-1.5">
+                  {MORE_LINKS.map((sub) => (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        setOpen(false);
+                      }}
+                      className="flex min-h-[36px] items-center rounded-lg px-2 py-1 text-sm font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-1.5 flex flex-col gap-2 border-t border-border pt-2.5">
                 {showExamTimer ? (
                   <div className="inline-flex items-center justify-between gap-2 rounded-full border border-border bg-surface px-3 py-1.5">
                     <span className="inline-flex items-center gap-1.5 font-serif text-xs font-bold tabular-nums text-ink">

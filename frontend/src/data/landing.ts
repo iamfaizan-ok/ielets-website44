@@ -64,7 +64,11 @@ export const NAV_LINKS = [
   { label: "AI Conversation", href: "/#practice" },
   { label: "Study Guides", href: "/#resources" },
   { label: "My Progress", href: "/#challenge" },
+];
+
+export const MORE_LINKS = [
   { label: "Pricing", href: "/#get-started" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export const HERO_FEATURES = [
