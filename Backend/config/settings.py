@@ -3,6 +3,7 @@
 from datetime import timedelta
 import os
 from pathlib import Path
+import sys
 
 import dj_database_url
 from dotenv import load_dotenv
@@ -17,10 +18,16 @@ def _split_env(name: str, default: str = "") -> list[str]:
 
 
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("1", "true", "yes")
+_IS_BUILD_STATIC_CMD = len(sys.argv) >= 2 and (
+    sys.argv[1] == "collectstatic"
+    or (sys.argv[1] == "help" and "collectstatic" in sys.argv[2:])
+)
 
-# ponytail: dev-only fallback key; production must provide DJANGO_SECRET_KEY
+# ponytail: dev-only fallback key; production must provide DJANGO_SECRET_KEY at runtime
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or (
-    "django-insecure-local-dev-only-change-in-production" if DEBUG else ""
+    "django-insecure-local-dev-only-change-in-production"
+    if (DEBUG or _IS_BUILD_STATIC_CMD)
+    else ""
 )
 if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=False.")
