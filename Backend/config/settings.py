@@ -37,7 +37,7 @@ for _host_env in ("RAILWAY_PUBLIC_DOMAIN", "RENDER_EXTERNAL_HOSTNAME", "WISPBYTE
     _extra_host = os.getenv(_host_env, "").strip()
     if _extra_host and _extra_host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_extra_host)
-for _b4a_host in (".b4a.run", ".containers.back4app.com", ".back4app.io"):
+for _b4a_host in (".b4a.run", ".b4a.app", ".containers.back4app.com", ".back4app.io", ".back4app.com"):
     if _b4a_host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_b4a_host)
 
