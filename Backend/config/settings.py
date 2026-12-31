@@ -95,9 +95,9 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # Database: DATABASE_URL (cloud/PgBouncer) -> PostgreSQL env vars -> SQLite fallback
 DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "60"))
-DATABASE_URL = os.getenv("DATABASE_URL")
-DB_NAME = os.getenv("DB_NAME")
-if DATABASE_URL:
+DATABASE_URL = (os.getenv("DATABASE_URL") or "").strip().strip('"').strip("'")
+DB_NAME = (os.getenv("DB_NAME") or "").strip().strip('"').strip("'")
+if DATABASE_URL and not _IS_BUILD_STATIC_CMD:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
