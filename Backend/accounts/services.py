@@ -2,12 +2,16 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from email.utils import parseaddr
 from html import escape
+import json
 import logging
+import os
 import secrets
 import smtplib
 import sys
 import threading
+import urllib.request
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -185,13 +189,102 @@ def dispatch_email_async(fn, *args, **kwargs) -> None:
     _EMAIL_EXECUTOR.submit(_runner)
 
 
-def issue_and_send_email_otp(email: str, full_name: str = "") -> None:
-    """Generates a cryptographically secure 4-digit OTP, stores its hash, and emails it via SMTP."""
-    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
-        not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
+def _get_http_email_provider() -> tuple[str, str] | None:
+    if (
+        "test" in sys.argv
+        or settings.EMAIL_BACKEND == "django.core.mail.backends.locmem.EmailBackend"
     ):
+        return None
+    if brevo_key := os.getenv("BREVO_API_KEY", "").strip():
+        return ("brevo", brevo_key)
+    if resend_key := os.getenv("RESEND_API_KEY", "").strip():
+        return ("resend", resend_key)
+    return None
+
+
+def _is_email_configured() -> bool:
+    if _get_http_email_provider() is not None:
+        return True
+    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend":
+        return bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)
+    return True
+
+
+def _send_email_message(
+    to_email: str,
+    subject: str,
+    text_body: str,
+    html_body: str,
+    reply_to: str | None = None,
+) -> int:
+    provider = _get_http_email_provider()
+    if provider is not None:
+        name, api_key = provider
+        sender_name, sender_email = parseaddr(settings.DEFAULT_FROM_EMAIL)
+        sender_email = sender_email or settings.EMAIL_HOST_USER or "noreply@bandora.local"
+        sender_name = sender_name or "Bandora IELTS"
+
+        if name == "brevo":
+            payload: dict = {
+                "sender": {"name": sender_name, "email": sender_email},
+                "to": [{"email": to_email}],
+                "subject": subject,
+                "textContent": text_body,
+                "htmlContent": html_body,
+            }
+            if reply_to:
+                payload["replyTo"] = {"email": reply_to}
+            req = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "api-key": api_key,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                method="POST",
+            )
+        else:
+            payload = {
+                "from": f"{sender_name} <{sender_email}>",
+                "to": [to_email],
+                "subject": subject,
+                "text": text_body,
+                "html": html_body,
+            }
+            if reply_to:
+                payload["reply_to"] = reply_to
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+
+        with urllib.request.urlopen(req, timeout=settings.EMAIL_TIMEOUT) as resp:
+            if resp.status >= 400:
+                raise RuntimeError(f"{name} API returned status {resp.status}")
+        return 1
+
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[to_email],
+        reply_to=[reply_to] if reply_to else None,
+    )
+    msg.attach_alternative(html_body, "text/html")
+    return msg.send(fail_silently=False)
+
+
+def issue_and_send_email_otp(email: str, full_name: str = "") -> None:
+    """Generates a cryptographically secure 4-digit OTP, stores its hash, and emails it via HTTPS API or SMTP."""
+    if not _is_email_configured():
         raise EmailNotConfiguredError(
-            "Gmail SMTP credentials (EMAIL_HOST_USER / EMAIL_HOST_PASSWORD) are not configured in Backend/.env."
+            "Email delivery is not configured (set BREVO_API_KEY / RESEND_API_KEY or SMTP credentials)."
         )
 
     code = f"{secrets.randbelow(9000) + 1000}"
@@ -239,16 +332,13 @@ def issue_and_send_email_otp(email: str, full_name: str = "") -> None:
         "If you did not request this, you can ignore this email.</p>"
         "</div>"
     )
-    msg = EmailMultiAlternatives(
-        subject=subject,
-        body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[email],
-    )
-    msg.attach_alternative(html_body, "text/html")
-
     def _send_otp_email():
-        res = msg.send(fail_silently=False)
+        res = _send_email_message(
+            to_email=email,
+            subject=subject,
+            text_body=text_body,
+            html_body=html_body,
+        )
         logger.info(
             "OTP email dispatched (to=%s, subject=%r, result=%s).",
             _mask_email(email),
@@ -265,10 +355,8 @@ def send_student_id_email(email: str, student_code: str, full_name: str = "") ->
     if not email or not student_code:
         logger.error("Cannot send Account ID email: missing email or student_code.")
         return False
-    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
-        not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
-    ):
-        logger.error("Cannot send Account ID email to %s: SMTP credentials missing.", _mask_email(email))
+    if not _is_email_configured():
+        logger.error("Cannot send Account ID email to %s: email credentials missing.", _mask_email(email))
         return False
 
     display_name = full_name.strip() or "Student"
@@ -298,15 +386,13 @@ def send_student_id_email(email: str, student_code: str, full_name: str = "") ->
         "If you did not create this account, you can ignore this email.</p>"
         "</div>"
     )
-    msg = EmailMultiAlternatives(
+    _send_email_message(
+        to_email=email,
         subject=subject,
-        body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[email],
-        reply_to=[settings.EMAIL_HOST_USER] if settings.EMAIL_HOST_USER else None,
+        text_body=text_body,
+        html_body=html_body,
+        reply_to=settings.EMAIL_HOST_USER or None,
     )
-    msg.attach_alternative(html_body, "text/html")
-    msg.send(fail_silently=False)
     logger.info("Dispatched Permanent 4-Digit Account ID email to %s", _mask_email(email))
     return True
 
@@ -316,10 +402,8 @@ def send_account_approved_email(email: str, student_code: str = "", full_name: s
     if not email:
         logger.error("Cannot send account approval email: missing email.")
         return False
-    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
-        not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
-    ):
-        logger.error("Cannot send account approval email to %s: SMTP credentials missing.", _mask_email(email))
+    if not _is_email_configured():
+        logger.error("Cannot send account approval email to %s: email credentials missing.", _mask_email(email))
         return False
 
     display_name = full_name.strip() or "Student"
@@ -353,13 +437,11 @@ def send_account_approved_email(email: str, student_code: str = "", full_name: s
         "<p style='color:#64748b;font-size:12px;margin:0;'>Welcome to Prime IELTS College.</p>"
         "</div>"
     )
-    msg = EmailMultiAlternatives(
+    _send_email_message(
+        to_email=email,
         subject=subject,
-        body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[email],
+        text_body=text_body,
+        html_body=html_body,
     )
-    msg.attach_alternative(html_body, "text/html")
-    msg.send(fail_silently=False)
     logger.info("Dispatched account approval email to %s", _mask_email(email))
     return True
