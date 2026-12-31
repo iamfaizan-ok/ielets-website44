@@ -97,7 +97,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Database: DATABASE_URL (cloud/PgBouncer) -> PostgreSQL env vars -> SQLite fallback
-DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "60"))
+DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "300"))
 DATABASE_URL = (os.getenv("DATABASE_URL") or "").strip().strip('"').strip("'")
 DB_NAME = (os.getenv("DB_NAME") or "").strip().strip('"').strip("'")
 if DATABASE_URL and not _IS_BUILD_STATIC_CMD:
@@ -228,6 +228,7 @@ SIMPLE_JWT = {
 }
 
 # CORS & CSRF (strict production frontend whitelist)
+CORS_PREFLIGHT_MAX_AGE = 86400
 CORS_ALLOWED_ORIGINS = _split_env(
     "CORS_ALLOWED_ORIGINS",
     "https://ielets-website44.vercel.app",

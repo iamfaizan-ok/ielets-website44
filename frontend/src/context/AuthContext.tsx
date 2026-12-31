@@ -347,31 +347,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  return (
-    <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""}>
-      <AuthContext.Provider
-        value={{
-          user,
-          loading,
-          refreshUser,
-          login,
-          register,
-          verifyOtp,
-          resendOtp,
-          startGoogleAuth,
-          loginWithGoogleCredential,
-          completeGoogleAuth,
-          requestPasswordReset,
-          confirmPasswordReset,
-          logout,
-          authModal: user ? null : authModal,
-          openAuthModal,
-          closeAuthModal,
-        }}
-      >
-        {children}
-      </AuthContext.Provider>
-    </GoogleOAuthProvider>
+  const googleClientId = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim();
+  const providerTree = (
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        refreshUser,
+        login,
+        register,
+        verifyOtp,
+        resendOtp,
+        startGoogleAuth,
+        loginWithGoogleCredential,
+        completeGoogleAuth,
+        requestPasswordReset,
+        confirmPasswordReset,
+        logout,
+        authModal: user ? null : authModal,
+        openAuthModal,
+        closeAuthModal,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+
+  return googleClientId ? (
+    <GoogleOAuthProvider clientId={googleClientId}>{providerTree}</GoogleOAuthProvider>
+  ) : (
+    providerTree
   );
 }
 

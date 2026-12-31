@@ -143,11 +143,15 @@ def _resolve_google_redirect_uri(candidate: str | None) -> str:
     return settings.GOOGLE_OAUTH_REDIRECT_URI
 
 
-def _issue_single_session_tokens(user) -> RefreshToken:
+def _issue_single_session_tokens(user, *, also_update_last_login: bool = False) -> RefreshToken:
     """Rotates the user's single active session ID and embeds it into the JWT pair."""
     session_id = uuid.uuid4().hex
     user.active_session_id = session_id
-    user.save(update_fields=["active_session_id"])
+    fields = ["active_session_id"]
+    if also_update_last_login:
+        user.last_login = timezone.now()
+        fields.append("last_login")
+    user.save(update_fields=fields)
     refresh = RefreshToken.for_user(user)
     refresh["sid"] = session_id
     return refresh
@@ -156,9 +160,8 @@ def _issue_single_session_tokens(user) -> RefreshToken:
 def _finalize_google_login(user, request) -> Response:
     if not user.is_active:
         return Response({"detail": "Account is disabled."}, status=status.HTTP_403_FORBIDDEN)
-    update_last_login(None, user)
     log_user_activity(user, UserActivityLog.Action.GOOGLE_AUTH, request)
-    refresh = _issue_single_session_tokens(user)
+    refresh = _issue_single_session_tokens(user, also_update_last_login=True)
     user_data = UserProfileSerializer(user).data
     access_token = str(refresh.access_token)
     return Response(
@@ -487,9 +490,8 @@ class AuditedTokenObtainPairView(APIView):
             )
 
         user_data = UserProfileSerializer(user).data
-        update_last_login(None, user)
         log_user_activity(user, UserActivityLog.Action.LOGIN, request)
-        refresh = _issue_single_session_tokens(user)
+        refresh = _issue_single_session_tokens(user, also_update_last_login=True)
         access_token = str(refresh.access_token)
         return Response(
             {
