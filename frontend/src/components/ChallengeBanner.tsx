@@ -3,8 +3,8 @@ import { ArrowRight } from "lucide-react";
 
 export function ChallengeBanner() {
   return (
-    <section id="challenge" className="site-container py-8 sm:px-6 lg:px-10 xl:px-12">
-      <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border bg-surface px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center">
+    <section id="challenge" className="site-container py-5 sm:py-6">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-surface px-5 py-6 sm:px-8 sm:py-7 lg:flex-row lg:items-center">
         <div className="max-w-lg">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest">
             Daily Habit

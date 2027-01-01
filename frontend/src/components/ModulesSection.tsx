@@ -27,7 +27,7 @@ export function ModulesSection() {
   }
 
   return (
-    <section id="modules" className="site-container pt-8 pb-12 sm:pt-10 sm:pb-14">
+    <section id="modules" className="site-container pt-5 pb-7 sm:pt-6 sm:pb-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -47,7 +47,7 @@ export function ModulesSection() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-5">
         {SKILL_MODULES.map((mod) => {
           const Icon = MODULE_ICONS[mod.id] ?? BookOpen;
           return (

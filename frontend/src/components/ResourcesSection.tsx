@@ -4,7 +4,7 @@ import { COMPACT_RESOURCES } from "@/data/landing";
 
 export function ResourcesSection() {
   return (
-    <section id="resources" className="site-container py-14 sm:px-6 lg:px-10 xl:px-12">
+    <section id="resources" className="site-container py-7 sm:py-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -23,7 +23,7 @@ export function ResourcesSection() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      <div className="mt-5 grid gap-4 lg:grid-cols-12">
         {/* Featured Left Card */}
         <article className="lg:col-span-6 overflow-hidden rounded-3xl border border-border bg-surface flex flex-col">
           <div className="h-52 w-full bg-gradient-to-br from-forest via-emerald-900 to-amber-900/70 p-6 flex items-end">
@@ -52,7 +52,7 @@ export function ResourcesSection() {
         </article>
 
         {/* Right Stacked Resource List */}
-        <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-6 flex flex-col justify-between gap-3">
           {COMPACT_RESOURCES.map((res) => (
             <Link
               key={res.title}

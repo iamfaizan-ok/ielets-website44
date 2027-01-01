@@ -2,8 +2,8 @@ import { MessageSquareQuote } from "lucide-react";
 
 export function TestimonialsSection() {
   return (
-    <section className="site-container py-12 sm:px-6 lg:px-10 xl:px-12">
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="site-container py-6 sm:py-7">
+      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             Student Outcomes

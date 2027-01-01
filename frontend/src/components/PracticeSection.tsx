@@ -5,7 +5,7 @@ const WAVE_HEIGHTS = [16, 28, 20, 36, 24, 40, 18, 32, 22, 34, 14, 26];
 
 export function PracticeSection() {
   return (
-    <section id="practice" className="site-container py-14 sm:px-6 lg:px-10 xl:px-12">
+    <section id="practice" className="site-container py-7 sm:py-8">
       <div className="max-w-xl">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest">
           Your Daily Practice
@@ -19,7 +19,7 @@ export function PracticeSection() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12 xl:gap-8">
+      <div className="mt-5 grid gap-4 lg:grid-cols-12 xl:gap-5">
         {/* Left Soft Rose Card — Speaking */}
         <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-rose-200/80 bg-rose-50/70 p-7 text-ink sm:p-8 xl:p-10">
           <div>

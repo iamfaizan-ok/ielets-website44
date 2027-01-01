@@ -19,11 +19,11 @@ const FAQS = [
 
 export function FaqSection() {
   return (
-    <section id="faq" className="site-container py-12 sm:px-6 lg:px-10 xl:px-12">
+    <section id="faq" className="site-container py-6 sm:py-8">
       <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
         Frequently Asked Questions
       </h2>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-3.5 md:grid-cols-2">
         {FAQS.map((item) => (
           <div key={item.q} className="rounded-2xl border border-border bg-surface p-5">
             <h3 className="text-base font-semibold text-ink">{item.q}</h3>

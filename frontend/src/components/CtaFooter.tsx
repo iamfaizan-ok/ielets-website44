@@ -29,8 +29,8 @@ export function CtaFooter() {
 
   return (
     <>
-      <section id="get-started" className="site-container pb-14">
-        <div className="rounded-3xl bg-forest/85 px-6 py-9 text-white sm:px-10 sm:py-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section id="get-started" className="site-container pb-8">
+        <div className="rounded-3xl bg-forest/85 px-5 py-7 text-white sm:px-8 sm:py-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
               Get Started
