@@ -2,8 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, FileText, X } from "lucide-react";
+import { CheckCircle2, Clock, FileText, X } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/apiClient";
+
+const SHIFT_TIMINGS: Record<"Morning" | "Evening", string> = {
+  Morning: "9:00 AM - 11:00 AM",
+  Evening: "4:00 PM - 7:00 PM",
+};
 
 export interface CompletedAdmissionPayload {
   admission_token: string;
@@ -43,7 +48,7 @@ export function AdmissionFormModal({
   // 2. Course & Shift Details
   const [course, setCourse] = useState<"IELTS" | "PTE" | "ENGLISH LANGUAGE">("IELTS");
   const [preferredShift, setPreferredShift] = useState<"Morning" | "Evening">("Morning");
-  const [preferredTiming, setPreferredTiming] = useState("9:00 AM - 11:00 AM");
+  const preferredTiming = SHIFT_TIMINGS[preferredShift];
   const [admissionDate, setAdmissionDate] = useState(today);
   const [studyDestination, setStudyDestination] = useState("");
   const [purpose, setPurpose] = useState<"Study" | "Work" | "Immigration">("Study");
@@ -247,13 +252,12 @@ export function AdmissionFormModal({
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>Occupation *</label>
+                <label className={LABEL_CLS}>Occupation</label>
                 <input
                   type="text"
-                  required
                   value={occupation}
                   onChange={(e) => setOccupation(e.target.value)}
-                  placeholder="Student / Job title"
+                  placeholder="Student / Job title (optional)"
                   className={INPUT_CLS}
                 />
               </div>
@@ -276,32 +280,19 @@ export function AdmissionFormModal({
             <legend className="px-1.5 text-xs font-bold uppercase tracking-wider text-forest">
               2. Course &amp; Shift Details
             </legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className={LABEL_CLS}>Course *</label>
-                <select
-                  value={course}
-                  onChange={(e) =>
-                    setCourse(e.target.value as "IELTS" | "PTE" | "ENGLISH LANGUAGE")
-                  }
-                  className={INPUT_CLS}
-                >
-                  <option value="IELTS">IELTS</option>
-                  <option value="PTE">PTE</option>
-                  <option value="ENGLISH LANGUAGE">ENGLISH LANGUAGE</option>
-                </select>
-              </div>
-              <div>
-                <label className={LABEL_CLS}>Preferred Class Timing *</label>
-                <input
-                  type="text"
-                  required
-                  value={preferredTiming}
-                  onChange={(e) => setPreferredTiming(e.target.value)}
-                  placeholder="e.g. 9:00 AM - 11:00 AM"
-                  className={INPUT_CLS}
-                />
-              </div>
+            <div>
+              <label className={LABEL_CLS}>Course *</label>
+              <select
+                value={course}
+                onChange={(e) =>
+                  setCourse(e.target.value as "IELTS" | "PTE" | "ENGLISH LANGUAGE")
+                }
+                className={INPUT_CLS}
+              >
+                <option value="IELTS">IELTS</option>
+                <option value="PTE">PTE</option>
+                <option value="ENGLISH LANGUAGE">ENGLISH LANGUAGE</option>
+              </select>
             </div>
 
             <div>
@@ -325,6 +316,13 @@ export function AdmissionFormModal({
                     </button>
                   );
                 })}
+                <span
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
+                >
+                  <Clock className="h-3.5 w-3.5 text-forest" />
+                  Timing: {preferredTiming}
+                </span>
               </div>
             </div>
 
@@ -340,10 +338,9 @@ export function AdmissionFormModal({
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>Study Destination *</label>
+                <label className={LABEL_CLS}>Study Destination</label>
                 <input
                   type="text"
-                  required
                   value={studyDestination}
                   onChange={(e) => setStudyDestination(e.target.value)}
                   placeholder="UK / Canada / Australia"
@@ -351,7 +348,7 @@ export function AdmissionFormModal({
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>Purpose *</label>
+                <label className={LABEL_CLS}>Purpose</label>
                 <select
                   value={purpose}
                   onChange={(e) =>
@@ -406,10 +403,9 @@ export function AdmissionFormModal({
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>Occupation *</label>
+                <label className={LABEL_CLS}>Occupation</label>
                 <input
                   type="text"
-                  required
                   value={parentOccupation}
                   onChange={(e) => setParentOccupation(e.target.value)}
                   className={INPUT_CLS}
@@ -435,10 +431,9 @@ export function AdmissionFormModal({
             </legend>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className={LABEL_CLS}>Last Qualification *</label>
+                <label className={LABEL_CLS}>Last Qualification</label>
                 <input
                   type="text"
-                  required
                   value={lastQualification}
                   onChange={(e) => setLastQualification(e.target.value)}
                   placeholder="FSC / BS / BA"
@@ -446,20 +441,18 @@ export function AdmissionFormModal({
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>School / College *</label>
+                <label className={LABEL_CLS}>School / College</label>
                 <input
                   type="text"
-                  required
                   value={schoolCollege}
                   onChange={(e) => setSchoolCollege(e.target.value)}
                   className={INPUT_CLS}
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>Currently Studying / Working *</label>
+                <label className={LABEL_CLS}>Currently Studying / Working</label>
                 <input
                   type="text"
-                  required
                   value={currentlyStudyingWorking}
                   onChange={(e) => setCurrentlyStudyingWorking(e.target.value)}
                   className={INPUT_CLS}
@@ -469,7 +462,7 @@ export function AdmissionFormModal({
 
             <div className="grid gap-3 sm:grid-cols-3 items-end">
               <div>
-                <label className={LABEL_CLS}>IELTS / PTE taken before? *</label>
+                <label className={LABEL_CLS}>IELTS / PTE taken before?</label>
                 <select
                   value={takenBefore}
                   onChange={(e) => setTakenBefore(e.target.value as "Yes" | "No")}
@@ -482,7 +475,7 @@ export function AdmissionFormModal({
               {takenBefore === "Yes" && (
                 <>
                   <div>
-                    <label className={LABEL_CLS}>Test Taken *</label>
+                    <label className={LABEL_CLS}>Test Taken</label>
                     <select
                       value={previousTestType}
                       onChange={(e) => setPreviousTestType(e.target.value as "IELTS" | "PTE")}
@@ -493,10 +486,9 @@ export function AdmissionFormModal({
                     </select>
                   </div>
                   <div>
-                    <label className={LABEL_CLS}>Previous Score *</label>
+                    <label className={LABEL_CLS}>Previous Score</label>
                     <input
                       type="text"
-                      required
                       value={previousScore}
                       onChange={(e) => setPreviousScore(e.target.value)}
                       placeholder="e.g. 6.0"

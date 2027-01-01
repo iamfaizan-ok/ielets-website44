@@ -190,7 +190,7 @@ class ShiftAvailabilityView(APIView):
         allowed = {c[0] for c in AdmissionForm.Shift.choices}
         if raw_shift not in allowed:
             return Response(
-                {"valid": False, "detail": "Shift must be Morning, Afternoon, or Evening."},
+                {"valid": False, "detail": "Shift must be Morning or Evening."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(

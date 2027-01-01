@@ -133,7 +133,6 @@ class AdmissionForm(models.Model):
 
     class Shift(models.TextChoices):
         MORNING = "Morning", "Morning"
-        AFTERNOON = "Afternoon", "Afternoon"
         EVENING = "Evening", "Evening"
 
     class Purpose(models.TextChoices):
@@ -159,7 +158,7 @@ class AdmissionForm(models.Model):
     cnic_or_passport = models.CharField(max_length=60)
     mobile_whatsapp = models.CharField(max_length=32)
     email = models.EmailField(db_index=True)
-    occupation = models.CharField(max_length=120)
+    occupation = models.CharField(max_length=120, blank=True, default="")
     current_address = models.TextField()
 
     # 2. Course & Shift Details
@@ -167,21 +166,21 @@ class AdmissionForm(models.Model):
     preferred_shift = models.CharField(max_length=16, choices=Shift.choices, db_index=True)
     preferred_class_timing = models.CharField(max_length=80)
     admission_date = models.DateField()
-    study_destination = models.CharField(max_length=120)
-    purpose = models.CharField(max_length=24, choices=Purpose.choices)
+    study_destination = models.CharField(max_length=120, blank=True, default="")
+    purpose = models.CharField(max_length=24, choices=Purpose.choices, blank=True, default=Purpose.STUDY)
     target_band = models.CharField(max_length=16, blank=True, default="")
 
     # 3. Parent Details
     parent_name = models.CharField(max_length=150)
     parent_relationship = models.CharField(max_length=60)
     parent_contact = models.CharField(max_length=32)
-    parent_occupation = models.CharField(max_length=120)
+    parent_occupation = models.CharField(max_length=120, blank=True, default="")
     parent_address = models.TextField(blank=True, default="")
 
     # 4. Educational Background
-    last_qualification = models.CharField(max_length=150)
-    school_college = models.CharField(max_length=180)
-    currently_studying_working = models.CharField(max_length=150)
+    last_qualification = models.CharField(max_length=150, blank=True, default="")
+    school_college = models.CharField(max_length=180, blank=True, default="")
+    currently_studying_working = models.CharField(max_length=150, blank=True, default="")
     ielts_pte_taken_before = models.BooleanField(default=False)
     previous_test_type = models.CharField(max_length=16, blank=True, default="")
     previous_score = models.CharField(max_length=32, blank=True, default="")
@@ -201,21 +200,14 @@ class AdmissionForm(models.Model):
         "cnic_or_passport",
         "mobile_whatsapp",
         "email",
-        "occupation",
         "current_address",
         "course",
         "preferred_shift",
         "preferred_class_timing",
         "admission_date",
-        "study_destination",
-        "purpose",
         "parent_name",
         "parent_relationship",
         "parent_contact",
-        "parent_occupation",
-        "last_qualification",
-        "school_college",
-        "currently_studying_working",
         "student_signature",
         "declaration_date",
     )
