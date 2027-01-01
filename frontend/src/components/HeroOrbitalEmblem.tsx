@@ -1,0 +1,275 @@
+"use client";
+
+const RING_SEGMENTS = Array.from({ length: 8 }, (_, idx) => {
+  const startDeg = -90 + idx * 45;
+  const endDeg = startDeg + 45;
+  const midDeg = startDeg + 22.5;
+  return {
+    idx,
+    isNavy: idx % 2 === 0,
+    startDeg,
+    endDeg,
+    midDeg,
+  };
+});
+
+function polarToCartesian(cx: number, cy: number, r: number, deg: number) {
+  const rad = (deg * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg: number) {
+  const start = polarToCartesian(cx, cy, r, startDeg);
+  const end = polarToCartesian(cx, cy, r, endDeg);
+  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+}
+
+export function HeroOrbitalEmblem() {
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[440px] lg:max-w-[540px] xl:max-w-[600px] select-none">
+      <svg
+        viewBox="0 0 600 600"
+        fill="none"
+        className="h-full w-full overflow-visible"
+        role="img"
+        aria-label="Prime IELTS College orbital exam emblem covering IELTS, TOEFL, PTE, Oxford ELLT, LanguageCert, Cambridge English, and Duolingo English Test"
+      >
+        <defs>
+          <radialGradient id="orbitNodeGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#EF4444" stopOpacity="0.55" />
+            <stop offset="60%" stopColor="#EF4444" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="ringBeadGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFBEB" stopOpacity="1" />
+            <stop offset="50%" stopColor="#FDE68A" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#D4AF37" stopOpacity="0" />
+          </radialGradient>
+          <filter id="bezelShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#0F172A" floodOpacity="0.1" />
+          </filter>
+        </defs>
+
+        {/* Animated Outer Orbital Layer */}
+        <g className="hero-orbit-spin">
+          {/* Dashed & solid orbital arcs */}
+          <path
+            d={describeArc(300, 300, 250, -112, -52)}
+            stroke="#991623"
+            strokeWidth="1.6"
+            strokeDasharray="4 5"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <path
+            d={describeArc(300, 300, 250, -18, 22)}
+            stroke="#0E2B5C"
+            strokeWidth="1.6"
+            strokeDasharray="4 5"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <path
+            d={describeArc(300, 300, 250, 30, 62)}
+            stroke="#0E2B5C"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <path
+            d={describeArc(300, 300, 250, 74, 140)}
+            stroke="#991623"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <path
+            d={describeArc(300, 300, 250, 154, 198)}
+            stroke="#0E2B5C"
+            strokeWidth="1.6"
+            strokeDasharray="4 5"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <path
+            d={describeArc(300, 300, 264, -196, -158)}
+            stroke="#991623"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+
+          {/* Glowing orbital nodes */}
+          {[
+            { deg: -64, r: 250, halo: 16 },
+            { deg: 102, r: 250, halo: 18 },
+            { deg: -166, r: 264, halo: 17 },
+          ].map((node, i) => {
+            const pt = polarToCartesian(300, 300, node.r, node.deg);
+            return (
+              <g key={i}>
+                <circle cx={pt.x} cy={pt.y} r={node.halo} fill="url(#orbitNodeGlow)" />
+                <circle cx={pt.x} cy={pt.y} r="5.5" fill="#F87171" />
+                <circle cx={pt.x} cy={pt.y} r="2.5" fill="#FFFFFF" />
+              </g>
+            );
+          })}
+
+          {/* Accent small solid dots */}
+          {[
+            { deg: -112, r: 250, color: "#991623" },
+            { deg: 22, r: 250, color: "#991623" },
+            { deg: 62, r: 250, color: "#991623" },
+            { deg: 140, r: 250, color: "#0E2B5C" },
+          ].map((dot, i) => {
+            const pt = polarToCartesian(300, 300, dot.r, dot.deg);
+            return <circle key={i} cx={pt.x} cy={pt.y} r="3.5" fill={dot.color} />;
+          })}
+
+          {/* 6 Orbiting upright icons */}
+          {/* 1. Graduation Cap (top-left) */}
+          <g transform="translate(115, 118)">
+            <g className="hero-orbit-counter">
+              <path d="M-18 -2 L0 -11 L18 -2 L0 7 Z" stroke="#991623" strokeWidth="1.8" fill="#FFFFFF" strokeLinejoin="round" />
+              <path d="M-11 2 V10 C-11 13 11 13 11 10 V2" stroke="#0E2B5C" strokeWidth="1.7" fill="none" />
+              <path d="M15 -1 V10" stroke="#991623" strokeWidth="1.7" strokeLinecap="round" />
+              <circle cx="15" cy="11.5" r="2" fill="#991623" />
+            </g>
+          </g>
+
+          {/* 2. Globe (top-right) */}
+          <g transform="translate(486, 118)">
+            <g className="hero-orbit-counter">
+              <circle cx="0" cy="0" r="15" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
+              <ellipse cx="0" cy="0" rx="7.5" ry="15" stroke="#991623" strokeWidth="1.5" fill="none" />
+              <line x1="-15" y1="0" x2="15" y2="0" stroke="#0E2B5C" strokeWidth="1.5" />
+              <path d="M-12.5 -7.5 H12.5 M-12.5 7.5 H12.5" stroke="#991623" strokeWidth="1.3" />
+            </g>
+          </g>
+
+          {/* 3. Open Book (right) */}
+          <g transform="translate(556, 300)">
+            <g className="hero-orbit-counter">
+              <path d="M0 -8 C-7 -12 -15 -11 -18 -8 V10 C-13 7 -6 8 0 12 C6 8 13 7 18 10 V-8 C15 -11 7 -12 0 -8 Z" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" strokeLinejoin="round" />
+              <line x1="0" y1="-8" x2="0" y2="12" stroke="#991623" strokeWidth="1.7" />
+              <path d="M-13 -3 H-5 M-13 2 H-5 M5 -3 H13 M5 2 H13" stroke="#991623" strokeWidth="1.3" strokeLinecap="round" />
+            </g>
+          </g>
+
+          {/* 4. Speech Bubbles (bottom-right) */}
+          <g transform="translate(486, 482)">
+            <g className="hero-orbit-counter">
+              <path d="M-16 -10 H4 C7 -10 9 -8 9 -5 V4 C9 7 7 9 4 9 H-6 L-13 14 V9 H-16 C-18 9 -20 7 -20 4 V-5 C-20 -8 -18 -10 -16 -10 Z" stroke="#0E2B5C" strokeWidth="1.7" fill="#FFFFFF" strokeLinejoin="round" />
+              <path d="M-3 -3 H14 C17 -3 19 -1 19 2 V9 C19 12 17 14 14 14 H11 V18 L5 14 H-3 C-6 14 -8 12 -8 9 V2 C-8 -1 -6 -3 -3 -3 Z" stroke="#991623" strokeWidth="1.7" fill="#FFFFFF" strokeLinejoin="round" />
+              <line x1="-13" y1="-2" x2="2" y2="-2" stroke="#991623" strokeWidth="1.4" strokeLinecap="round" />
+              <line x1="-13" y1="3" x2="-3" y2="3" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+            </g>
+          </g>
+
+          {/* 5. Certificate Scroll (bottom-left) */}
+          <g transform="translate(115, 482)">
+            <g className="hero-orbit-counter">
+              <rect x="-13" y="-15" width="24" height="28" rx="3" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
+              <line x1="-8" y1="-8" x2="6" y2="-8" stroke="#991623" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="-8" y1="-2" x2="6" y2="-2" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+              <line x1="-8" y1="4" x2="0" y2="4" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+              <circle cx="8" cy="9" r="4.5" fill="#991623" stroke="#FFFFFF" strokeWidth="1.2" />
+              <path d="M6 13 V19 L8 17 L10 19 V13" stroke="#991623" strokeWidth="1.4" fill="none" />
+            </g>
+          </g>
+
+          {/* 6. Rolled Diploma (left) */}
+          <g transform="translate(46, 300)">
+            <g className="hero-orbit-counter">
+              <g transform="rotate(-32)">
+                <rect x="-18" y="-6" width="36" height="12" rx="6" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
+                <rect x="-4" y="-6.5" width="8" height="13" rx="1.5" fill="#991623" />
+                <path d="M-2 6 L-6 14 L0 11 L6 14 L2 6" stroke="#991623" strokeWidth="1.5" fill="none" strokeLinejoin="round" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        {/* Static Center Emblem */}
+        <g>
+          {/* Outer white ring bezel */}
+          <circle cx="300" cy="300" r="204" fill="#FFFFFF" filter="url(#bezelShadow)" />
+          <circle cx="300" cy="300" r="196" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+
+          {/* 8 Alternating Crimson & Navy Segments */}
+          {RING_SEGMENTS.map((seg) => (
+            <path
+              key={seg.idx}
+              d={describeArc(300, 300, 181, seg.startDeg + 1.2, seg.endDeg - 1.2)}
+              stroke={seg.isNavy ? "#0E2B5C" : "#B91C2C"}
+              strokeWidth="17"
+              strokeLinecap="butt"
+            />
+          ))}
+
+          {/* Gold dividers & midpoint glow beads */}
+          {RING_SEGMENTS.map((seg) => {
+            const innerDiv = polarToCartesian(300, 300, 171, seg.startDeg);
+            const outerDiv = polarToCartesian(300, 300, 191, seg.startDeg);
+            const bead = polarToCartesian(300, 300, 181, seg.midDeg);
+            return (
+              <g key={`div-${seg.idx}`}>
+                <line
+                  x1={innerDiv.x}
+                  y1={innerDiv.y}
+                  x2={outerDiv.x}
+                  y2={outerDiv.y}
+                  stroke="#EAB308"
+                  strokeWidth="4.5"
+                />
+                <circle cx={bead.x} cy={bead.y} r="7" fill="url(#ringBeadGlow)" />
+                <circle cx={bead.x} cy={bead.y} r="2.2" fill="#FEF9C3" />
+              </g>
+            );
+          })}
+
+          {/* Inner crisp white dial */}
+          <circle cx="300" cy="300" r="171" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+
+          {/* Official Shield Logo */}
+          <image
+            href="/logo.png?v=2"
+            x="230"
+            y="222"
+            width="140"
+            height="140"
+            preserveAspectRatio="xMidYMid meet"
+          />
+
+          {/* Static Exam Labels */}
+          <text x="300" y="172" textAnchor="middle" fill="#0F172A" fontSize="19" fontWeight="700" fontFamily="var(--font-sans)">
+            TOEFL
+          </text>
+          <text x="398" y="216" textAnchor="middle" fill="#0F172A" fontSize="18" fontWeight="700" fontFamily="var(--font-sans)">
+            PTE
+          </text>
+          <text x="418" y="302" textAnchor="middle" fill="#0F172A" fontSize="13.5" fontWeight="700" fontFamily="var(--font-sans)">
+            Oxford ELLT
+          </text>
+          <text x="378" y="378" textAnchor="middle" fill="#0F172A" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)">
+            LanguageCert
+          </text>
+          <text x="300" y="420" textAnchor="middle" fill="#0F172A" fontSize="13.5" fontWeight="700" fontFamily="var(--font-sans)">
+            <tspan x="300" dy="0">Cambridge</tspan>
+            <tspan x="300" dy="16">English</tspan>
+          </text>
+          <text x="218" y="372" textAnchor="middle" fill="#0F172A" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)">
+            <tspan x="218" dy="0">Duolingo</tspan>
+            <tspan x="218" dy="15">English Test</tspan>
+          </text>
+          <text x="200" y="216" textAnchor="middle" fill="#0F172A" fontSize="18.5" fontWeight="700" fontFamily="var(--font-sans)">
+            IELTS
+          </text>
+        </g>
+      </svg>
+    </div>
+  );
+}

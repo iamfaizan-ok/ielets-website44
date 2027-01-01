@@ -66,6 +66,42 @@ textarea:focus-visible {
   }
 }
 
+@keyframes hero-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-orbit-counter {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.hero-orbit-spin {
+  transform-origin: 300px 300px;
+  animation: hero-orbit-spin 28s linear infinite;
+}
+
+.hero-orbit-counter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-orbit-counter 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit-spin,
+  .hero-orbit-counter {
+    animation: none;
+  }
+}
+
 @keyframes otp-shake {
   0%,
   100% {

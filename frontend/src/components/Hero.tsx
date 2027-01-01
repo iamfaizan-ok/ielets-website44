@@ -1,59 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HERO_FEATURES } from "@/data/landing";
+import { HeroOrbitalEmblem } from "./HeroOrbitalEmblem";
 
 const FEATURE_ICONS = [Award, BookOpen, Clock];
-const HERO_VIDEO_URL =
-  (process.env.NEXT_PUBLIC_HERO_VIDEO_URL || "").trim() ||
-  "/hero-animation.mp4";
-const HERO_POSTER_URL =
-  (process.env.NEXT_PUBLIC_HERO_POSTER_URL || "").trim() ||
-  "/student-collage-hero.jpg";
-
-function HeroMedia() {
-  const [hydrated, setHydrated] = useState(false);
-  const [preferStatic, setPreferStatic] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const update = () => {
-      setPreferStatic(mq.matches || Boolean(nav.connection?.saveData));
-    };
-    update();
-    mq.addEventListener?.("change", update);
-    return () => mq.removeEventListener?.("change", update);
-  }, []);
-
-  return (
-    <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[360px] aspect-square overflow-hidden">
-      {preferStatic ? (
-        <img
-          src={HERO_POSTER_URL}
-          alt="Prime IELTS College animated study preview"
-          className="h-full w-full object-contain mix-blend-multiply"
-        />
-      ) : (
-        <video
-          className="h-full w-full object-contain mix-blend-multiply"
-          src={HERO_VIDEO_URL}
-          poster={HERO_POSTER_URL}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload={hydrated ? "auto" : "metadata"}
-          aria-label="Prime IELTS College animated showcase"
-        />
-      )}
-    </div>
-  );
-}
 
 export function Hero() {
   const { user, openAuthModal } = useAuth();
@@ -139,7 +92,7 @@ export function Hero() {
         </div>
 
         <div className="lg:col-span-6">
-          <HeroMedia />
+          <HeroOrbitalEmblem />
         </div>
       </div>
 
