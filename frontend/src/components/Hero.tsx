@@ -9,7 +9,7 @@ import { HERO_FEATURES } from "@/data/landing";
 const FEATURE_ICONS = [Award, BookOpen, Clock];
 const HERO_VIDEO_URL =
   (process.env.NEXT_PUBLIC_HERO_VIDEO_URL || "").trim() ||
-  "/media/hero-animation.mp4";
+  "/hero-animation.mp4";
 const HERO_POSTER_URL =
   (process.env.NEXT_PUBLIC_HERO_POSTER_URL || "").trim() ||
   "/student-collage-hero.jpg";
