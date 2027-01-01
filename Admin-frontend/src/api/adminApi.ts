@@ -5,6 +5,12 @@ const ENV_ADMIN_API_BASE = (
 )?.replace(/\/+$/, "");
 
 function resolveAdminApiBase(): string {
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname.endsWith(".vercel.app")
+  ) {
+    return "/api/admin-bac";
+  }
   if (ENV_ADMIN_API_BASE) return ENV_ADMIN_API_BASE;
   if (import.meta.env.DEV) {
     return "/api/admin-bac";
@@ -90,7 +96,7 @@ async function apiRequest<T>(
       ...options,
       credentials: options.credentials ?? "include",
       cache: options.cache ?? "no-store",
-      signal: options.signal ?? AbortSignal.timeout(30_000),
+      signal: options.signal ?? AbortSignal.timeout(65_000),
       headers,
     });
   } catch {
