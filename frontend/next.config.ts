@@ -7,23 +7,6 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   cacheComponents: true,
   partialPrefetching: true,
-  async rewrites() {
-    const apiTarget = (
-      process.env.NEXT_PUBLIC_API_BASE_URL || "https://ielets-website44.onrender.com/api"
-    )
-      .trim()
-      .replace(/\/+$/, "");
-    const destinationBase =
-      apiTarget.startsWith("https://")
-        ? apiTarget
-        : "https://ielets-website44.onrender.com/api";
-    return [
-      {
-        source: "/backend-api/:path*",
-        destination: `${destinationBase}/:path*`,
-      },
-    ];
-  },
   async headers() {
     return [
       {
