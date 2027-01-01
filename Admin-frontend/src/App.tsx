@@ -1,13 +1,27 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminLoginPage } from "./components/AdminLoginPage";
 import { AdminProvider, useAdmin } from "./context/AdminContext";
-import { AlumniPage } from "./pages/AlumniPage";
-import { AttendancePage } from "./pages/AttendancePage";
 import { DashboardPage } from "./pages/DashboardPage";
-import { FinancePage } from "./pages/FinancePage";
-import { StudentVerificationPage } from "./pages/StudentVerificationPage";
-import { StudentsPage } from "./pages/StudentsPage";
+
+const AlumniPage = lazy(() =>
+  import("./pages/AlumniPage").then((m) => ({ default: m.AlumniPage })),
+);
+const AttendancePage = lazy(() =>
+  import("./pages/AttendancePage").then((m) => ({ default: m.AttendancePage })),
+);
+const FinancePage = lazy(() =>
+  import("./pages/FinancePage").then((m) => ({ default: m.FinancePage })),
+);
+const StudentVerificationPage = lazy(() =>
+  import("./pages/StudentVerificationPage").then((m) => ({
+    default: m.StudentVerificationPage,
+  })),
+);
+const StudentsPage = lazy(() =>
+  import("./pages/StudentsPage").then((m) => ({ default: m.StudentsPage })),
+);
 
 function AdminShell() {
   const { user, authChecked } = useAdmin();
@@ -26,15 +40,23 @@ function AdminShell() {
 
   return (
     <AdminLayout>
-      <Routes>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/verification" element={<StudentVerificationPage />} />
-        <Route path="/students" element={<StudentsPage />} />
-        <Route path="/attendance" element={<AttendancePage />} />
-        <Route path="/finance" element={<FinancePage />} />
-        <Route path="/alumni" element={<AlumniPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense
+        fallback={
+          <div className="py-8 text-center text-sm font-medium text-slate-500">
+            Loading workspace...
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/verification" element={<StudentVerificationPage />} />
+          <Route path="/students" element={<StudentsPage />} />
+          <Route path="/attendance" element={<AttendancePage />} />
+          <Route path="/finance" element={<FinancePage />} />
+          <Route path="/alumni" element={<AlumniPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </AdminLayout>
   );
 }

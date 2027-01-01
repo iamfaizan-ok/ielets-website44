@@ -48,9 +48,6 @@ export function HeroOrbitalEmblem() {
             <stop offset="50%" stopColor="#FDE68A" stopOpacity="0.8" />
             <stop offset="100%" stopColor="#D4AF37" stopOpacity="0" />
           </radialGradient>
-          <filter id="bezelShadow" x="-15%" y="-15%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#0F172A" floodOpacity="0.1" />
-          </filter>
         </defs>
 
         {/* Animated Outer Orbital Layer */}
@@ -196,7 +193,8 @@ export function HeroOrbitalEmblem() {
         {/* Static Center Emblem */}
         <g>
           {/* Outer white ring bezel */}
-          <circle cx="300" cy="300" r="204" fill="#FFFFFF" filter="url(#bezelShadow)" />
+          <circle cx="300" cy="300" r="207" fill="none" stroke="rgba(15,23,42,0.06)" strokeWidth="6" />
+          <circle cx="300" cy="300" r="204" fill="#FFFFFF" />
           <circle cx="300" cy="300" r="196" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
 
           {/* 8 Alternating Crimson & Navy Segments */}

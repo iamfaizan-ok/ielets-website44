@@ -74,7 +74,9 @@ const AdminContext = createContext<AdminContextValue | null>(null);
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(() => getStoredAdminUser());
-  const [authChecked, setAuthChecked] = useState(false);
+  const [authChecked, setAuthChecked] = useState(() =>
+    Boolean(getStoredAccessToken() && getStoredAdminUser()),
+  );
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [students, setStudents] = useState<AdminStudent[]>([]);
