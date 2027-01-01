@@ -54,6 +54,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     };
   }, [profileMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setMobileOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
   const activeIndex = SIDEBAR_ITEMS.findIndex(({ to, end }) =>
     end ? pathname === to : pathname.startsWith(to),
   );
@@ -119,6 +128,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             {mobileOpen && (
               <button
                 type="button"
+                aria-label="Close navigation"
                 onClick={() => setMobileOpen(false)}
                 className="rounded-xl p-1.5 text-white/75 hover:bg-white/10 lg:hidden"
               >
@@ -224,6 +234,42 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 </NavLink>
               ))}
             </nav>
+
+            {/* Mobile-only AD Account / Profile Control below Student Alumni */}
+            <div className="mt-4 mr-3.5 border-t border-white/15 pt-3.5 lg:hidden">
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-3 text-white">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#991623] shadow-xs">
+                    AD
+                  </span>
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <p className="truncate text-xs font-bold text-white">
+                      {user?.full_name || "Administrator"}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-rose-100/85">
+                      {user?.email || "Administrator"}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/15 pt-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-100">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Admin Staff
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      void logout();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-white/25"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" />
+                    Logout
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -255,14 +301,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-slate-300/60 bg-[#f5f6f8]/90 backdrop-blur-md">
           <div className="admin-container flex h-[68px] items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open sidebar"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="h-6 w-1 shrink-0 rounded-full bg-[#c41e2e]" />
                 <div className="min-w-0 leading-tight">
@@ -286,7 +324,17 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 <Bell className="h-5 w-5" />
               </NavLink>
 
-              <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+
+              <div className="relative hidden lg:block" ref={profileMenuRef}>
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((prev) => !prev)}
