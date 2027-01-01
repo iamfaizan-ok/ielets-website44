@@ -1,60 +1,56 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HERO_FEATURES } from "@/data/landing";
 
 const FEATURE_ICONS = [Award, BookOpen, Clock];
+const HERO_VIDEO_URL =
+  (process.env.NEXT_PUBLIC_HERO_VIDEO_URL || "").trim() ||
+  "/media/hero-animation.mp4";
+const HERO_POSTER_URL =
+  (process.env.NEXT_PUBLIC_HERO_POSTER_URL || "").trim() ||
+  "/student-collage-hero.jpg";
 
-function HeroIllustration() {
+function HeroMedia() {
+  const [hydrated, setHydrated] = useState(false);
+  const [preferStatic, setPreferStatic] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const update = () => {
+      setPreferStatic(mq.matches || Boolean(nav.connection?.saveData));
+    };
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+
   return (
-    <div className="relative mx-auto w-full max-w-md">
-      <svg
-        viewBox="0 0 420 340"
-        fill="none"
-        className="w-full h-auto"
-        aria-label="Student practicing IELTS at a study desk"
-      >
-        {/* Warm arch backdrop */}
-        <path
-          d="M70 300V165C70 87.68 132.68 25 210 25C287.32 25 350 87.68 350 165V300H70Z"
-          fill="#F9ECEE"
+    <div className="relative mx-auto w-full max-w-lg aspect-[4/3] overflow-hidden rounded-3xl border border-rose-200/70 bg-[#F9ECEE] shadow-sm">
+      {preferStatic ? (
+        <img
+          src={HERO_POSTER_URL}
+          alt="Prime IELTS College animated study preview"
+          className="h-full w-full object-cover"
         />
-        <circle cx="318" cy="78" r="24" fill="#C41E2E" fillOpacity="0.14" />
-
-        {/* Potted plant */}
-        <path d="M84 260H116L111 298H89L84 260Z" fill="#0E2B5C" />
-        <path
-          d="M100 260C100 240 84 226 76 222C86 220 98 228 100 242C102 225 114 214 126 214C118 225 108 242 100 260Z"
-          fill="#C41E2E"
+      ) : (
+        <video
+          className="h-full w-full object-cover"
+          src={HERO_VIDEO_URL}
+          poster={HERO_POSTER_URL}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload={hydrated ? "auto" : "metadata"}
+          aria-label="Prime IELTS College animated showcase"
         />
-
-        {/* Student */}
-        <circle cx="215" cy="112" r="26" fill="#F3B892" />
-        <path
-          d="M190 108C190 92 202 82 216 82C232 82 242 93 241 110C234 102 223 99 212 100C202 101 194 104 190 108Z"
-          fill="#0F172A"
-        />
-        <path
-          d="M168 232C168 176 188 150 215 150C242 150 262 176 262 232H168Z"
-          fill="#C41E2E"
-        />
-
-        {/* Desk */}
-        <rect x="64" y="232" width="292" height="14" rx="7" fill="#991623" />
-        <rect x="92" y="246" width="12" height="54" rx="4" fill="#7A111B" />
-        <rect x="316" y="246" width="12" height="54" rx="4" fill="#7A111B" />
-
-        {/* Laptop */}
-        <path d="M168 232L180 176H252L242 232H168Z" fill="#FFFFFF" stroke="#C41E2E" strokeWidth="3" />
-        <rect x="155" y="226" width="96" height="6" rx="3" fill="#0F172A" />
-        <circle cx="210" cy="204" r="6" fill="#0E2B5C" />
-
-        {/* Books stack */}
-        <rect x="272" y="218" width="54" height="14" rx="3" fill="#C41E2E" />
-        <rect x="278" y="206" width="44" height="12" rx="3" fill="#0E2B5C" />
-      </svg>
+      )}
     </div>
   );
 }
@@ -143,7 +139,7 @@ export function Hero() {
         </div>
 
         <div className="lg:col-span-6">
-          <HeroIllustration />
+          <HeroMedia />
         </div>
       </div>
 
