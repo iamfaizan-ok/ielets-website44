@@ -39,8 +39,8 @@ export function DashboardAnalytics() {
   const visibleHistory = user?.id ? history : [];
 
   return (
-    <section id="history-analytics" className="site-container pb-10 sm:px-6 lg:px-10 xl:px-12">
-      <div className="rounded-3xl border border-border bg-surface p-6 sm:p-7">
+    <section id="history-analytics" className="site-container pb-6">
+      <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-forest">

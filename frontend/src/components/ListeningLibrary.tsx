@@ -123,7 +123,7 @@ export function ListeningLibrary() {
     : 0;
 
   return (
-    <section className="site-container pt-8 pb-12 sm:pt-10">
+    <section className="site-container py-5 sm:py-6">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
         <div>
@@ -170,10 +170,10 @@ export function ListeningLibrary() {
       </div>
 
       {/* Split Studio: Audio Player + Transcript (Left) | Questions (Right) */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+      <div className="mt-4 grid gap-4 lg:grid-cols-12">
         {/* Left: Audio Player & Optional Transcript */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-3xl border border-border bg-surface p-6">
+        <div className="lg:col-span-5 space-y-4">
+          <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-forest">
                 {track.accentNote}

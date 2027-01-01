@@ -258,7 +258,7 @@ export function AttendancePage() {
               Loading current settings...
             </div>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2">
               {/* 1. Attendance Time Open */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="flex items-center justify-between gap-2">

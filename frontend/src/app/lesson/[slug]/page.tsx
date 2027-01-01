@@ -69,7 +69,7 @@ export default async function LessonPage({
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 pt-6 pb-14 sm:px-6">
+      <main className="flex-1 site-container py-5 sm:py-6">
         <RequireAuth>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
@@ -84,7 +84,7 @@ export default async function LessonPage({
             </span>
           </div>
 
-          <div className="mt-4 rounded-3xl border border-border bg-surface p-6 sm:p-8">
+          <div className="mt-4 rounded-3xl border border-border bg-surface p-4 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">
               {module.title}
             </p>
@@ -103,7 +103,7 @@ export default async function LessonPage({
             />
           </div>
 
-          <section className="mt-8 rounded-3xl border border-border bg-surface p-6 sm:p-7">
+          <section className="mt-5 rounded-3xl border border-border bg-surface p-4 sm:p-6">
             <h2 className="font-serif text-xl font-semibold text-ink sm:text-2xl">
               More Videos in {module.title.split("—")[0].trim()}
             </h2>

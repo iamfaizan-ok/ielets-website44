@@ -29,7 +29,7 @@ function ResultBody() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center">
+      <div className="site-container py-8 text-center">
         <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           {error}
         </p>
@@ -46,7 +46,7 @@ function ResultBody() {
 
   if (!attempt) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-muted">
+      <div className="site-container py-8 text-center text-sm text-muted">
         Loading your evaluation report...
       </div>
     );
@@ -79,7 +79,7 @@ function ResultBody() {
       : "";
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-6 pb-14 sm:px-6">
+    <div className="site-container py-5 sm:py-6">
       <Link
         href="/dashboard"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:text-amber sm:text-sm"
@@ -88,7 +88,7 @@ function ResultBody() {
         Back to Dashboard
       </Link>
 
-      <div className="mt-4 rounded-3xl border border-border bg-surface p-6 sm:p-8">
+      <div className="mt-4 rounded-3xl border border-border bg-surface p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">

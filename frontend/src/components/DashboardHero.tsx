@@ -28,8 +28,8 @@ export function DashboardHero() {
   const displayName = user?.first_name || user?.username || "Learner";
 
   return (
-    <section className="site-container pt-6 pb-6 sm:pt-8 sm:pb-8">
-      <div className="grid items-center gap-8 lg:grid-cols-12">
+    <section className="site-container py-4 sm:py-5">
+      <div className="grid items-center gap-4 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-6 min-w-0">
           <span className="inline-block rounded-full bg-forest/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-forest">
             Student Dashboard · Target Band {user?.target_band ?? "7.5"}

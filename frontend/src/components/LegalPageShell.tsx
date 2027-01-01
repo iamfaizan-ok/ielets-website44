@@ -14,8 +14,8 @@ export function LegalPageShell({
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1 site-container py-10 max-w-4xl">
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-10 shadow-xs">
+      <main className="flex-1 site-container py-5 sm:py-6">
+        <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs">
           <p className="text-xs font-semibold uppercase tracking-wider text-forest">
             PRIME IELTS COLLEGE · Policy Template (Pending Legal Review)
           </p>

@@ -174,7 +174,7 @@ export function TestBankLibrary<T extends LibraryTestItem>({
   }
 
   return (
-    <section className="site-container pt-6 pb-10 sm:px-6 lg:px-10 xl:px-12 sm:pt-8 space-y-8">
+    <section className="site-container py-5 sm:py-6 space-y-5">
       {pageTitle && (
         <header className="text-center">
           <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -310,8 +310,8 @@ export function TestBankLibrary<T extends LibraryTestItem>({
       </div>
 
       {/* Filters + Practice Track aligned level with All Test Series card */}
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <aside className="lg:col-span-3 space-y-5">
+      <div className="grid gap-4 lg:grid-cols-12 items-start">
+        <aside className="lg:col-span-3 space-y-4">
           <div className="rounded-3xl border border-forest/15 bg-surface p-5">
             <h2 className="font-serif text-xl font-semibold text-ink">Filters</h2>
             <form

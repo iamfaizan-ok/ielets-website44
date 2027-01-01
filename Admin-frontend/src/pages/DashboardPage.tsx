@@ -107,7 +107,7 @@ export function DashboardPage() {
       </section>
 
       {/* 3 Quick Workspace Cards */}
-      <section className="grid gap-5 md:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-3">
         {[
           {
             to: "/students",
@@ -136,7 +136,7 @@ export function DashboardPage() {
             <Link
               key={card.to}
               to={card.to}
-              className="group flex flex-col justify-between rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#c41e2e]/35 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#c41e2e]/35 hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between">

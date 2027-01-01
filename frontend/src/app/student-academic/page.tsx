@@ -175,9 +175,9 @@ function StudentAcademicContent() {
         </div>
       </header>
 
-      <div className="site-container space-y-6 pt-6 sm:pt-8">
+      <div className="site-container space-y-4 pt-4 sm:pt-5">
         {/* Centered Student Academic Report Title & Student Name + ID */}
-        <section className="relative rounded-3xl border border-border bg-surface px-6 py-6 text-center shadow-xs sm:px-8 sm:py-7">
+        <section className="relative rounded-3xl border border-border bg-surface px-4 py-4 text-center shadow-xs sm:px-6 sm:py-5">
           <div className="mb-3 flex justify-center sm:mb-0 sm:justify-start">
             <Link
               href="/dashboard"
@@ -216,7 +216,7 @@ function StudentAcademicContent() {
             Loading your {activeTab} report...
           </div>
         ) : activeTab === "finance" && report ? (
-          <section className="animate-auth-swap-forward space-y-6">
+          <section className="animate-auth-swap-forward space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <SummaryCard
                 label="Total Fee"

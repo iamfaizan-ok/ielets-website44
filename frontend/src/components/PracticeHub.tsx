@@ -99,7 +99,7 @@ export function PracticeHub() {
   }
 
   return (
-    <section className="site-container pt-6 pb-12 sm:px-6 lg:px-10 xl:px-12 sm:pt-8">
+    <section className="site-container py-5 sm:py-6">
       <div className="mb-5">
         <Link
           href="/dashboard"
@@ -111,7 +111,7 @@ export function PracticeHub() {
       </div>
 
       {/* Quick-Start Hero */}
-      <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
+      <div className="rounded-3xl border border-border bg-surface p-4 sm:p-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-forest">
           <Sparkles className="h-3.5 w-3.5" />
           Quick-Start Practice
