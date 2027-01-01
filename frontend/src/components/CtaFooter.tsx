@@ -29,8 +29,8 @@ export function CtaFooter() {
 
   return (
     <>
-      <section id="get-started" className="site-container pb-8">
-        <div className="rounded-3xl bg-forest/85 px-5 py-7 text-white sm:px-8 sm:py-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <section id="get-started" className="site-container pb-5">
+        <div className="rounded-3xl bg-forest/85 p-4 sm:p-6 text-white flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
               Get Started
@@ -166,8 +166,8 @@ export function Footer() {
   const { user } = useAuth();
   return (
     <footer className="mt-auto border-t border-border/60 bg-white text-ink">
-      <div className="site-container py-8">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+      <div className="site-container py-5">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           {/* Left: Logo & College Name */}
           <div>
             <BrandLogo href={user ? "/dashboard" : "/"} />

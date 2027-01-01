@@ -5,7 +5,7 @@ const WAVE_HEIGHTS = [16, 28, 20, 36, 24, 40, 18, 32, 22, 34, 14, 26];
 
 export function PracticeSection() {
   return (
-    <section id="practice" className="site-container py-7 sm:py-8">
+    <section id="practice" className="site-container py-4 md:py-5">
       <div className="max-w-xl">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest">
           Your Daily Practice
@@ -19,9 +19,9 @@ export function PracticeSection() {
         </p>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-12 xl:gap-5">
+      <div className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12">
         {/* Left Soft Rose Card — Speaking */}
-        <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-rose-200/80 bg-rose-50/70 p-7 text-ink sm:p-8 xl:p-10">
+        <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-rose-200/80 bg-rose-50/70 p-4 sm:p-5 text-ink">
           <div>
             <span className="inline-block rounded-full bg-forest/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-forest">
               Speaking
@@ -66,7 +66,7 @@ export function PracticeSection() {
         </div>
 
         {/* Right Light Card — Writing */}
-        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-border bg-surface p-7 sm:p-8 xl:p-10">
+        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-border bg-surface p-4 sm:p-5">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-700">
               <Sparkles className="h-3.5 w-3.5" />

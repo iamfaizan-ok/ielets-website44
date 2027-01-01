@@ -53,7 +53,7 @@ export function FinancePage() {
     : students;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
           DASHBOARD <span className="mx-1">/</span>{" "}

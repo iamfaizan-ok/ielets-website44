@@ -120,7 +120,7 @@ export function AlumniPage() {
           : "All Months";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300/60 pb-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">

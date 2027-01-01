@@ -526,8 +526,8 @@ export function PerformanceDashboard() {
   const activeScoreStat = dataset.moduleStats[selectedScoreModule];
 
   return (
-    <section className="site-container py-8 sm:px-6 lg:px-10 xl:px-12">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <section className="site-container py-4 md:py-5">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest">
             <TrendingUp className="h-3.5 w-3.5" />
@@ -539,7 +539,7 @@ export function PerformanceDashboard() {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-border bg-surface p-5 sm:p-7 shadow-2xs">
+      <div className="rounded-3xl border border-border bg-surface p-3.5 sm:p-4 shadow-2xs">
         {/* Top Controls: Graph Tabs + Date Range */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5" role="tablist">
@@ -637,7 +637,7 @@ export function PerformanceDashboard() {
             </p>
           </div>
         ) : tab === "score" ? (
-          <div className="mt-6 grid gap-6 lg:grid-cols-12 items-start">
+          <div className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12 items-start">
             <div className="lg:col-span-8 rounded-2xl border border-border bg-surface p-4">
               <VerticalBarChart bars={visibleBars} mode="score" />
             </div>
@@ -691,7 +691,7 @@ export function PerformanceDashboard() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 lg:grid-cols-12 items-start">
+          <div className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12 items-start">
             <div className="lg:col-span-8 rounded-2xl border border-border bg-surface p-4">
               <VerticalBarChart bars={visibleBars} mode="time" />
             </div>
@@ -729,7 +729,7 @@ export function PerformanceDashboard() {
       </div>
 
       {/* Practice Track (Balanced 2-column W1-W4 matrix + Week Breakdown) */}
-      <div className="mt-6 rounded-3xl border border-border bg-surface p-5 sm:p-7 shadow-2xs">
+      <div className="mt-4 rounded-3xl border border-border bg-surface p-3.5 sm:p-4 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-3">
@@ -770,9 +770,9 @@ export function PerformanceDashboard() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-12 items-stretch">
+        <div className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12 items-stretch">
           {/* Left: W1-W4 x M T W T F S S Circle Matrix */}
-          <div className="lg:col-span-6 flex items-center justify-center rounded-2xl border border-border bg-cream/30 p-5 sm:p-6">
+          <div className="lg:col-span-6 flex items-center justify-center rounded-2xl border border-border bg-cream/30 p-3.5 sm:p-4">
             <div className="w-full max-w-md">
               <div className="grid grid-cols-8 items-center gap-2 sm:gap-3 text-center">
                 <span />

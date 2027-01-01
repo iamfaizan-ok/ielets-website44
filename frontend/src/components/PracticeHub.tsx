@@ -157,7 +157,7 @@ export function PracticeHub() {
         )}
 
         {/* Two Primary Quick-Start Cards */}
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <div className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-2">
           {/* Random Writing Launcher */}
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-cream/40 p-5">
             <div>
@@ -272,7 +272,7 @@ export function PracticeHub() {
 
       {/* Category Quick-Launch Strip */}
       {categories.length > 0 && (
-        <div className="mt-6 rounded-3xl border border-border bg-surface p-6">
+        <div className="mt-4 rounded-3xl border border-border bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl font-bold text-ink">

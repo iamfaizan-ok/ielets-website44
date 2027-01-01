@@ -38,7 +38,7 @@ export function ReadingLibrary() {
 
   const progressFooter =
     visibleHistory && visibleHistory.total_completed > 0 ? (
-      <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8 space-y-4">
+      <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2 text-forest">
           <Sparkles className="h-4 w-4 text-amber" />
           <h2 className="font-serif text-xl font-bold text-ink">

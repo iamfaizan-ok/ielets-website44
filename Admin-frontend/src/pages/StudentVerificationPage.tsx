@@ -157,8 +157,8 @@ export function StudentVerificationPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:p-7">
+    <div className="space-y-4">
+      <section className="rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-4 sm:p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#c41e2e]">
@@ -208,11 +208,11 @@ export function StudentVerificationPage() {
 
       <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-[#f5f6f8] shadow-xs">
         {loading ? (
-          <div className="p-10 text-center text-sm font-medium text-slate-500">
+          <div className="p-6 text-center text-sm font-medium text-slate-500">
             Loading pending student accounts...
           </div>
         ) : users.length === 0 ? (
-          <div className="p-10 text-center">
+          <div className="p-6 text-center">
             <UserCheck className="mx-auto h-9 w-9 text-emerald-600" />
             <p className="mt-3 text-base font-semibold text-slate-900">
               No students waiting for approval
