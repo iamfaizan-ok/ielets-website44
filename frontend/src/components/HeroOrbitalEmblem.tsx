@@ -29,7 +29,7 @@ function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg
 
 export function HeroOrbitalEmblem() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[390px] xl:max-w-[420px] select-none">
+    <div className="relative mx-auto aspect-square w-full max-w-[360px] sm:max-w-[410px] lg:max-w-[460px] xl:max-w-[490px] select-none">
       <svg
         viewBox="0 0 600 600"
         fill="none"
