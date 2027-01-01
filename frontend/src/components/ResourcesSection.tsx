@@ -4,7 +4,7 @@ import { COMPACT_RESOURCES } from "@/data/landing";
 
 export function ResourcesSection() {
   return (
-    <section id="resources" className="site-container py-4 md:py-5">
+    <section id="resources" className="site-container py-7 sm:py-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -23,15 +23,15 @@ export function ResourcesSection() {
         </Link>
       </div>
 
-      <div className="mt-3 grid gap-2.5 sm:gap-3 lg:grid-cols-12">
+      <div className="mt-5 grid gap-4 lg:grid-cols-12">
         {/* Featured Left Card */}
         <article className="lg:col-span-6 overflow-hidden rounded-3xl border border-border bg-surface flex flex-col">
-          <div className="h-44 w-full bg-gradient-to-br from-forest via-emerald-900 to-amber-900/70 p-4 sm:p-5 flex items-end">
+          <div className="h-52 w-full bg-gradient-to-br from-forest via-emerald-900 to-amber-900/70 p-6 flex items-end">
             <span className="rounded-full bg-white/15 backdrop-blur-xs px-3 py-1 text-xs font-semibold text-white">
               Study Habits
             </span>
           </div>
-          <div className="p-4 sm:p-5 flex flex-col justify-between flex-1">
+          <div className="p-6 sm:p-7 flex flex-col justify-between flex-1">
             <div>
               <h3 className="font-serif text-2xl font-semibold text-ink">
                 A study routine that actually sticks
@@ -52,12 +52,12 @@ export function ResourcesSection() {
         </article>
 
         {/* Right Stacked Resource List */}
-        <div className="lg:col-span-6 flex flex-col justify-between gap-2.5">
+        <div className="lg:col-span-6 flex flex-col justify-between gap-3">
           {COMPACT_RESOURCES.map((res) => (
             <Link
               key={res.title}
               href={res.href}
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5 sm:p-4 transition-all hover:border-forest/40 hover:shadow-xs"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 transition-all hover:border-forest/40 hover:shadow-xs"
             >
               <div>
                 <h3 className="font-serif text-xl font-semibold text-ink group-hover:text-forest transition-colors">
