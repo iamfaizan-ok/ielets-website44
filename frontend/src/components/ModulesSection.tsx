@@ -14,7 +14,7 @@ const MODULE_ICONS: Record<string, typeof Headphones> = {
 };
 
 const MODULE_CTA_CLASS =
-  "mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-forest-dark bg-surface px-5 py-2.5 text-[15px] font-bold text-forest-dark transition-colors hover:bg-forest/5";
+  "mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-forest-dark bg-surface px-4 py-2 text-sm font-bold text-forest-dark transition-colors hover:bg-forest/5";
 
 export function ModulesSection() {
   const { user } = useAuth();
@@ -47,24 +47,24 @@ export function ModulesSection() {
         </Link>
       </div>
 
-      <div className="mt-4 grid gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-3 grid gap-2.5 sm:gap-3 lg:gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {SKILL_MODULES.map((mod) => {
           const Icon = MODULE_ICONS[mod.id] ?? BookOpen;
           return (
             <article
               key={mod.id}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-forest hover:shadow-sm"
+              className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-3.5 sm:p-4 transition-all hover:-translate-y-0.5 hover:border-forest hover:shadow-sm"
             >
               <div>
                 <div
-                  className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${mod.badgeBg} ${mod.badgeText}`}
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${mod.badgeBg} ${mod.badgeText}`}
                 >
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-4.5 w-4.5" />
                 </div>
-                <h3 className="mt-5 font-serif text-xl font-semibold text-ink sm:text-[22px]">
+                <h3 className="mt-2.5 font-serif text-lg font-semibold text-ink sm:text-xl">
                   {mod.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
+                <p className="mt-1 text-sm leading-relaxed text-muted">
                   {mod.description}
                 </p>
               </div>

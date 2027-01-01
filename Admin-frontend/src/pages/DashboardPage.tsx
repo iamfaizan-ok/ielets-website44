@@ -140,8 +140,8 @@ export function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-[#c41e2e]">
-                    <Icon className="h-5 w-5" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-[#c41e2e]">
+                    <Icon className="h-4.5 w-4.5" />
                   </span>
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                     {card.badge}

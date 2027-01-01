@@ -159,7 +159,7 @@ export function SkillLearningModule({
                     href={resolvedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex w-full min-w-0 items-start gap-3.5 overflow-hidden rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                    className="group flex w-full min-w-0 items-start gap-3 overflow-hidden rounded-2xl border border-border bg-cream/60 p-3.5 transition-colors hover:border-forest/40 hover:bg-cream"
                   >
                     {inner}
                   </a>
@@ -168,7 +168,7 @@ export function SkillLearningModule({
                     key={teacher.name}
                     type="button"
                     onClick={() => redirectGuestToSignup("/dashboard")}
-                    className="group flex w-full min-w-0 text-left items-start gap-3.5 overflow-hidden rounded-2xl border border-border bg-cream/60 p-4 transition-colors hover:border-forest/40 hover:bg-cream"
+                    className="group flex w-full min-w-0 text-left items-start gap-3 overflow-hidden rounded-2xl border border-border bg-cream/60 p-3.5 transition-colors hover:border-forest/40 hover:bg-cream"
                   >
                     {inner}
                   </button>

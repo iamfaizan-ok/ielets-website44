@@ -97,13 +97,13 @@ export function Hero() {
       </div>
 
       {/* 3-column value proposition strip */}
-      <div className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-3 sm:gap-6">
+      <div className="mt-5 grid gap-3 border-t border-border pt-4 sm:grid-cols-3 sm:gap-4">
         {HERO_FEATURES.map((feat, idx) => {
           const Icon = FEATURE_ICONS[idx];
           return (
-            <div key={feat.title} className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-forest">
-                <Icon className="h-5 w-5" />
+            <div key={feat.title} className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-forest">
+                <Icon className="h-4.5 w-4.5" />
               </div>
               <div>
                 <h2 className="text-[16px] font-semibold text-ink">{feat.title}</h2>
