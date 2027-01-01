@@ -7,6 +7,9 @@ const ENV_API_BASE_URL = (
 export function getApiBaseUrl(): string {
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
+    if (host.endsWith(".vercel.app")) {
+      return "/backend-api";
+    }
     if (
       host &&
       host !== "localhost" &&
