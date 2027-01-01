@@ -4,14 +4,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from email.utils import parseaddr
 from html import escape
-import json
 import logging
 import os
 import secrets
 import smtplib
 import sys
 import threading
-import urllib.request
+
+import requests
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -234,15 +234,11 @@ def _send_email_message(
             }
             if reply_to:
                 payload["replyTo"] = {"email": reply_to}
-            req = urllib.request.Request(
+            resp = requests.post(
                 "https://api.brevo.com/v3/smtp/email",
-                data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "api-key": api_key,
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                },
-                method="POST",
+                json=payload,
+                headers={"api-key": api_key, "Accept": "application/json"},
+                timeout=settings.EMAIL_TIMEOUT,
             )
         else:
             payload = {
@@ -254,19 +250,15 @@ def _send_email_message(
             }
             if reply_to:
                 payload["reply_to"] = reply_to
-            req = urllib.request.Request(
+            resp = requests.post(
                 "https://api.resend.com/emails",
-                data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                },
-                method="POST",
+                json=payload,
+                headers={"Authorization": f"Bearer {api_key}"},
+                timeout=settings.EMAIL_TIMEOUT,
             )
 
-        with urllib.request.urlopen(req, timeout=settings.EMAIL_TIMEOUT) as resp:
-            if resp.status >= 400:
-                raise RuntimeError(f"{name} API returned status {resp.status}")
+        if resp.status_code >= 400:
+            raise RuntimeError(f"{name} API returned {resp.status_code}: {resp.text[:300]}")
         return 1
 
     msg = EmailMultiAlternatives(
