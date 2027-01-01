@@ -55,6 +55,7 @@ export function BrandLogo({
         alt="PRIME IELTS COLLEGE shield emblem"
         width={isLg ? 68 : 56}
         height={isLg ? 68 : 56}
+        priority
         className={`${
           isLg ? "h-16 w-16" : "h-12 w-12 lg:h-14 lg:w-14"
         } shrink-0 rounded-xl object-contain transition-transform group-hover:scale-[1.03] ${

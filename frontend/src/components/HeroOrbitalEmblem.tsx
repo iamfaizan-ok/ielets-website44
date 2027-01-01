@@ -236,7 +236,7 @@ export function HeroOrbitalEmblem() {
 
           {/* Official Shield Logo */}
           <image
-            href="/logo.png?v=2"
+            href="/logo.png"
             x="230"
             y="222"
             width="140"
