@@ -313,6 +313,46 @@ class LoginPerformanceContractTests(TestCase):
         self.assertEqual(self.client.get("/api/accounts/me/").status_code, 401)
 
 
+def _submit_test_admission(client: APIClient, email: str, full_name: str = "Ayesha Malik") -> str:
+    res = client.post(
+        "/api/accounts/admission-form/",
+        {
+            "full_name": full_name,
+            "date_of_birth": "2002-05-14",
+            "gender": "Female",
+            "cnic_or_passport": "35202-1234567-1",
+            "mobile_whatsapp": "03001234567",
+            "email": email,
+            "occupation": "Student",
+            "current_address": "Model Town, Lahore",
+            "course": "IELTS",
+            "preferred_shift": "Morning",
+            "preferred_class_timing": "9:00 AM - 11:00 AM",
+            "admission_date": "2027-01-02",
+            "study_destination": "UK",
+            "purpose": "Study",
+            "target_band": "7.5",
+            "parent_name": "Tariq Malik",
+            "parent_relationship": "Father",
+            "parent_contact": "03007654321",
+            "parent_occupation": "Business",
+            "parent_address": "",
+            "last_qualification": "BS",
+            "school_college": "Punjab University",
+            "currently_studying_working": "Studying",
+            "ielts_pte_taken_before": False,
+            "previous_test_type": "",
+            "previous_score": "",
+            "declaration_accepted": True,
+            "student_signature": full_name,
+            "declaration_date": "2027-01-02",
+        },
+        format="json",
+    )
+    assert res.status_code == 201, res.data
+    return res.data["admission_token"]
+
+
 class TwoStepSignupAndAccountIdEmailTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -323,19 +363,38 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         EMAIL_HOST_PASSWORD="app-password",
         DEFAULT_FROM_EMAIL="Bandora IELTS <fa4756309@gmail.com>",
     )
+    def test_signup_blocked_without_admission_form(self):
+        res = self.client.post(
+            "/api/accounts/signup/",
+            {
+                "email": "blocked@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertFalse(User.objects.filter(email="blocked@example.com").exists())
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        EMAIL_HOST_USER="fa4756309@gmail.com",
+        EMAIL_HOST_PASSWORD="app-password",
+        DEFAULT_FROM_EMAIL="Bandora IELTS <fa4756309@gmail.com>",
+    )
     def test_signup_sends_only_otp_and_verify_otp_sends_permanent_account_id(self):
         from django.contrib.auth.hashers import make_password
         from django.core import mail
-        from .models import EmailOTP
+        from .models import AdmissionForm, EmailOTP
 
+        token = _submit_test_admission(self.client, "student@example.com", "Ayesha Malik")
         signup_res = self.client.post(
             "/api/accounts/signup/",
             {
-                "first_name": "Ayesha",
-                "last_name": "Malik",
                 "email": "student@example.com",
                 "password": "StrongPassword123!",
                 "confirm_password": "StrongPassword123!",
+                "admission_token": token,
             },
             format="json",
         )
@@ -399,14 +458,14 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         self.assertFalse(User.objects.filter(email="fa4756309@gamil.com").exists())
 
         # 2. First signup with valid email stages in cache only (not saved in DB)
+        retry_token = _submit_test_admission(self.client, "retry.user@example.com", "Faizan Aslam")
         first_res = self.client.post(
             "/api/accounts/signup/",
             {
-                "first_name": "Faizan",
-                "last_name": "Aslam",
                 "email": "retry.user@example.com",
                 "password": "StrongPassword123!",
                 "confirm_password": "StrongPassword123!",
+                "admission_token": retry_token,
             },
             format="json",
         )
@@ -417,11 +476,10 @@ class TwoStepSignupAndAccountIdEmailTests(TestCase):
         retry_res = self.client.post(
             "/api/accounts/signup/",
             {
-                "first_name": "Faizan",
-                "last_name": "Aslam",
                 "email": "retry.user@example.com",
                 "password": "NewStrongPassword123!",
                 "confirm_password": "NewStrongPassword123!",
+                "admission_token": retry_token,
             },
             format="json",
         )

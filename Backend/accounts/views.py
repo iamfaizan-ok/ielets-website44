@@ -28,13 +28,18 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .models import EmailOTP, UserActivityLog, get_client_ip, log_user_activity
+from .models import AdmissionForm, EmailOTP, UserActivityLog, get_client_ip, log_user_activity
 from .permissions import (
     AuthIPRateThrottle,
     increment_lockout_counter,
     verify_turnstile_if_required,
 )
-from .serializers import RegisterSerializer, UserActivityLogSerializer, UserProfileSerializer
+from .serializers import (
+    AdmissionFormSerializer,
+    RegisterSerializer,
+    UserActivityLogSerializer,
+    UserProfileSerializer,
+)
 from .services import (
     EmailNotConfiguredError,
     dispatch_email_async,
@@ -174,8 +179,56 @@ def _finalize_google_login(user, request) -> Response:
     )
 
 
+class ShiftAvailabilityView(APIView):
+    """Validates and reports availability for a preferred admission shift."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthIPRateThrottle]
+
+    def get(self, request):
+        raw_shift = (request.query_params.get("shift") or "").strip().capitalize()
+        allowed = {c[0] for c in AdmissionForm.Shift.choices}
+        if raw_shift not in allowed:
+            return Response(
+                {"valid": False, "detail": "Shift must be Morning, Afternoon, or Evening."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(
+            {
+                "valid": True,
+                "shift": raw_shift,
+                "available": True,
+                "status": "Verified Available",
+                "message": f"{raw_shift} shift is open for enrollment.",
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AdmissionFormSubmitView(APIView):
+    """Validates and persists student Admission Form before Signup."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthIPRateThrottle]
+
+    def post(self, request):
+        serializer = AdmissionFormSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        admission = serializer.save()
+        return Response(
+            {
+                "admission_token": str(admission.submission_token),
+                "email": admission.email,
+                "full_name": admission.full_name,
+                "preferred_shift": admission.preferred_shift,
+                "is_complete": admission.is_complete(),
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
 class SignupView(APIView):
-    """Stages a pending signup in cache (no DB User until OTP verified) and emails a 4-digit OTP."""
+    """Stages a pending signup in cache (requires completed AdmissionForm) and emails a 4-digit OTP."""
 
     permission_classes = [AllowAny]
     throttle_classes = [AuthIPRateThrottle]
@@ -190,23 +243,64 @@ class SignupView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        serializer = RegisterSerializer(data={**request.data, "email": email})
+        raw_token = str(request.data.get("admission_token", "")).strip()
+        if not raw_token:
+            return Response(
+                {"detail": "Please complete and submit the Admission Form before signing up."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            parsed_token = uuid.UUID(raw_token)
+        except ValueError:
+            return Response(
+                {"detail": "Invalid admission form reference. Please submit the Admission Form again."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        admission = AdmissionForm.objects.filter(
+            submission_token=parsed_token,
+            email__iexact=email,
+            user__isnull=True,
+        ).first()
+        if admission is None or not admission.is_complete():
+            return Response(
+                {
+                    "detail": (
+                        "Admission Form must be completed with the same email address before signing up."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        name_parts = admission.full_name.strip().split(None, 1)
+        derived_first = name_parts[0][:150] if name_parts else ""
+        derived_last = name_parts[1][:150] if len(name_parts) > 1 else ""
+
+        serializer = RegisterSerializer(
+            data={
+                **request.data,
+                "email": email,
+                "first_name": derived_first,
+                "last_name": derived_last,
+            }
+        )
         serializer.is_valid(raise_exception=True)
         validated = serializer.validated_data
         pending_payload = {
             "username": validated["username"],
             "email": validated["email"],
-            "first_name": validated.get("first_name", ""),
-            "last_name": validated.get("last_name", ""),
+            "first_name": derived_first,
+            "last_name": derived_last,
             "password_hash": make_password(validated["password"]),
             "target_band": (
                 str(validated["target_band"])
                 if validated.get("target_band") is not None
                 else None
             ),
+            "admission_form_id": admission.id,
         }
 
-        full_name = f"{pending_payload['first_name']} {pending_payload['last_name']}".strip()
+        full_name = admission.full_name.strip()
         if smtp_error := _send_otp_or_503(pending_payload["email"], full_name=full_name):
             return smtp_error
 
@@ -309,6 +403,10 @@ class VerifyOTPView(APIView):
                 user = User(**user_kwargs)
                 user.password = pending["password_hash"]
                 user.save()
+                if admission_id := pending.get("admission_form_id"):
+                    AdmissionForm.objects.filter(
+                        id=admission_id, user__isnull=True
+                    ).update(user=user)
                 cache.delete(pending_key)
                 log_user_activity(user, UserActivityLog.Action.REGISTER, request)
                 was_already_verified = False

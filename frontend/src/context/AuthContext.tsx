@@ -40,11 +40,10 @@ interface AuthContextValue {
   refreshUser: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: {
-    firstName: string;
-    lastName: string;
     email: string;
     password: string;
     confirmPassword: string;
+    admissionToken: string;
   }) => Promise<{ email: string; message: string }>;
   verifyOtp: (
     email: string,
@@ -175,27 +174,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async ({
-      firstName,
-      lastName,
       email,
       password,
       confirmPassword,
+      admissionToken,
     }: {
-      firstName: string;
-      lastName: string;
       email: string;
       password: string;
       confirmPassword: string;
+      admissionToken: string;
     }) => {
       return apiFetch<{ email: string; message: string }>("/accounts/signup/", {
         method: "POST",
         auth: false,
         body: JSON.stringify({
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
           email: email.trim().toLowerCase(),
           password,
           confirm_password: confirmPassword,
+          admission_token: admissionToken,
         }),
       });
     },

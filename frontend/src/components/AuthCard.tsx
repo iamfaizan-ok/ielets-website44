@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Info, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, FileText, Info, X } from "lucide-react";
 import { consumeReturnUrl, useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/apiClient";
+import { AdmissionFormModal, type CompletedAdmissionPayload } from "./AdmissionFormModal";
 import { BrandLogo } from "./Navbar";
 import { CooldownButton } from "./CooldownButton";
 import { OtpModal } from "./OtpModal";
@@ -45,8 +46,6 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
   const homeHref = user ? "/dashboard" : "/";
 
   const [loginId, setLoginId] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -60,11 +59,11 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
   const [submitting, setSubmitting] = useState(false);
   const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [verifiedToast, setVerifiedToast] = useState<string | null>(null);
+  const [admissionOpen, setAdmissionOpen] = useState(false);
+  const [admissionRecord, setAdmissionRecord] = useState<CompletedAdmissionPayload | null>(null);
 
   const resetAllFields = useCallback((clearToast = true) => {
     setLoginId("");
-    setFirstName("");
-    setLastName("");
     setEmail("");
     setPassword("");
     setConfirmPassword("");
@@ -76,6 +75,8 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
     setShowConfirm(false);
     setError("");
     setSubmitting(false);
+    setAdmissionOpen(false);
+    setAdmissionRecord(null);
     if (clearToast) {
       setVerifiedToast(null);
     }
@@ -144,13 +145,19 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
     setError("");
     setVerifiedToast(null);
 
+    const isAdmissionReady = Boolean(
+      admissionRecord &&
+        admissionRecord.admission_token &&
+        admissionRecord.email === email.trim().toLowerCase()
+    );
+
     if (isSignup) {
-      if (!firstName.trim() || !lastName.trim()) {
-        setError("Please enter both your first and last name.");
-        return;
-      }
       if (!email.trim() || !email.includes("@")) {
         setError("Please enter a valid email address.");
+        return;
+      }
+      if (!isAdmissionReady || !admissionRecord) {
+        setError("Please complete the Admission Form with the same email before signing up.");
         return;
       }
       if (password.length < 8) {
@@ -175,13 +182,12 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
 
     setSubmitting(true);
     try {
-      if (isSignup) {
+      if (isSignup && admissionRecord) {
         const res = await register({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
           email: email.trim().toLowerCase(),
           password,
           confirmPassword,
+          admissionToken: admissionRecord.admission_token,
         });
         setPassword("");
         setConfirmPassword("");
@@ -653,71 +659,26 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
             noValidate
           >
         {isSignup ? (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="signup-first-name" className="block text-xs font-semibold text-ink">
-                  First Name
-                </label>
-                <input
-                  id="signup-first-name"
-                  name="signup_first_name"
-                  type="text"
-                  autoComplete="off"
-                  placeholder="Enter first name"
-                  value={firstName}
-                  onChange={(e) => {
-                    setError("");
-                    setVerifiedToast(null);
-                    setFirstName(e.target.value);
-                  }}
-                  className={INPUT_CLASS}
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="signup-last-name" className="block text-xs font-semibold text-ink">
-                  Last Name
-                </label>
-                <input
-                  id="signup-last-name"
-                  name="signup_last_name"
-                  type="text"
-                  autoComplete="off"
-                  placeholder="Enter last name"
-                  value={lastName}
-                  onChange={(e) => {
-                    setError("");
-                    setVerifiedToast(null);
-                    setLastName(e.target.value);
-                  }}
-                  className={INPUT_CLASS}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="signup-email" className="block text-xs font-semibold text-ink">
-                Email
-              </label>
-              <input
-                id="signup-email"
-                name="signup_email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => {
-                  setError("");
-                  setVerifiedToast(null);
-                  setEmail(e.target.value);
-                }}
-                className={INPUT_CLASS}
-                required
-              />
-            </div>
-          </>
+          <div>
+            <label htmlFor="signup-email" className="block text-xs font-semibold text-ink">
+              Email
+            </label>
+            <input
+              id="signup-email"
+              name="signup_email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => {
+                setError("");
+                setVerifiedToast(null);
+                setEmail(e.target.value);
+              }}
+              className={INPUT_CLASS}
+              required
+            />
+          </div>
         ) : (
           <div>
             <label htmlFor="login-student-id" className="block text-xs font-semibold text-ink">
@@ -827,9 +788,39 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
           </div>
         )}
 
+        {isSignup && (
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setAdmissionOpen(true)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-forest/40 bg-cream px-5 py-2.5 text-sm font-bold text-forest transition-colors hover:bg-forest/10"
+            >
+              <FileText className="h-4 w-4" />
+              {admissionRecord && admissionRecord.email === email.trim().toLowerCase()
+                ? "Edit Admission Form"
+                : "Admission Form"}
+            </button>
+            <p
+              className={`text-center text-xs font-semibold ${
+                admissionRecord && admissionRecord.email === email.trim().toLowerCase()
+                  ? "text-emerald-700"
+                  : "text-amber-800"
+              }`}
+            >
+              {admissionRecord && admissionRecord.email === email.trim().toLowerCase()
+                ? "Admission Form Completed ✓"
+                : "Admission Form required before Sign Up"}
+            </p>
+          </div>
+        )}
+
         <CooldownButton
           type="submit"
-          disabled={submitting}
+          disabled={
+            submitting ||
+            (isSignup &&
+              (!admissionRecord || admissionRecord.email !== email.trim().toLowerCase()))
+          }
           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-forest-dark disabled:opacity-60"
         >
           {submitting ? "Please wait..." : isSignup ? "Sign Up" : "Log in"}
@@ -837,6 +828,18 @@ export function AuthCard({ mode, isModal = false, onClose }: AuthCardProps) {
         </CooldownButton>
       </form>
         )}
+
+        <AdmissionFormModal
+          open={admissionOpen}
+          initialEmail={email.trim().toLowerCase()}
+          onClose={() => setAdmissionOpen(false)}
+          onCompleted={(rec) => {
+            setAdmissionRecord(rec);
+            setEmail(rec.email);
+            setAdmissionOpen(false);
+            setError("");
+          }}
+        />
 
         {isResetFlow ? (
           <button

@@ -327,6 +327,12 @@ export async function toggleStudentAttendance(
   return data.student;
 }
 
+export interface AdmissionStatusSummary {
+  has_form: boolean;
+  is_complete: boolean;
+  missing_count: number;
+}
+
 export interface PendingVerificationUser {
   id: number;
   student_code: string;
@@ -335,6 +341,56 @@ export interface PendingVerificationUser {
   is_verified: boolean;
   is_approved: boolean;
   date_joined: string | null;
+  admission_status?: AdmissionStatusSummary;
+}
+
+export interface AdmissionFormData {
+  submission_token: string;
+  full_name: string;
+  date_of_birth: string;
+  gender: string;
+  cnic_or_passport: string;
+  mobile_whatsapp: string;
+  email: string;
+  occupation: string;
+  current_address: string;
+  course: string;
+  preferred_shift: string;
+  preferred_class_timing: string;
+  admission_date: string;
+  study_destination: string;
+  purpose: string;
+  target_band: string;
+  parent_name: string;
+  parent_relationship: string;
+  parent_contact: string;
+  parent_occupation: string;
+  parent_address: string;
+  last_qualification: string;
+  school_college: string;
+  currently_studying_working: string;
+  ielts_pte_taken_before: boolean;
+  previous_test_type: string;
+  previous_score: string;
+  declaration_accepted: boolean;
+  student_signature: string;
+  declaration_date: string;
+  created_at: string;
+}
+
+export interface AdmissionFormPreviewResponse {
+  has_form: boolean;
+  is_complete: boolean;
+  missing_fields: string[];
+  form: AdmissionFormData | null;
+}
+
+export async function fetchPendingAdmissionForm(
+  userId: number,
+): Promise<AdmissionFormPreviewResponse> {
+  return apiRequest<AdmissionFormPreviewResponse>(
+    `/verification/${userId}/admission-form/`,
+  );
 }
 
 export async function fetchPendingUsers(): Promise<PendingVerificationUser[]> {

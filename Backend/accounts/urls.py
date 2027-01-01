@@ -5,6 +5,7 @@ from django.urls import path
 from .views import (
     ActivityLogListView,
     AdminResetSessionView,
+    AdmissionFormSubmitView,
     AuditedTokenObtainPairView,
     GoogleAuthCallbackView,
     GoogleAuthInitView,
@@ -14,6 +15,7 @@ from .views import (
     PasswordResetRequestView,
     ProfileView,
     ResendOTPView,
+    ShiftAvailabilityView,
     SignupView,
     StudentAcademicView,
     ThrottledTokenRefreshView,
@@ -23,6 +25,8 @@ from .views import (
 app_name = "accounts"
 
 urlpatterns = [
+    path("admission-form/", AdmissionFormSubmitView.as_view(), name="admission-form"),
+    path("shift-availability/", ShiftAvailabilityView.as_view(), name="shift-availability"),
     path("signup/", SignupView.as_view(), name="signup"),
     path("register/", SignupView.as_view(), name="register"),
     path("verify-otp/", VerifyOTPView.as_view(), name="verify-otp"),

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   CheckCircle2,
+  FileText,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -12,7 +13,9 @@ import {
 import {
   approvePendingUser,
   deletePendingUser,
+  fetchPendingAdmissionForm,
   fetchPendingUsers,
+  type AdmissionFormPreviewResponse,
   type ApprovePendingPayload,
   type PendingVerificationUser,
 } from "../api/adminApi";
@@ -50,6 +53,26 @@ export function StudentVerificationPage() {
     useState<ApprovePendingPayload["shift"]>("Morning");
   const [approveFees, setApproveFees] = useState("60,000");
   const [approveFormError, setApproveFormError] = useState<string | null>(null);
+  const [formPreviewTarget, setFormPreviewTarget] =
+    useState<PendingVerificationUser | null>(null);
+  const [formPreviewData, setFormPreviewData] =
+    useState<AdmissionFormPreviewResponse | null>(null);
+  const [formPreviewLoading, setFormPreviewLoading] = useState(false);
+
+  async function openAdmissionFormPreview(u: PendingVerificationUser) {
+    setFormPreviewTarget(u);
+    setFormPreviewData(null);
+    setFormPreviewLoading(true);
+    try {
+      const res = await fetchPendingAdmissionForm(u.id);
+      setFormPreviewData(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load Admission Form.");
+      setFormPreviewTarget(null);
+    } finally {
+      setFormPreviewLoading(false);
+    }
+  }
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -248,6 +271,27 @@ export function StudentVerificationPage() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
+                            onClick={() => void openAdmissionFormPreview(u)}
+                            title={
+                              u.admission_status?.is_complete
+                                ? "View Completed Admission Form"
+                                : `Incomplete Admission Form (${u.admission_status?.missing_count ?? 0} missing)`
+                            }
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              u.admission_status?.is_complete
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                                : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                            }`}
+                          >
+                            <FileText className="h-3.5 w-3.5" />
+                            <span>
+                              {u.admission_status?.is_complete
+                                ? "Complete"
+                                : `Incomplete (${u.admission_status?.missing_count ?? "!"})`}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
                             disabled={busyId !== null}
                             onClick={() => openConfirmModal(u)}
                             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
@@ -304,15 +348,30 @@ export function StudentVerificationPage() {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                disabled={busyId !== null}
-                onClick={() => setConfirmApproveTarget(null)}
-                aria-label="Close confirmation modal"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void openAdmissionFormPreview(confirmApproveTarget)}
+                  title="Preview Admission Form"
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                    confirmApproveTarget.admission_status?.is_complete
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-amber-200 bg-amber-50 text-amber-800"
+                  }`}
+                >
+                  <FileText className="h-3 w-3" />
+                  Form
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId !== null}
+                  onClick={() => setConfirmApproveTarget(null)}
+                  aria-label="Close confirmation modal"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleConfirmApprove} className="mt-4 space-y-3.5">
@@ -504,6 +563,143 @@ export function StudentVerificationPage() {
             </div>
           </div>
         </div>,
+          document.body,
+        )}
+
+      {formPreviewTarget &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Submitted Admission Form Preview"
+            onClick={() => setFormPreviewTarget(null)}
+            className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-900/55 p-4 backdrop-blur-xs"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#991623] px-5 py-3.5 text-white">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4" />
+                  <div>
+                    <h2 className="font-serif text-base font-bold">
+                      Admission Form — {formPreviewTarget.name}
+                    </h2>
+                    <p className="text-[11px] text-rose-100">
+                      ID #{formPreviewTarget.student_code} · {formPreviewTarget.email}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormPreviewTarget(null)}
+                  aria-label="Close Admission Form Preview"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
+                {formPreviewLoading ? (
+                  <p className="py-8 text-center text-slate-500">Loading Admission Form...</p>
+                ) : !formPreviewData?.has_form || !formPreviewData.form ? (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                    No Admission Form record is linked to this student yet.
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className={`flex items-center justify-between rounded-xl border px-3 py-2 font-semibold ${
+                        formPreviewData.is_complete
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-amber-200 bg-amber-50 text-amber-800"
+                      }`}
+                    >
+                      <span>
+                        {formPreviewData.is_complete
+                          ? "All required fields completed ✓"
+                          : `Missing ${formPreviewData.missing_fields.length} field(s)`}
+                      </span>
+                      <span className="uppercase">{formPreviewData.form.preferred_shift} Shift</span>
+                    </div>
+
+                    {[
+                      {
+                        title: "1. Student Details",
+                        rows: [
+                          ["Full Name", formPreviewData.form.full_name],
+                          ["Date of Birth", formPreviewData.form.date_of_birth],
+                          ["Gender", formPreviewData.form.gender],
+                          ["CNIC / Passport", formPreviewData.form.cnic_or_passport],
+                          ["Mobile / WhatsApp", formPreviewData.form.mobile_whatsapp],
+                          ["Email", formPreviewData.form.email],
+                          ["Occupation", formPreviewData.form.occupation],
+                          ["Current Address", formPreviewData.form.current_address],
+                        ],
+                      },
+                      {
+                        title: "2. Course & Shift Details",
+                        rows: [
+                          ["Course", formPreviewData.form.course],
+                          ["Preferred Shift", formPreviewData.form.preferred_shift],
+                          ["Class Timing", formPreviewData.form.preferred_class_timing],
+                          ["Admission Date", formPreviewData.form.admission_date],
+                          ["Study Destination", formPreviewData.form.study_destination],
+                          ["Purpose", formPreviewData.form.purpose],
+                          ["Target Band", formPreviewData.form.target_band],
+                        ],
+                      },
+                      {
+                        title: "3. Parent Details",
+                        rows: [
+                          ["Parent / Husband", formPreviewData.form.parent_name],
+                          ["Relationship", formPreviewData.form.parent_relationship],
+                          ["Contact", formPreviewData.form.parent_contact],
+                          ["Occupation", formPreviewData.form.parent_occupation],
+                          ["Address", formPreviewData.form.parent_address || "Same as student"],
+                        ],
+                      },
+                      {
+                        title: "4. Educational Background & Declaration",
+                        rows: [
+                          ["Last Qualification", formPreviewData.form.last_qualification],
+                          ["School / College", formPreviewData.form.school_college],
+                          ["Studying / Working", formPreviewData.form.currently_studying_working],
+                          [
+                            "Prior IELTS/PTE",
+                            formPreviewData.form.ielts_pte_taken_before
+                              ? `${formPreviewData.form.previous_test_type} (${formPreviewData.form.previous_score})`
+                              : "No",
+                          ],
+                          ["Student Signature", formPreviewData.form.student_signature],
+                          ["Declaration Date", formPreviewData.form.declaration_date],
+                        ],
+                      },
+                    ].map((section) => (
+                      <div
+                        key={section.title}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3"
+                      >
+                        <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#991623]">
+                          {section.title}
+                        </h3>
+                        <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+                          {section.rows.map(([k, v]) => (
+                            <div key={k} className="flex justify-between gap-2 border-b border-slate-200/60 pb-1">
+                              <dt className="font-semibold text-slate-500">{k}:</dt>
+                              <dd className="text-right font-medium text-slate-900">{v || "—"}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>,
           document.body,
         )}
     </div>

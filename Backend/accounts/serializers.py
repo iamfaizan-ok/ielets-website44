@@ -3,7 +3,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from .models import UserActivityLog
+from .models import AdmissionForm, UserActivityLog
 from .services import validate_balanced_password
 
 User = get_user_model()
@@ -68,6 +68,79 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.set_password(password)
         user.save()
         return user
+
+
+class AdmissionFormSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AdmissionForm
+        fields = (
+            "submission_token",
+            "full_name",
+            "date_of_birth",
+            "gender",
+            "cnic_or_passport",
+            "mobile_whatsapp",
+            "email",
+            "occupation",
+            "current_address",
+            "course",
+            "preferred_shift",
+            "preferred_class_timing",
+            "admission_date",
+            "study_destination",
+            "purpose",
+            "target_band",
+            "parent_name",
+            "parent_relationship",
+            "parent_contact",
+            "parent_occupation",
+            "parent_address",
+            "last_qualification",
+            "school_college",
+            "currently_studying_working",
+            "ielts_pte_taken_before",
+            "previous_test_type",
+            "previous_score",
+            "declaration_accepted",
+            "student_signature",
+            "declaration_date",
+            "created_at",
+        )
+        read_only_fields = ("submission_token", "created_at")
+
+    def validate_email(self, value: str) -> str:
+        normalized = value.strip().lower()
+        domain = normalized.split("@")[-1] if "@" in normalized else ""
+        if domain in {"gamil.com", "gmial.com", "gmal.com", "gnail.com", "gmail.con"}:
+            raise serializers.ValidationError(
+                "Did you mean @gmail.com? Please check your email spelling."
+            )
+        return normalized
+
+    def validate_declaration_accepted(self, value: bool) -> bool:
+        if not value:
+            raise serializers.ValidationError(
+                "You must accept the student declaration before submitting."
+            )
+        return value
+
+    def validate(self, attrs: dict) -> dict:
+        taken_before = bool(attrs.get("ielts_pte_taken_before"))
+        prev_type = (attrs.get("previous_test_type") or "").strip()
+        prev_score = (attrs.get("previous_score") or "").strip()
+        if taken_before:
+            if prev_type not in {"IELTS", "PTE"}:
+                raise serializers.ValidationError(
+                    {"previous_test_type": "Please select IELTS or PTE."}
+                )
+            if not prev_score:
+                raise serializers.ValidationError(
+                    {"previous_score": "Please enter your previous score."}
+                )
+        else:
+            attrs["previous_test_type"] = ""
+            attrs["previous_score"] = ""
+        return attrs
 
 
 class UserProfileSerializer(serializers.ModelSerializer):

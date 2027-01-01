@@ -166,6 +166,20 @@ class AdminMeView(APIView):
 
 
 def _serialize_pending_user(user) -> dict:
+    admission = getattr(user, "admission_form", None)
+    if admission is None:
+        admission_status = {
+            "has_form": False,
+            "is_complete": False,
+            "missing_count": 25,
+        }
+    else:
+        missing = admission.missing_required_fields()
+        admission_status = {
+            "has_form": True,
+            "is_complete": len(missing) == 0,
+            "missing_count": len(missing),
+        }
     return {
         "id": user.id,
         "student_code": user.student_code or "",
@@ -174,6 +188,7 @@ def _serialize_pending_user(user) -> dict:
         "is_verified": bool(user.is_verified),
         "is_approved": bool(user.is_approved),
         "date_joined": user.date_joined.isoformat() if user.date_joined else None,
+        "admission_status": admission_status,
     }
 
 
@@ -184,7 +199,8 @@ class PendingStudentListView(APIView):
 
     def get(self, _request):
         pending_users = (
-            User.objects.filter(
+            User.objects.select_related("admission_form")
+            .filter(
                 is_staff=False,
                 is_superuser=False,
                 is_verified=True,
@@ -196,6 +212,39 @@ class PendingStudentListView(APIView):
         )
         serialized = [_serialize_pending_user(u) for u in pending_users]
         return Response({"users": serialized, "count": len(serialized)})
+
+
+class PendingStudentAdmissionFormView(APIView):
+    """Admin-only preview of a student's submitted Admission Form."""
+
+    permission_classes = [IsAdminStaff]
+
+    def get(self, _request, pk: int):
+        from accounts.models import AdmissionForm
+        from accounts.serializers import AdmissionFormSerializer
+
+        student_user = get_object_or_404(User, pk=pk, is_staff=False, is_superuser=False)
+        admission = AdmissionForm.objects.filter(user=student_user).first()
+        if admission is None:
+            return Response(
+                {
+                    "has_form": False,
+                    "is_complete": False,
+                    "missing_fields": ["admission_form"],
+                    "form": None,
+                },
+                status=status.HTTP_200_OK,
+            )
+        missing = admission.missing_required_fields()
+        return Response(
+            {
+                "has_form": True,
+                "is_complete": len(missing) == 0,
+                "missing_fields": missing,
+                "form": AdmissionFormSerializer(admission).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 ALLOWED_VERIFICATION_COURSES = ("IELTS", "PTE", "Duolingo", "Spoken English")

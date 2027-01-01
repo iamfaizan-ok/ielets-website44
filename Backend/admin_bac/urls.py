@@ -7,6 +7,7 @@ from .views import (
     AdminMeView,
     ApprovePendingStudentView,
     DeletePendingStudentView,
+    PendingStudentAdmissionFormView,
     PendingStudentListView,
 )
 
@@ -18,6 +19,11 @@ urlpatterns = [
     path("auth/logout/", AdminLogoutView.as_view(), name="auth-logout"),
     path("auth/me/", AdminMeView.as_view(), name="auth-me"),
     path("verification/", PendingStudentListView.as_view(), name="verification-list"),
+    path(
+        "verification/<int:pk>/admission-form/",
+        PendingStudentAdmissionFormView.as_view(),
+        name="verification-admission-form",
+    ),
     path(
         "verification/<int:pk>/approve/",
         ApprovePendingStudentView.as_view(),
