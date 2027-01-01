@@ -110,7 +110,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const refreshStudents = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await fetchStudents(shiftFilter);
+      const list = await fetchStudents(shiftFilter, { force: true });
       setStudents(list);
     } catch (err) {
       setApiError(err instanceof Error ? err.message : "Failed to load students.");
@@ -150,8 +150,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const userId = user?.id ?? null;
+
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     let active = true;
     setLoading(true);
     fetchStudents(shiftFilter)
@@ -169,7 +171,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [user, shiftFilter]);
+  }, [userId, shiftFilter]);
 
   async function login(username: string, password: string) {
     const session = await adminLogin(username, password);

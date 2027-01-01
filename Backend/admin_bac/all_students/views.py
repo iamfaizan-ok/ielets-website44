@@ -3,8 +3,10 @@ import logging
 import secrets
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Avg, Q, Sum
+from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import status
@@ -47,6 +49,14 @@ def parse_shift_param(request) -> str | None:
     raise ValidationError({"detail": "shift must be either 'morning' or 'evening'."})
 
 
+def bump_admin_students_cache() -> None:
+    cache.set(
+        "admin_bac:students_ver",
+        int(cache.get("admin_bac:students_ver", 1)) + 1,
+        timeout=3600,
+    )
+
+
 def _build_serializer_context(students):
     days = rolling_four_days()
     student_ids = [s.id for s in students]
@@ -60,12 +70,19 @@ class StudentListCreateView(APIView):
     permission_classes = [IsAdminStaff]
 
     def get(self, request):
-        qs = AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE).annotate(
-            paid_total=Sum("payments__amount")
-        )
         shift_filter = parse_shift_param(request)
         search = (request.query_params.get("search") or "").strip()
         course = (request.query_params.get("course") or "").strip()
+
+        ver = cache.get("admin_bac:students_ver", 1)
+        cache_key = f"admin_bac:students:v{ver}:{shift_filter or 'all'}:{course.lower()}:{search.lower()}"
+        cached_payload = cache.get(cache_key)
+        if cached_payload is not None:
+            return Response(cached_payload)
+
+        qs = AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE).annotate(
+            paid_total=Coalesce(Sum("payments__amount"), 0)
+        )
         if shift_filter:
             qs = qs.filter(shift=shift_filter)
         if search:
@@ -77,12 +94,15 @@ class StudentListCreateView(APIView):
         serializer = AdminStudentSerializer(
             students, many=True, context=_build_serializer_context(students)
         )
-        return Response({"students": serializer.data, "count": len(students)})
+        payload = {"students": serializer.data, "count": len(students)}
+        cache.set(cache_key, payload, timeout=10)
+        return Response(payload)
 
     def post(self, request):
         serializer = AdminStudentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         student = serializer.save()
+        bump_admin_students_cache()
         return Response(
             AdminStudentSerializer(student, context=_build_serializer_context([student])).data,
             status=status.HTTP_201_CREATED,
@@ -123,6 +143,7 @@ class StudentDetailView(APIView):
                     "new_shift": student.shift,
                 },
             )
+        bump_admin_students_cache()
         return Response(
             AdminStudentSerializer(student, context=_build_serializer_context([student])).data
         )
@@ -172,6 +193,7 @@ class StudentDetailView(APIView):
                     EmailOTP.objects.filter(email__iexact=linked_user.email).delete()
                 linked_user.delete()
 
+        bump_admin_students_cache()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -570,7 +592,11 @@ class AlumniListView(APIView):
             }
         )
 
-        students = list(filtered_qs.order_by("-graduated_at", "-id"))
+        students = list(
+            filtered_qs.annotate(paid_total=Coalesce(Sum("payments__amount"), 0)).order_by(
+                "-graduated_at", "-id"
+            )
+        )
         serializer = AdminStudentSerializer(
             students, many=True, context=_build_serializer_context(students)
         )
@@ -606,7 +632,11 @@ class AlumniExportView(APIView):
             )
 
         _base, filtered_qs, date_basis, year_val, month_vals = _filter_alumni_queryset(request)
-        students = list(filtered_qs.order_by("-graduated_at", "-id"))
+        students = list(
+            filtered_qs.annotate(paid_total=Coalesce(Sum("payments__amount"), 0)).order_by(
+                "-graduated_at", "-id"
+            )
+        )
 
         emails = [s.linked_user_email.lower() for s in students if s.linked_user_email]
         score_by_email: dict[str, str] = {}

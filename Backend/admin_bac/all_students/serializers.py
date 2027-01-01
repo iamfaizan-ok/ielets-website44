@@ -67,8 +67,8 @@ class AdminStudentSerializer(serializers.ModelSerializer):
         return value.strip() or "IELTS Academic"
 
     def get_paidAmount(self, obj: AdminStudent) -> int:
-        if hasattr(obj, "paid_total") and obj.paid_total is not None:
-            return int(obj.paid_total)
+        if hasattr(obj, "paid_total"):
+            return int(obj.paid_total or 0)
         total = obj.payments.aggregate(total=Sum("amount"))["total"]
         return int(total or 0)
 
@@ -82,8 +82,9 @@ class AdminStudentSerializer(serializers.ModelSerializer):
 
     def get_attendance(self, obj: AdminStudent) -> list[bool]:
         days = self.context.get("days") or rolling_four_days()
-        records = self.context.get("attendance_map", {}).get(obj.id)
-        if records is None:
+        if "attendance_map" in self.context:
+            records = self.context["attendance_map"].get(obj.id, {})
+        else:
             records = {
                 rec.date: rec.is_present
                 for rec in obj.attendance_records.filter(date__in=days)

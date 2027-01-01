@@ -3,13 +3,18 @@ import re
 
 from django.db import transaction
 from django.db.models import Sum
+from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from admin_bac.all_students.models import AdminStudent
 from admin_bac.all_students.serializers import AdminStudentSerializer, rolling_four_days
-from admin_bac.all_students.views import _build_serializer_context, parse_shift_param
+from admin_bac.all_students.views import (
+    _build_serializer_context,
+    bump_admin_students_cache,
+    parse_shift_param,
+)
 from admin_bac.permissions import AdminMutationThrottle, IsAdminStaff
 
 from .models import AttendanceRecord, AttendanceSettings
@@ -35,7 +40,7 @@ class AttendanceOverviewView(APIView):
         qs = AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE)
         if shift_filter:
             qs = qs.filter(shift=shift_filter)
-        students = list(qs.annotate(paid_total=Sum("payments__amount")))
+        students = list(qs.annotate(paid_total=Coalesce(Sum("payments__amount"), 0)))
         ctx = _build_serializer_context(students)
         serializer = AdminStudentSerializer(students, many=True, context=ctx)
         return Response(
@@ -105,6 +110,7 @@ class AttendanceToggleView(APIView):
             record.is_present = not record.is_present
             record.save(update_fields=["is_present", "updated_at"])
 
+        bump_admin_students_cache()
         return Response(
             {
                 "student": AdminStudentSerializer(

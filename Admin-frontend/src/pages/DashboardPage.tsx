@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { memo, useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -14,11 +14,29 @@ import { useAdmin } from "../context/AdminContext";
 export function DashboardPage() {
   const { students, shiftFilter, setShiftFilter } = useAdmin();
 
-  const totalStudents = students.length;
-  const todayPresent = students.filter((s) => s.attendance[3]).length;
-  const todayAbsent = totalStudents - todayPresent;
-  const feeCollected = students.reduce((sum, s) => sum + s.paidAmount, 0);
-  const expectedFee = students.reduce((sum, s) => sum + s.standardFee, 0);
+  const {
+    totalStudents,
+    todayPresent,
+    todayAbsent,
+    feeCollected,
+    expectedFee,
+  } = useMemo(() => {
+    let present = 0;
+    let collected = 0;
+    let expected = 0;
+    for (const s of students) {
+      if (s.attendance[3]) present += 1;
+      collected += s.paidAmount;
+      expected += s.standardFee;
+    }
+    return {
+      totalStudents: students.length,
+      todayPresent: present,
+      todayAbsent: students.length - present,
+      feeCollected: collected,
+      expectedFee: expected,
+    };
+  }, [students]);
 
   return (
     <div className="space-y-3">
@@ -140,8 +158,8 @@ export function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-[#c41e2e]">
-                    <Icon className="h-4.5 w-4.5" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-[#c41e2e]">
+                    <Icon className="h-5 w-5" />
                   </span>
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                     {card.badge}
@@ -166,7 +184,7 @@ export function DashboardPage() {
   );
 }
 
-function DigitalCircularStat({
+const DigitalCircularStat = memo(function DigitalCircularStat({
   label,
   meta,
   target,
@@ -260,4 +278,4 @@ function DigitalCircularStat({
       <p className="text-xs text-slate-500">{meta}</p>
     </div>
   );
-}
+});

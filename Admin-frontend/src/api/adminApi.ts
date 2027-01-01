@@ -72,6 +72,50 @@ export function clearAdminSession() {
   sessionStorage.removeItem(ACCESS_KEY);
   sessionStorage.removeItem(REFRESH_KEY);
   sessionStorage.removeItem(USER_KEY);
+  invalidateAdminCache();
+}
+
+const ADMIN_GET_TTL_MS = 15_000;
+const adminGetCache = new Map<string, { expiresAt: number; data: unknown }>();
+const adminInFlight = new Map<string, Promise<unknown>>();
+
+export function invalidateAdminCache(prefix?: string) {
+  if (!prefix) {
+    adminGetCache.clear();
+    adminInFlight.clear();
+    return;
+  }
+  for (const key of adminGetCache.keys()) {
+    if (key.startsWith(prefix)) adminGetCache.delete(key);
+  }
+}
+
+async function cachedGet<T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  { force = false }: { force?: boolean } = {},
+): Promise<T> {
+  const now = Date.now();
+  if (!force) {
+    const hit = adminGetCache.get(key);
+    if (hit && hit.expiresAt > now) {
+      return hit.data as T;
+    }
+    const pending = adminInFlight.get(key);
+    if (pending) {
+      return pending as Promise<T>;
+    }
+  }
+  const promise = fetcher()
+    .then((data) => {
+      adminGetCache.set(key, { expiresAt: Date.now() + ADMIN_GET_TTL_MS, data });
+      return data;
+    })
+    .finally(() => {
+      adminInFlight.delete(key);
+    });
+  adminInFlight.set(key, promise);
+  return promise;
 }
 
 async function apiRequest<T>(
@@ -168,28 +212,38 @@ export function fetchAdminMe() {
 
 export async function fetchStudents(
   shift?: "All" | "Morning" | "Evening",
+  options?: { force?: boolean },
 ): Promise<AdminStudent[]> {
   const qs =
     shift === "Morning" || shift === "Evening"
       ? `?shift=${shift.toLowerCase()}`
       : "";
-  const data = await apiRequest<{ students: AdminStudent[] }>(`/all-students/${qs}`);
-  return data.students;
+  const path = `/all-students/${qs}`;
+  return cachedGet(
+    path,
+    async () => {
+      const data = await apiRequest<{ students: AdminStudent[] }>(path);
+      return data.students;
+    },
+    options,
+  );
 }
 
-export function createStudent(payload: {
+export async function createStudent(payload: {
   name: string;
   studentId: string;
   course: string;
   shift: "Morning" | "Evening";
 }) {
-  return apiRequest<AdminStudent>("/all-students/", {
+  const res = await apiRequest<AdminStudent>("/all-students/", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  invalidateAdminCache("/all-students/");
+  return res;
 }
 
-export function patchStudent(
+export async function patchStudent(
   id: number,
   payload: {
     name: string;
@@ -198,41 +252,48 @@ export function patchStudent(
     shift: "Morning" | "Evening";
   },
 ) {
-  return apiRequest<AdminStudent>(`/all-students/${id}/`, {
+  const res = await apiRequest<AdminStudent>(`/all-students/${id}/`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+  invalidateAdminCache("/all-students/");
+  return res;
 }
 
-export function removeStudent(id: number, confirmPassword?: string) {
-  return apiRequest<void>(`/all-students/${id}/`, {
+export async function removeStudent(id: number, confirmPassword?: string) {
+  await apiRequest<void>(`/all-students/${id}/`, {
     method: "DELETE",
     body: confirmPassword ? JSON.stringify({ confirm_password: confirmPassword }) : undefined,
   });
+  invalidateAdminCache("/all-students/");
 }
 
-export function passOutStudent(
+export async function passOutStudent(
   id: number,
   payload: { graduated_at?: string; notes?: string },
 ): Promise<{ detail: string; student: AdminStudent }> {
-  return apiRequest<{ detail: string; student: AdminStudent }>(
+  const res = await apiRequest<{ detail: string; student: AdminStudent }>(
     `/all-students/${id}/pass-out/`,
     {
       method: "POST",
       body: JSON.stringify(payload),
     },
   );
+  invalidateAdminCache("/all-students/");
+  return res;
 }
 
-export function restoreAlumniStudent(
+export async function restoreAlumniStudent(
   id: number,
 ): Promise<{ detail: string; new_student_id: string; student: AdminStudent }> {
-  return apiRequest<{ detail: string; new_student_id: string; student: AdminStudent }>(
+  const res = await apiRequest<{ detail: string; new_student_id: string; student: AdminStudent }>(
     `/all-students/${id}/restore/`,
     {
       method: "POST",
     },
   );
+  invalidateAdminCache("/all-students/");
+  return res;
 }
 
 export interface AlumniReportResponse {
@@ -313,6 +374,7 @@ export async function recordStudentPayment(
     method: "POST",
     body: JSON.stringify({ student_id: studentId, amount, note }),
   });
+  invalidateAdminCache("/all-students/");
   return data.student;
 }
 
@@ -324,6 +386,7 @@ export async function toggleStudentAttendance(
     method: "POST",
     body: JSON.stringify({ student_id: studentId, day_index: dayIndex }),
   });
+  invalidateAdminCache("/all-students/");
   return data.student;
 }
 
@@ -388,16 +451,23 @@ export interface AdmissionFormPreviewResponse {
 export async function fetchPendingAdmissionForm(
   userId: number,
 ): Promise<AdmissionFormPreviewResponse> {
-  return apiRequest<AdmissionFormPreviewResponse>(
-    `/verification/${userId}/admission-form/`,
-  );
+  const path = `/verification/${userId}/admission-form/`;
+  return cachedGet(path, () => apiRequest<AdmissionFormPreviewResponse>(path));
 }
 
-export async function fetchPendingUsers(): Promise<PendingVerificationUser[]> {
-  const data = await apiRequest<{ users: PendingVerificationUser[]; count: number }>(
+export async function fetchPendingUsers(options?: {
+  force?: boolean;
+}): Promise<PendingVerificationUser[]> {
+  return cachedGet(
     "/verification/",
+    async () => {
+      const data = await apiRequest<{ users: PendingVerificationUser[]; count: number }>(
+        "/verification/",
+      );
+      return data.users;
+    },
+    options,
   );
-  return data.users;
 }
 
 export interface ApprovePendingPayload {
@@ -419,13 +489,16 @@ export async function approvePendingUser(
       body: payload ? JSON.stringify(payload) : undefined,
     },
   );
+  invalidateAdminCache("/verification/");
+  invalidateAdminCache("/all-students/");
   return data.user;
 }
 
-export function deletePendingUser(id: number): Promise<void> {
-  return apiRequest<void>(`/verification/${id}/`, {
+export async function deletePendingUser(id: number): Promise<void> {
+  await apiRequest<void>(`/verification/${id}/`, {
     method: "DELETE",
   });
+  invalidateAdminCache("/verification/");
 }
 
 export interface StudentStatusDetail {

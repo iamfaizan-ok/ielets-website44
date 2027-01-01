@@ -1,12 +1,17 @@
 from django.db import transaction
 from django.db.models import Sum
+from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from admin_bac.all_students.models import AdminStudent
 from admin_bac.all_students.serializers import AdminStudentSerializer
-from admin_bac.all_students.views import _build_serializer_context, parse_shift_param
+from admin_bac.all_students.views import (
+    _build_serializer_context,
+    bump_admin_students_cache,
+    parse_shift_param,
+)
 from admin_bac.permissions import AdminMutationThrottle, IsAdminStaff
 
 from .models import FeePayment
@@ -27,7 +32,7 @@ class FinanceSummaryView(APIView):
         qs = AdminStudent.objects.filter(status=AdminStudent.Status.ACTIVE)
         if shift_filter:
             qs = qs.filter(shift=shift_filter)
-        students = list(qs.annotate(paid_total=Sum("payments__amount")))
+        students = list(qs.annotate(paid_total=Coalesce(Sum("payments__amount"), 0)))
         expected_total = sum(s.standard_fee for s in students)
         total_collected = sum(int(s.paid_total or 0) for s in students)
         pending_receivables = max(0, expected_total - total_collected)
@@ -113,6 +118,7 @@ class RecordPaymentView(APIView):
             for p in student.payments.all().order_by("-paid_at", "-id")
         ]
 
+        bump_admin_students_cache()
         return Response(
             {
                 "payment": {

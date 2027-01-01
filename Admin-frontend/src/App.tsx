@@ -1,9 +1,18 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { AdminLayout } from "./components/AdminLayout";
-import { AdminLoginPage } from "./components/AdminLoginPage";
 import { AdminProvider, useAdmin } from "./context/AdminContext";
-import { DashboardPage } from "./pages/DashboardPage";
+
+const AdminLayout = lazy(() =>
+  import("./components/AdminLayout").then((m) => ({ default: m.AdminLayout })),
+);
+const AdminLoginPage = lazy(() =>
+  import("./components/AdminLoginPage").then((m) => ({
+    default: m.AdminLoginPage,
+  })),
+);
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
+);
 
 const AlumniPage = lazy(() =>
   import("./pages/AlumniPage").then((m) => ({ default: m.AlumniPage })),
@@ -28,36 +37,63 @@ function AdminShell() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#eaecef] text-sm font-semibold text-slate-600">
-        Verifying admin session...
+      <div className="min-h-screen bg-[#eaecef] p-6">
+        <div className="mx-auto max-w-[1440px] space-y-4 animate-pulse">
+          <div className="h-14 rounded-2xl bg-white/80" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="h-28 rounded-2xl bg-white/80" />
+            <div className="h-28 rounded-2xl bg-white/80" />
+            <div className="h-28 rounded-2xl bg-white/80" />
+            <div className="h-28 rounded-2xl bg-white/80" />
+          </div>
+          <div className="h-64 rounded-2xl bg-white/80" />
+        </div>
       </div>
     );
   }
 
   if (!user) {
-    return <AdminLoginPage />;
-  }
-
-  return (
-    <AdminLayout>
+    return (
       <Suspense
         fallback={
-          <div className="py-8 text-center text-sm font-medium text-slate-500">
-            Loading workspace...
+          <div className="flex min-h-screen items-center justify-center bg-[#eaecef] text-sm font-semibold text-slate-600">
+            Loading sign in...
           </div>
         }
       >
-        <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/verification" element={<StudentVerificationPage />} />
-          <Route path="/students" element={<StudentsPage />} />
-          <Route path="/attendance" element={<AttendancePage />} />
-          <Route path="/finance" element={<FinancePage />} />
-          <Route path="/alumni" element={<AlumniPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AdminLoginPage />
       </Suspense>
-    </AdminLayout>
+    );
+  }
+
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#eaecef] text-sm font-semibold text-slate-600">
+          Loading admin portal...
+        </div>
+      }
+    >
+      <AdminLayout>
+        <Suspense
+          fallback={
+            <div className="py-8 text-center text-sm font-medium text-slate-500">
+              Loading workspace...
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/verification" element={<StudentVerificationPage />} />
+            <Route path="/students" element={<StudentsPage />} />
+            <Route path="/attendance" element={<AttendancePage />} />
+            <Route path="/finance" element={<FinancePage />} />
+            <Route path="/alumni" element={<AlumniPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </AdminLayout>
+    </Suspense>
   );
 }
 
