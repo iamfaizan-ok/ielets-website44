@@ -2,22 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, FileText, Loader2, ShieldCheck, X } from "lucide-react";
+import { CheckCircle2, FileText, X } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/apiClient";
 
 export interface CompletedAdmissionPayload {
   admission_token: string;
   email: string;
   full_name: string;
-  preferred_shift: "Morning" | "Afternoon" | "Evening";
-}
-
-interface ShiftCheckState {
-  shift: "Morning" | "Afternoon" | "Evening";
-  loading: boolean;
-  valid?: boolean;
-  status?: string;
-  message?: string;
+  preferred_shift: "Morning" | "Evening";
 }
 
 const INPUT_CLS =
@@ -50,16 +42,11 @@ export function AdmissionFormModal({
 
   // 2. Course & Shift Details
   const [course, setCourse] = useState<"IELTS" | "PTE" | "ENGLISH LANGUAGE">("IELTS");
-  const [preferredShift, setPreferredShift] = useState<"Morning" | "Afternoon" | "Evening">("Morning");
+  const [preferredShift, setPreferredShift] = useState<"Morning" | "Evening">("Morning");
   const [preferredTiming, setPreferredTiming] = useState("9:00 AM - 11:00 AM");
   const [admissionDate, setAdmissionDate] = useState(today);
   const [studyDestination, setStudyDestination] = useState("");
   const [purpose, setPurpose] = useState<"Study" | "Work" | "Immigration">("Study");
-  const [targetBand, setTargetBand] = useState("7.0");
-  const [shiftCheck, setShiftCheck] = useState<ShiftCheckState>({
-    shift: "Morning",
-    loading: false,
-  });
 
   // 3. Parent Details
   const [parentName, setParentName] = useState("");
@@ -90,42 +77,6 @@ export function AdmissionFormModal({
     }
   }, [open, initialEmail, email]);
 
-  useEffect(() => {
-    if (!open) return;
-    void verifyShift("Morning");
-  }, [open]);
-
-  async function verifyShift(shift: "Morning" | "Afternoon" | "Evening") {
-    setPreferredShift(shift);
-    setShiftCheck({ shift, loading: true });
-    try {
-      const res = await apiFetch<{
-        valid: boolean;
-        shift: "Morning" | "Afternoon" | "Evening";
-        available: boolean;
-        status: string;
-        message: string;
-      }>(`/accounts/shift-availability/?shift=${encodeURIComponent(shift)}`, {
-        auth: false,
-      });
-      setShiftCheck({
-        shift,
-        loading: false,
-        valid: res.valid && res.available,
-        status: res.status,
-        message: res.message,
-      });
-    } catch (err) {
-      setShiftCheck({
-        shift,
-        loading: false,
-        valid: false,
-        status: "Unavailable",
-        message: err instanceof ApiError ? err.message : "Could not verify shift.",
-      });
-    }
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
@@ -153,7 +104,6 @@ export function AdmissionFormModal({
           admission_date: admissionDate,
           study_destination: studyDestination.trim(),
           purpose,
-          target_band: targetBand.trim(),
           parent_name: parentName.trim(),
           parent_relationship: parentRelationship.trim(),
           parent_contact: parentContact.trim(),
@@ -357,13 +307,13 @@ export function AdmissionFormModal({
             <div>
               <label className={LABEL_CLS}>Preferred Shift *</label>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                {(["Morning", "Afternoon", "Evening"] as const).map((shift) => {
+                {(["Morning", "Evening"] as const).map((shift) => {
                   const active = preferredShift === shift;
                   return (
                     <button
                       key={shift}
                       type="button"
-                      onClick={() => void verifyShift(shift)}
+                      onClick={() => setPreferredShift(shift)}
                       aria-pressed={active}
                       className={`rounded-full border px-4 py-1.5 text-xs font-bold transition-colors ${
                         active
@@ -375,33 +325,10 @@ export function AdmissionFormModal({
                     </button>
                   );
                 })}
-
-                <span
-                  aria-live="polite"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
-                    shiftCheck.loading
-                      ? "bg-slate-100 text-slate-600"
-                      : shiftCheck.valid
-                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                        : "bg-rose-50 text-rose-800 border border-rose-200"
-                  }`}
-                >
-                  {shiftCheck.loading ? (
-                    <>
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                      Checking {shiftCheck.shift}...
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      {shiftCheck.status || "Verified"}: {shiftCheck.message || `${preferredShift} selected`}
-                    </>
-                  )}
-                </span>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className={LABEL_CLS}>Admission Date *</label>
                 <input
@@ -436,17 +363,6 @@ export function AdmissionFormModal({
                   <option value="Work">Work</option>
                   <option value="Immigration">Immigration</option>
                 </select>
-              </div>
-              <div>
-                <label className={LABEL_CLS}>Target IELTS Band *</label>
-                <input
-                  type="text"
-                  required
-                  value={targetBand}
-                  onChange={(e) => setTargetBand(e.target.value)}
-                  placeholder="e.g. 7.0"
-                  className={INPUT_CLS}
-                />
               </div>
             </div>
           </fieldset>
@@ -645,7 +561,7 @@ export function AdmissionFormModal({
             </button>
             <button
               type="submit"
-              disabled={submitting || !shiftCheck.valid}
+              disabled={submitting}
               className="inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-forest-dark disabled:opacity-60"
             >
               <CheckCircle2 className="h-4 w-4" />

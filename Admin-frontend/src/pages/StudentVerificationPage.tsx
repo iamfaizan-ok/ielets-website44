@@ -648,7 +648,6 @@ export function StudentVerificationPage() {
                           ["Admission Date", formPreviewData.form.admission_date],
                           ["Study Destination", formPreviewData.form.study_destination],
                           ["Purpose", formPreviewData.form.purpose],
-                          ["Target Band", formPreviewData.form.target_band],
                         ],
                       },
                       {

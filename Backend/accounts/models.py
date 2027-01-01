@@ -169,7 +169,7 @@ class AdmissionForm(models.Model):
     admission_date = models.DateField()
     study_destination = models.CharField(max_length=120)
     purpose = models.CharField(max_length=24, choices=Purpose.choices)
-    target_band = models.CharField(max_length=16)
+    target_band = models.CharField(max_length=16, blank=True, default="")
 
     # 3. Parent Details
     parent_name = models.CharField(max_length=150)
@@ -209,7 +209,6 @@ class AdmissionForm(models.Model):
         "admission_date",
         "study_destination",
         "purpose",
-        "target_band",
         "parent_name",
         "parent_relationship",
         "parent_contact",
