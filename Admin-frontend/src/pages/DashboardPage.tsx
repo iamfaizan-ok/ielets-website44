@@ -21,9 +21,9 @@ export function DashboardPage() {
   const expectedFee = students.reduce((sum, s) => sum + s.standardFee, 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Clean Open Header (No Box, Tight Vertical Spacing) */}
-      <section className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-300/60 pb-3.5">
+      <section className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-300/60 pb-2.5">
         <div>
           <h1 className="font-serif text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Welcome back, Administrator
@@ -66,7 +66,7 @@ export function DashboardPage() {
       </section>
 
       {/* 4 Animated Digital Circular Gauges (no boxes) */}
-      <section className="grid grid-cols-2 gap-4 py-1 lg:grid-cols-4 justify-items-center">
+      <section className="grid grid-cols-2 gap-2.5 sm:gap-3 py-0.5 lg:grid-cols-4 justify-items-center">
         <DigitalCircularStat
           label="Total Students"
           meta="Active enrolled"
@@ -107,7 +107,7 @@ export function DashboardPage() {
       </section>
 
       {/* 3 Quick Workspace Cards */}
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-2.5 sm:gap-3 md:grid-cols-3">
         {[
           {
             to: "/students",
@@ -136,7 +136,7 @@ export function DashboardPage() {
             <Link
               key={card.to}
               to={card.to}
-              className="group flex flex-col justify-between rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#c41e2e]/35 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-3xl border border-[#c41e2e]/15 bg-[#f5f6f8] p-3 sm:p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#c41e2e]/35 hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -147,14 +147,14 @@ export function DashboardPage() {
                     {card.badge}
                   </span>
                 </div>
-                <h2 className="mt-5 font-serif text-xl font-bold text-slate-900 group-hover:text-[#c41e2e]">
+                <h2 className="mt-3 font-serif text-xl font-bold text-slate-900 group-hover:text-[#c41e2e]">
                   {card.title}
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+                <p className="mt-1 text-sm leading-relaxed text-slate-500">
                   {card.desc}
                 </p>
               </div>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-sm font-bold text-[#c41e2e]">
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-sm font-bold text-[#c41e2e]">
                 <span>Open workspace</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>

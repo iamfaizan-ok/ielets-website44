@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -39,9 +39,9 @@ export function DashboardAnalytics() {
   const visibleHistory = user?.id ? history : [];
 
   return (
-    <section id="history-analytics" className="site-container pb-6">
-      <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+    <section id="history-analytics" className="site-container pb-4">
+      <div className="rounded-3xl border border-border bg-surface p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-forest">
               <BarChart3 className="h-3.5 w-3.5" />

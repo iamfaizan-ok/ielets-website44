@@ -73,11 +73,11 @@ export function SkillLearningModule({
   return (
     <section
       id={module.id}
-      className="site-container pb-8"
+      className="site-container pb-5"
     >
       <div>
         {/* Compact Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 border-b border-border pb-3.5 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-forest">
               {eyebrowOverride ?? module.eyebrow}
@@ -108,11 +108,11 @@ export function SkillLearningModule({
 
         {/* Famous IELTS Teachers (Locked for guests; URLs fetched only when authenticated) */}
         {module.teachers && module.teachers.length > 0 && (
-          <div className="mt-5">
+          <div className="mt-4">
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted">
               {module.teachersHeading}
             </h3>
-            <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-2.5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {module.teachers.map((teacher) => {
                 const resolvedUrl = user ? teacherUrls[teacher.teacherKey] : undefined;
                 const inner = (

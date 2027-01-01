@@ -345,7 +345,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="admin-container flex-1 py-4 sm:py-6">
+        <main className="admin-container flex-1 py-3 sm:py-4 overflow-x-clip">
           {apiError && (
             <div
               role="alert"

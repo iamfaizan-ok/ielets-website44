@@ -22,7 +22,7 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1 pb-6">
+      <main className="flex-1 pb-4 overflow-x-clip">
         <RequireAuth>
           <DashboardHero />
           <DashboardAnalytics />
