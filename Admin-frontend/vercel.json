@@ -1,11 +1,11 @@
 {
   "rewrites": [
     {
-      "source": "/api/admin-bac/:path*",
-      "destination": "https://ielets-website44.onrender.com/api/admin-bac/:path*"
+      "source": "/api/admin-bac/(.*)",
+      "destination": "/api/proxy?path=$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
