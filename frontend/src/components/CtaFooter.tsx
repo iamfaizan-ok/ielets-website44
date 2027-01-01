@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, Check, Lock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { BrandLogo } from "./Navbar";
 
@@ -134,15 +135,47 @@ const SOCIAL_LINKS = [
   },
 ];
 
+const ADMIN_LOGIN_URL = (process.env.NEXT_PUBLIC_ADMIN_URL || "").trim();
+
+function getAdminLoginHref(): string {
+  if (ADMIN_LOGIN_URL) return ADMIN_LOGIN_URL;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+    ) {
+      return `http://${host}:5174`;
+    }
+  }
+  return "http://localhost:5174";
+}
+
 export function Footer() {
   const { user } = useAuth();
+  const pathname = usePathname();
+  const isGeneralPage = pathname === "/";
+
   return (
     <footer className="mt-auto border-t border-border/60 bg-white text-ink">
       <div className="site-container py-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           {/* Left: Logo & College Name */}
-          <div>
+          <div className="flex flex-col items-start gap-2">
             <BrandLogo href={user ? "/dashboard" : "/"} />
+            {isGeneralPage && (
+              <a
+                href={getAdminLoginHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Admin Portal Login"
+                className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2 py-0.5 text-[11px] font-medium text-slate-400/75 transition-colors hover:border-slate-200/80 hover:bg-slate-50 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-300"
+              >
+                <Lock className="h-3 w-3 opacity-70" aria-hidden="true" />
+                <span>Admin</span>
+              </a>
+            )}
           </div>
 
           {/* Right: Social Media Links */}
