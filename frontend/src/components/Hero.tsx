@@ -31,16 +31,16 @@ function HeroMedia() {
   }, []);
 
   return (
-    <div className="relative mx-auto w-full max-w-lg aspect-[4/3] overflow-hidden rounded-3xl border border-rose-200/70 bg-[#F9ECEE] shadow-sm">
+    <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[360px] aspect-square overflow-hidden">
       {preferStatic ? (
         <img
           src={HERO_POSTER_URL}
           alt="Prime IELTS College animated study preview"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain mix-blend-multiply"
         />
       ) : (
         <video
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain mix-blend-multiply"
           src={HERO_VIDEO_URL}
           poster={HERO_POSTER_URL}
           autoPlay
