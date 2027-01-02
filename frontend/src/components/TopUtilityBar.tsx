@@ -150,7 +150,7 @@ export function TopUtilityBar() {
             <button
               type="button"
               onClick={() => openDrawer("contact")}
-              className="rounded-full px-2.5 py-0.5 font-semibold text-slate-100 transition-colors hover:bg-white/15 hover:text-white"
+              className="rounded-full border border-crimson/80 bg-crimson/10 px-2.5 py-0.5 font-semibold text-white transition-colors hover:border-crimson hover:bg-crimson/25"
             >
               Contact
             </button>
