@@ -143,7 +143,12 @@ async function apiRequest<T>(
       signal: options.signal ?? AbortSignal.timeout(65_000),
       headers,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error(
+        "Request timed out. The server may be waking up — please try again.",
+      );
+    }
     throw new Error(
       "Unable to reach the admin backend server. Please verify Django is running.",
     );
@@ -181,15 +186,38 @@ async function apiRequest<T>(
   return data as T;
 }
 
-export function adminLogin(username: string, password: string) {
-  return apiRequest<AdminAuthSession>(
-    "/auth/login/",
-    {
-      method: "POST",
-      body: JSON.stringify({ username: username.trim(), password }),
-    },
-    { auth: false },
-  );
+const LOGIN_TIMEOUT_MS = 12_000;
+
+export async function adminLogin(username: string, password: string) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), LOGIN_TIMEOUT_MS);
+  const startedAt = performance.now();
+  try {
+    const res = await apiRequest<AdminAuthSession>(
+      "/auth/login/",
+      {
+        method: "POST",
+        signal: controller.signal,
+        body: JSON.stringify({ username: username.trim(), password }),
+      },
+      { auth: false },
+    );
+    if (import.meta.env.DEV) {
+      console.info(
+        `[AdminAuth] login_ms=${Math.round(performance.now() - startedAt)}`,
+      );
+    }
+    return res;
+  } catch (err) {
+    if (controller.signal.aborted) {
+      throw new Error(
+        "Sign-in timed out after 12s. The server may be waking up — please tap Sign In again.",
+      );
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export async function adminLogout() {

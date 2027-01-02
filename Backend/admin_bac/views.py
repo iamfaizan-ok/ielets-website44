@@ -1,5 +1,6 @@
 from datetime import date as dt_date, timedelta
 import logging
+import time
 import uuid
 
 from django.conf import settings
@@ -37,6 +38,7 @@ class AdminLoginView(APIView):
     throttle_classes = [AdminAuthThrottle]
 
     def post(self, request):
+        t0 = time.monotonic()
         identifier = (request.data.get("username") or request.data.get("email") or "").strip()
         password = request.data.get("password") or ""
 
@@ -62,10 +64,26 @@ class AdminLoginView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        user_qs = User.objects.only(
+            "id",
+            "username",
+            "email",
+            "first_name",
+            "last_name",
+            "password",
+            "is_active",
+            "is_staff",
+            "active_session_id",
+        )
         if "@" in identifier:
-            user = User.objects.filter(email__iexact=identifier).first()
+            lowered = identifier.lower()
+            user = user_qs.filter(email=lowered).first() or user_qs.filter(
+                email__iexact=identifier
+            ).first()
         else:
-            user = User.objects.filter(username__iexact=identifier).first()
+            user = user_qs.filter(username=identifier).first() or user_qs.filter(
+                username__iexact=identifier
+            ).first()
 
         if user is None or not user.check_password(password):
             increment_lockout_counter(lock_key, timeout=10)
@@ -122,6 +140,7 @@ class AdminLoginView(APIView):
             secure=not settings.DEBUG,
             samesite="Lax",
         )
+        logger.debug("Admin login ok (user_id=%s auth_ms=%d)", user.id, int((time.monotonic() - t0) * 1000))
         return response
 
 

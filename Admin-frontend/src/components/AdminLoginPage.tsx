@@ -12,6 +12,12 @@ export function AdminLoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Prefetch dashboard shell & main page chunks while user enters credentials
+    void import("./AdminLayout");
+    void import("../pages/DashboardPage");
+  }, []);
+
+  useEffect(() => {
     if (!error) return;
     const timer = window.setTimeout(() => setError(null), 5000);
     return () => window.clearTimeout(timer);
@@ -19,6 +25,7 @@ export function AdminLoginPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     const trimmedUser = username.trim();
     if (!trimmedUser || !password) {
       setError("Please enter both admin username/email and password.");
