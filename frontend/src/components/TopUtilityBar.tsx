@@ -129,21 +129,11 @@ export function TopUtilityBar() {
         }`}
       >
         <div className="mx-auto flex h-9 w-full max-w-[1440px] items-center justify-between gap-2 px-3 text-[11px] sm:px-6 sm:text-xs lg:px-8">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <span className="hidden xs:inline-flex items-center gap-1 truncate font-medium text-slate-200 sm:inline-flex">
+          <div className="flex min-w-0 items-center">
+            <span className="inline-flex items-center gap-1 truncate font-medium text-slate-200">
               <Globe className="h-3 w-3 shrink-0 text-rose-300" aria-hidden="true" />
               www.primeIELTS.com
             </span>
-            <span className="hidden text-white/30 sm:inline" aria-hidden="true">
-              |
-            </span>
-            <a
-              href={`tel:${COLLEGE_PHONE}`}
-              className="inline-flex items-center gap-1 truncate font-semibold text-white hover:text-rose-200 transition-colors"
-            >
-              <Phone className="h-3 w-3 shrink-0 text-rose-300" aria-hidden="true" />
-              {COLLEGE_PHONE}
-            </a>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
