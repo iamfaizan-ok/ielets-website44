@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { BrandLogo } from "./Navbar";
 
@@ -11,21 +11,6 @@ const ADMIN_LOGIN_URL = (process.env.NEXT_PUBLIC_ADMIN_URL || "").trim();
 
 export function CtaFooter() {
   const { openAuthModal } = useAuth();
-  const [adminHref, setAdminHref] = useState(
-    ADMIN_LOGIN_URL || "http://localhost:5174"
-  );
-
-  useEffect(() => {
-    if (ADMIN_LOGIN_URL) return;
-    const host = window.location.hostname;
-    if (
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
-    ) {
-      setAdminHref(`http://${host}:5174`);
-    }
-  }, []);
 
   return (
     <>
@@ -62,16 +47,6 @@ export function CtaFooter() {
               Create free account
               <ArrowRight className="h-[18px] w-[18px]" />
             </button>
-            <a
-              href={adminHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Admin Portal Login"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Admin Login</span>
-            </a>
             <span className="text-xs text-slate-300">
               Free forever plan. Upgrade anytime.
             </span>
@@ -164,6 +139,22 @@ const SOCIAL_LINKS = [
 
 export function Footer() {
   const { user } = useAuth();
+  const [adminHref, setAdminHref] = useState(
+    ADMIN_LOGIN_URL || "http://localhost:5174"
+  );
+
+  useEffect(() => {
+    if (ADMIN_LOGIN_URL) return;
+    const host = window.location.hostname;
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+    ) {
+      setAdminHref(`http://${host}:5174`);
+    }
+  }, []);
+
   return (
     <footer className="mt-auto border-t border-border/60 bg-white text-ink">
       <div className="site-container py-5">
@@ -221,6 +212,15 @@ export function Footer() {
             <Link href="/cookies" className="hover:text-forest transition-colors">
               Cookie Policy
             </Link>
+            <span aria-hidden="true">·</span>
+            <a
+              href={adminHref}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              className="hover:text-forest transition-colors"
+            >
+              Staff Portal
+            </a>
           </div>
         </div>
       </div>
