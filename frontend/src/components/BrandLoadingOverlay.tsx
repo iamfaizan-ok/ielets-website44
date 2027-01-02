@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import Image from "next/image";
+import { SafeImage } from "./SafeImage";
 
 const activeKeys = new Set<string>();
 const listeners = new Set<() => void>();
@@ -81,8 +81,8 @@ export function BrandLoadingOverlay({ visible = true }: { visible?: boolean }) {
             className="animate-logo-trace"
           />
         </svg>
-        <Image
-          src="/logo.png"
+        <SafeImage
+          src="/images/logo.png"
           alt="PRIME IELTS COLLEGE loading"
           width={80}
           height={80}

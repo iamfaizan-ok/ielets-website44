@@ -1,14 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { AdminLoginPage } from "./components/AdminLoginPage";
 import { AdminProvider, useAdmin } from "./context/AdminContext";
 
 const AdminLayout = lazy(() =>
   import("./components/AdminLayout").then((m) => ({ default: m.AdminLayout })),
-);
-const AdminLoginPage = lazy(() =>
-  import("./components/AdminLoginPage").then((m) => ({
-    default: m.AdminLoginPage,
-  })),
 );
 const DashboardPage = lazy(() =>
   import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
@@ -53,17 +49,7 @@ function AdminShell() {
   }
 
   if (!user) {
-    return (
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#eaecef] text-sm font-semibold text-slate-600">
-            Loading sign in...
-          </div>
-        }
-      >
-        <AdminLoginPage />
-      </Suspense>
-    );
+    return <AdminLoginPage />;
   }
 
   return (

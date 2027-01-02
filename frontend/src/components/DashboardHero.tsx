@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "./SafeImage";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, GraduationCap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 function IeltsDashboardIllustration() {
   return (
     <div className="relative mx-auto w-full max-w-lg overflow-hidden">
-      <Image
+      <SafeImage
         src="/dashboard-ielts-hero-v2.png"
         alt="Students preparing for IELTS with books and laptop"
         width={980}

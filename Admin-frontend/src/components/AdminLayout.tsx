@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAdmin } from "../context/AdminContext";
+import { SafeImage } from "./SafeImage";
 import {
   Bell,
   Calendar,
@@ -104,9 +105,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           >
             <div className={`flex items-center ${isExpanded ? "gap-3" : "justify-center"}`}>
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
-                <img
-                  src="/logo.png?v=2"
+                <SafeImage
+                  src="/images/logo.png"
                   alt="Prime IELTS College"
+                  width={48}
+                  height={48}
+                  fetchPriority="high"
                   className="h-full w-full object-contain"
                 />
               </div>

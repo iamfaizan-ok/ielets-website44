@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
+import { SafeImage } from "./SafeImage";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -50,8 +50,8 @@ export function BrandLogo({
   const isLg = size === "lg";
   return (
     <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 group shrink-0 max-w-full">
-      <Image
-        src="/logo.png"
+      <SafeImage
+        src="/images/logo.png"
         alt="PRIME IELTS COLLEGE shield emblem"
         width={isLg ? 68 : 56}
         height={isLg ? 68 : 56}

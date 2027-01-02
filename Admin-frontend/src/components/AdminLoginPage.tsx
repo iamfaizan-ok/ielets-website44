@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Lock, ShieldCheck, User } from "lucide-react";
 import { CooldownButton } from "./CooldownButton";
 import { useAdmin } from "../context/AdminContext";
+import { SafeImage } from "./SafeImage";
 
 export function AdminLoginPage() {
   const { login } = useAdmin();
@@ -40,9 +41,12 @@ export function AdminLoginPage() {
         <div className="bg-gradient-to-r from-[#991623] via-[#7f121d] to-[#5c0b14] px-6 py-6 text-white">
           <div className="flex items-center gap-3.5">
             <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-sm">
-              <img
-                src="/logo.png?v=2"
+              <SafeImage
+                src="/images/logo.png"
                 alt="Prime IELTS College"
+                width={52}
+                height={52}
+                fetchPriority="high"
                 className="h-full w-full object-contain"
               />
             </div>
