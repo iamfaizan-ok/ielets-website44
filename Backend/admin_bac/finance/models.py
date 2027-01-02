@@ -15,6 +15,9 @@ class FeePayment(models.Model):
 
     class Meta:
         ordering = ["-paid_at", "-id"]
+        indexes = [
+            models.Index(fields=["student", "-paid_at"]),
+        ]
 
     def __str__(self) -> str:
         return f"{self.student.name} - Rs. {self.amount}"

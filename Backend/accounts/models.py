@@ -47,6 +47,11 @@ class User(AbstractUser):
         max_length=4, unique=True, null=True, blank=True, db_index=True
     )
 
+    class Meta(AbstractUser.Meta):
+        indexes = [
+            models.Index(fields=["is_staff", "is_approved", "is_verified", "-date_joined"]),
+        ]
+
     def save(self, *args, **kwargs):
         if not self.student_code and self.account_status != self.AccountStatus.GRADUATED:
             existing = set(

@@ -17,6 +17,10 @@ class AttendanceRecord(models.Model):
     class Meta:
         unique_together = ("student", "date")
         ordering = ["-date", "student_id"]
+        indexes = [
+            models.Index(fields=["student", "-date"]),
+            models.Index(fields=["date", "student"]),
+        ]
 
     def __str__(self) -> str:
         status_label = "Present" if self.is_present else "Absent"

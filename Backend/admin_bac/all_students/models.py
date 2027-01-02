@@ -38,6 +38,10 @@ class AdminStudent(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["status", "shift", "-created_at"]),
+            models.Index(fields=["status", "-graduated_at"]),
+        ]
 
     def save(self, *args, **kwargs):
         if not self.enrolled_at:
