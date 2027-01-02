@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/Navbar";
 import { RedirectAuthenticatedToDashboard } from "@/context/AuthContext";
 import { Hero } from "@/components/Hero";
+import { EcosystemMarquee } from "@/components/EcosystemMarquee";
 import { ModulesSection } from "@/components/ModulesSection";
 import { LearnerReviewsSection } from "@/components/LearnerReviewsSection";
 import { PracticeSection } from "@/components/PracticeSection";
@@ -19,6 +20,9 @@ export default function HomePage() {
         <Hero />
         <ModulesSection />
         <LearnerReviewsSection />
+        <div className="site-container pb-3">
+          <EcosystemMarquee />
+        </div>
         <PracticeSection />
         <ChallengeBanner />
         <TestimonialsSection />
