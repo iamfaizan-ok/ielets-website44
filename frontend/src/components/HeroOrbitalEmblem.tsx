@@ -66,8 +66,8 @@ export function HeroOrbitalEmblem() {
           </radialGradient>
         </defs>
 
-        {/* Concentric Outer Orbital Arcs & Glowing Nodes (exact R_OUTER = 254) */}
-        <g>
+        {/* Concentric Outer Orbital Arcs, Glowing Nodes & Upright Icons (exact R_OUTER = 254) */}
+        <g className="hero-orbit-spin">
           {/* Top arc: dashed navy (left) -> dashed crimson (right) */}
           <path
             d={describeArc(CX, CY, R_OUTER, -124, -98)}
@@ -175,61 +175,73 @@ export function HeroOrbitalEmblem() {
           <g
             transform={`translate(${OUTER_ICON_POSITIONS.graduationCap.x.toFixed(1)}, ${OUTER_ICON_POSITIONS.graduationCap.y.toFixed(1)})`}
           >
-            <path d="M-18 -2 L0 -11 L18 -2 L0 7 Z" stroke="#991623" strokeWidth="1.8" fill="#FFFFFF" strokeLinejoin="round" />
-            <path d="M-11 2 V10 C-11 13 11 13 11 10 V2" stroke="#0E2B5C" strokeWidth="1.7" fill="none" />
-            <path d="M15 -1 V10" stroke="#991623" strokeWidth="1.7" strokeLinecap="round" />
-            <circle cx="15" cy="11.5" r="2" fill="#991623" />
+            <g className="hero-orbit-counter">
+              <path d="M-18 -2 L0 -11 L18 -2 L0 7 Z" stroke="#991623" strokeWidth="1.8" fill="#FFFFFF" strokeLinejoin="round" />
+              <path d="M-11 2 V10 C-11 13 11 13 11 10 V2" stroke="#0E2B5C" strokeWidth="1.7" fill="none" />
+              <path d="M15 -1 V10" stroke="#991623" strokeWidth="1.7" strokeLinecap="round" />
+              <circle cx="15" cy="11.5" r="2" fill="#991623" />
+            </g>
           </g>
 
           {/* 2. Globe / Earth (Top-Right, ~1-2 o'clock) */}
           <g
             transform={`translate(${OUTER_ICON_POSITIONS.globe.x.toFixed(1)}, ${OUTER_ICON_POSITIONS.globe.y.toFixed(1)})`}
           >
-            <circle cx="0" cy="0" r="15" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
-            <ellipse cx="0" cy="0" rx="7.5" ry="15" stroke="#991623" strokeWidth="1.5" fill="none" />
-            <line x1="-15" y1="0" x2="15" y2="0" stroke="#0E2B5C" strokeWidth="1.5" />
-            <path d="M-12.5 -7.5 H12.5 M-12.5 7.5 H12.5" stroke="#991623" strokeWidth="1.3" />
+            <g className="hero-orbit-counter">
+              <circle cx="0" cy="0" r="15" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
+              <ellipse cx="0" cy="0" rx="7.5" ry="15" stroke="#991623" strokeWidth="1.5" fill="none" />
+              <line x1="-15" y1="0" x2="15" y2="0" stroke="#0E2B5C" strokeWidth="1.5" />
+              <path d="M-12.5 -7.5 H12.5 M-12.5 7.5 H12.5" stroke="#991623" strokeWidth="1.3" />
+            </g>
           </g>
 
           {/* 3. Open Book (Right, 3 o'clock) */}
           <g
             transform={`translate(${OUTER_ICON_POSITIONS.book.x.toFixed(1)}, ${OUTER_ICON_POSITIONS.book.y.toFixed(1)})`}
           >
-            <path d="M0 -8 C-7 -12 -15 -11 -18 -8 V10 C-13 7 -6 8 0 12 C6 8 13 7 18 10 V-8 C15 -11 7 -12 0 -8 Z" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" strokeLinejoin="round" />
-            <line x1="0" y1="-8" x2="0" y2="12" stroke="#991623" strokeWidth="1.7" />
-            <path d="M-13 -3 H-5 M-13 2 H-5 M5 -3 H13 M5 2 H13" stroke="#991623" strokeWidth="1.3" strokeLinecap="round" />
+            <g className="hero-orbit-counter">
+              <path d="M0 -8 C-7 -12 -15 -11 -18 -8 V10 C-13 7 -6 8 0 12 C6 8 13 7 18 10 V-8 C15 -11 7 -12 0 -8 Z" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" strokeLinejoin="round" />
+              <line x1="0" y1="-8" x2="0" y2="12" stroke="#991623" strokeWidth="1.7" />
+              <path d="M-13 -3 H-5 M-13 2 H-5 M5 -3 H13 M5 2 H13" stroke="#991623" strokeWidth="1.3" strokeLinecap="round" />
+            </g>
           </g>
 
           {/* 4. Speech / Chat Bubbles (Bottom-Right, ~4-5 o'clock) */}
           <g
             transform={`translate(${OUTER_ICON_POSITIONS.chat.x.toFixed(1)}, ${OUTER_ICON_POSITIONS.chat.y.toFixed(1)})`}
           >
-            <path d="M-16 -10 H4 C7 -10 9 -8 9 -5 V4 C9 7 7 9 4 9 H-6 L-13 14 V9 H-16 C-18 9 -20 7 -20 4 V-5 C-20 -8 -18 -10 -16 -10 Z" stroke="#0E2B5C" strokeWidth="1.7" fill="#FFFFFF" strokeLinejoin="round" />
-            <path d="M-3 -3 H14 C17 -3 19 -1 19 2 V9 C19 12 17 14 14 14 H11 V18 L5 14 H-3 C-6 14 -8 12 -8 9 V2 C-8 -1 -6 -3 -3 -3 Z" stroke="#991623" strokeWidth="1.7" fill="#FFFFFF" strokeLinejoin="round" />
-            <line x1="-13" y1="-2" x2="2" y2="-2" stroke="#991623" strokeWidth="1.4" strokeLinecap="round" />
-            <line x1="-13" y1="3" x2="-3" y2="3" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+            <g className="hero-orbit-counter">
+              <path d="M-16 -10 H4 C7 -10 9 -8 9 -5 V4 C9 7 7 9 4 9 H-6 L-13 14 V9 H-16 C-18 9 -20 7 -20 4 V-5 C-20 -8 -18 -10 -16 -10 Z" stroke="#0E2B5C" strokeWidth="1.7" fill="#FFFFFF" strokeLinejoin="round" />
+              <path d="M-3 -3 H14 C17 -3 19 -1 19 2 V9 C19 12 17 14 14 14 H11 V18 L5 14 H-3 C-6 14 -8 12 -8 9 V2 C-8 -1 -6 -3 -3 -3 Z" stroke="#991623" strokeWidth="1.7" fill="#FFFFFF" strokeLinejoin="round" />
+              <line x1="-13" y1="-2" x2="2" y2="-2" stroke="#991623" strokeWidth="1.4" strokeLinecap="round" />
+              <line x1="-13" y1="3" x2="-3" y2="3" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+            </g>
           </g>
 
           {/* 5. Certificate / Document with ribbon seal (Bottom-Left, ~7-8 o'clock) */}
           <g
             transform={`translate(${OUTER_ICON_POSITIONS.certificate.x.toFixed(1)}, ${OUTER_ICON_POSITIONS.certificate.y.toFixed(1)})`}
           >
-            <rect x="-13" y="-15" width="24" height="28" rx="3" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
-            <line x1="-8" y1="-8" x2="6" y2="-8" stroke="#991623" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="-8" y1="-2" x2="6" y2="-2" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
-            <line x1="-8" y1="4" x2="0" y2="4" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
-            <circle cx="8" cy="9" r="4.5" fill="#991623" stroke="#FFFFFF" strokeWidth="1.2" />
-            <path d="M6 13 V19 L8 17 L10 19 V13" stroke="#991623" strokeWidth="1.4" fill="none" />
+            <g className="hero-orbit-counter">
+              <rect x="-13" y="-15" width="24" height="28" rx="3" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
+              <line x1="-8" y1="-8" x2="6" y2="-8" stroke="#991623" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="-8" y1="-2" x2="6" y2="-2" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+              <line x1="-8" y1="4" x2="0" y2="4" stroke="#0E2B5C" strokeWidth="1.4" strokeLinecap="round" />
+              <circle cx="8" cy="9" r="4.5" fill="#991623" stroke="#FFFFFF" strokeWidth="1.2" />
+              <path d="M6 13 V19 L8 17 L10 19 V13" stroke="#991623" strokeWidth="1.4" fill="none" />
+            </g>
           </g>
 
           {/* 6. Rolled Diploma / Scroll (Left, 9 o'clock) */}
           <g
             transform={`translate(${OUTER_ICON_POSITIONS.diploma.x.toFixed(1)}, ${OUTER_ICON_POSITIONS.diploma.y.toFixed(1)})`}
           >
-            <g transform="rotate(-32)">
-              <rect x="-18" y="-6" width="36" height="12" rx="6" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
-              <rect x="-4" y="-6.5" width="8" height="13" rx="1.5" fill="#991623" />
-              <path d="M-2 6 L-6 14 L0 11 L6 14 L2 6" stroke="#991623" strokeWidth="1.5" fill="none" strokeLinejoin="round" />
+            <g className="hero-orbit-counter">
+              <g transform="rotate(-32)">
+                <rect x="-18" y="-6" width="36" height="12" rx="6" stroke="#0E2B5C" strokeWidth="1.8" fill="#FFFFFF" />
+                <rect x="-4" y="-6.5" width="8" height="13" rx="1.5" fill="#991623" />
+                <path d="M-2 6 L-6 14 L0 11 L6 14 L2 6" stroke="#991623" strokeWidth="1.5" fill="none" strokeLinejoin="round" />
+              </g>
             </g>
           </g>
         </g>
