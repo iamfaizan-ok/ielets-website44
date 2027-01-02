@@ -108,14 +108,29 @@ textarea:focus-visible {
   animation: ecosystem-marquee 34s linear infinite;
 }
 
-.group:hover .ecosystem-marquee-track {
+.group:hover .ecosystem-marquee-track,
+.group:hover .learner-marquee-reverse {
   animation-play-state: paused;
+}
+
+@keyframes learner-marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.learner-marquee-reverse {
+  animation: learner-marquee-reverse 38s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-orbit-spin,
   .hero-orbit-counter,
-  .ecosystem-marquee-track {
+  .ecosystem-marquee-track,
+  .learner-marquee-reverse {
     animation: none;
   }
 }

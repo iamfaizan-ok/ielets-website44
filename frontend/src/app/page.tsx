@@ -2,6 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { RedirectAuthenticatedToDashboard } from "@/context/AuthContext";
 import { Hero } from "@/components/Hero";
 import { ModulesSection } from "@/components/ModulesSection";
+import { LearnerReviewsSection } from "@/components/LearnerReviewsSection";
 import { PracticeSection } from "@/components/PracticeSection";
 import { ChallengeBanner } from "@/components/ChallengeBanner";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
@@ -17,6 +18,7 @@ export default function HomePage() {
       <main className="flex-1">
         <Hero />
         <ModulesSection />
+        <LearnerReviewsSection />
         <PracticeSection />
         <ChallengeBanner />
         <TestimonialsSection />
