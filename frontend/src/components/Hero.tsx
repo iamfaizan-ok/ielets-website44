@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HERO_FEATURES } from "@/data/landing";
+import { AcademicRecordLoginModal } from "./AcademicRecordLoginModal";
 import { EcosystemMarquee } from "./EcosystemMarquee";
 import { HeroOrbitalEmblem } from "./HeroOrbitalEmblem";
 
@@ -11,6 +13,7 @@ const FEATURE_ICONS = [Award, BookOpen, Clock];
 
 export function Hero() {
   const { user, academicScopeOnly, openAuthModal } = useAuth();
+  const [academicModalOpen, setAcademicModalOpen] = useState(false);
 
   function scrollToModules() {
     document
@@ -73,12 +76,13 @@ export function Hero() {
                   Free Login
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
-                <Link
-                  href="/academic-record/login"
+                <button
+                  type="button"
+                  onClick={() => setAcademicModalOpen(true)}
                   className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center h-10 sm:h-11 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold border border-border bg-surface text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
                 >
                   Academic Record
-                </Link>
+                </button>
               </>
             )}
           </div>
@@ -126,6 +130,11 @@ export function Hero() {
           );
         })}
       </div>
+
+      <AcademicRecordLoginModal
+        open={academicModalOpen}
+        onClose={() => setAcademicModalOpen(false)}
+      />
     </section>
   );
 }
