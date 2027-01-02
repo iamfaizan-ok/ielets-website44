@@ -34,29 +34,29 @@ export function Hero() {
             skills, build daily study habits, and move from prep to perfect.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-row flex-nowrap items-center gap-2 sm:gap-3 w-full max-w-[360px] sm:max-w-none">
             {user ? (
               academicScopeOnly ? (
                 <Link
                   href="/academic-record"
-                  className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                  className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold border border-forest/80 bg-forest/90 text-white shadow-xs transition-colors hover:bg-forest"
                 >
-                  Open Academic Record
-                  <ArrowRight className="h-[18px] w-[18px]" />
+                  Academic Record
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
               ) : (
                 <>
                   <button
                     type="button"
                     onClick={scrollToModules}
-                    className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                    className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold border border-forest/80 bg-forest/90 text-white shadow-xs transition-colors hover:bg-forest"
                   >
                     Start Daily Practice
-                    <ArrowRight className="h-[18px] w-[18px]" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
                   <Link
                     href="/performance"
-                    className="inline-flex h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                    className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center h-10 sm:h-11 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold border border-border bg-surface text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
                   >
                     My Progress
                   </Link>
@@ -67,16 +67,16 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                  className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold border border-forest/80 bg-forest/90 text-white shadow-xs transition-colors hover:bg-forest"
                 >
                   Free Login
-                  <ArrowRight className="h-[18px] w-[18px]" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
                 <Link
                   href="/academic-record/login"
-                  className="inline-flex h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                  className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center h-10 sm:h-11 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold border border-border bg-surface text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
                 >
-                  Check your academic record
+                  Academic Record
                 </Link>
               </>
             )}
