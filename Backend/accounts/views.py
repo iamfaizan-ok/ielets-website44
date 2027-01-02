@@ -46,6 +46,7 @@ from .services import (
     dispatch_email_async,
     get_or_create_google_user,
     issue_and_send_email_otp,
+    send_contact_inquiry_email,
     send_student_id_email,
     validate_balanced_password,
 )
@@ -1114,6 +1115,52 @@ class StudentAcademicView(APIView):
         )
 
 
+class ContactInquirySerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    email = serializers.EmailField()
+    message = serializers.CharField(min_length=5, max_length=2000)
+    website = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class ContactInquiryView(APIView):
+    """Rate-limited, honeypot-protected contact inquiry endpoint for Let's Connect."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthIPRateThrottle]
+
+    def post(self, request):
+        serializer = ContactInquirySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        # Silent honeypot drop for bots
+        if (data.get("website") or "").strip():
+            return Response(
+                {"detail": "Thank you! Your message has been received."},
+                status=status.HTTP_200_OK,
+            )
+        try:
+            send_contact_inquiry_email(
+                name=data["name"],
+                sender_email=data["email"],
+                message=data["message"],
+            )
+        except EmailNotConfiguredError:
+            return Response(
+                {"detail": "Email service is not configured right now. Please call +923091072018."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except (smtplib.SMTPException, OSError, RuntimeError):
+            logger.exception("Contact inquiry dispatch failed")
+            return Response(
+                {"detail": "Unable to send your message right now. Please try again shortly."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response(
+            {"detail": "Thank you! Your message has been sent to Prime IELTS College."},
+            status=status.HTTP_200_OK,
+        )
+
+
 __all__ = [
     "SignupView",
     "VerifyOTPView",
@@ -1132,4 +1179,5 @@ __all__ = [
     "ProfileView",
     "ActivityLogListView",
     "StudentAcademicView",
+    "ContactInquiryView",
 ]

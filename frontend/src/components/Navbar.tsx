@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { SafeImage } from "./SafeImage";
+import { TopUtilityBar } from "./TopUtilityBar";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -221,6 +222,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 overflow-x-clip bg-surface/95 backdrop-blur-sm border-b border-border/80">
+      <TopUtilityBar />
       <div className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[74px] lg:px-8">
         <BrandLogo href={user ? "/dashboard" : "/"} />
 

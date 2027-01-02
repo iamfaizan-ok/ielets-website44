@@ -437,3 +437,40 @@ def send_account_approved_email(email: str, student_code: str = "", full_name: s
     )
     logger.info("Dispatched account approval email to %s", _mask_email(email))
     return True
+
+
+def send_contact_inquiry_email(name: str, sender_email: str, message: str) -> int:
+    """Deliver a student 'Let's Connect' inquiry to the configured college inbox."""
+    recipient = (
+        getattr(settings, "CONTACT_RECIPIENT_EMAIL", "") or "fa4756309@gmail.com"
+    ).strip()
+    safe_name = escape(name.strip())
+    safe_email = escape(sender_email.strip())
+    safe_message = escape(message.strip()).replace("\n", "<br/>")
+    subject = f"Prime IELTS College Inquiry from {name.strip()}"
+    text_body = (
+        f"New inquiry from Prime IELTS College (Let's Connect)\n\n"
+        f"Name: {name.strip()}\n"
+        f"Email: {sender_email.strip()}\n\n"
+        f"Message:\n{message.strip()}\n"
+    )
+    html_body = (
+        "<div style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;"
+        "border:1px solid #e6e1d6;border-radius:16px;background:#faf8f4;'>"
+        "<h2 style='color:#991623;margin:0 0 12px;'>New Let's Connect Inquiry</h2>"
+        f"<p style='color:#0f172a;font-size:14px;margin:0 0 6px;'><strong>Name:</strong> {safe_name}</p>"
+        f"<p style='color:#0f172a;font-size:14px;margin:0 0 12px;'><strong>Email:</strong> {safe_email}</p>"
+        "<div style='padding:12px 14px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;color:#334155;font-size:14px;line-height:1.5;'>"
+        f"{safe_message}"
+        "</div>"
+        "</div>"
+    )
+    res = _send_email_message(
+        to_email=recipient,
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+        reply_to=sender_email.strip(),
+    )
+    logger.info("Dispatched contact inquiry email from %s", _mask_email(sender_email))
+    return res

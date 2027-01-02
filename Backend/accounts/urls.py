@@ -8,6 +8,7 @@ from .views import (
     AdmissionFormSubmitView,
     AuditedTokenObtainPairView,
     AcademicRecordLoginView,
+    ContactInquiryView,
     GoogleAuthCallbackView,
     GoogleAuthInitView,
     GoogleAuthView,
@@ -44,6 +45,7 @@ urlpatterns = [
     path("token/refresh/", ThrottledTokenRefreshView.as_view(), name="token-refresh"),
     path("me/", ProfileView.as_view(), name="profile"),
     path("student-academic/", StudentAcademicView.as_view(), name="student-academic"),
+    path("contact-inquiry/", ContactInquiryView.as_view(), name="contact-inquiry"),
     path("activity/", ActivityLogListView.as_view(), name="activity"),
     path(
         "admin/reset-session/<int:user_id>/",
