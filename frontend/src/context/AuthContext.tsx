@@ -2,13 +2,14 @@
 
 import {
   createContext,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import {
   apiFetch,
@@ -37,8 +38,10 @@ export interface UserProfile {
 interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
+  academicScopeOnly: boolean;
   refreshUser: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
+  loginAcademicRecord: (identifier: string, password: string) => Promise<void>;
   register: (payload: {
     email: string;
     password: string;
@@ -73,9 +76,48 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const ACADEMIC_SCOPE_KEY = "prime_academic_scope";
+const RESTRICTED_PRACTICE_PREFIXES = [
+  "/reading",
+  "/writing",
+  "/listening",
+  "/speaking",
+  "/practice",
+  "/dashboard",
+  "/performance",
+  "/lesson",
+  "/result",
+];
+
+function readAcademicScopeFlag(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(ACADEMIC_SCOPE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function AcademicScopeGuard({ active }: { active: boolean }) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!active || !pathname) return;
+    if (RESTRICTED_PRACTICE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+      router.replace("/academic-record");
+    }
+  }, [active, pathname, router]);
+
+  return null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [academicScopeOnly, setAcademicScopeOnly] = useState<boolean>(() =>
+    readAcademicScopeFlag()
+  );
   const [authModal, setAuthModal] = useState<"login" | "signup" | "forgot-password" | null>(null);
 
   const openAuthModal = useCallback((mode: "login" | "signup" | "forgot-password" = "login") => {
@@ -161,6 +203,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(payload),
       });
       setTokens(tokens.access, tokens.refresh);
+      try {
+        window.sessionStorage.removeItem(ACADEMIC_SCOPE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      setAcademicScopeOnly(false);
+      if (tokens.user) {
+        setCachedUser(tokens.user);
+        setUser(tokens.user);
+        setLoading(false);
+      } else {
+        await refreshUser();
+      }
+    },
+    [refreshUser]
+  );
+
+  const loginAcademicRecord = useCallback(
+    async (identifier: string, password: string) => {
+      const tokens = await apiFetch<{
+        access: string;
+        refresh: string;
+        scope?: string;
+        user?: UserProfile;
+      }>("/accounts/academic-record/login/", {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+      setTokens(tokens.access, tokens.refresh);
+      try {
+        window.sessionStorage.setItem(ACADEMIC_SCOPE_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
+      setAcademicScopeOnly(true);
       if (tokens.user) {
         setCachedUser(tokens.user);
         setUser(tokens.user);
@@ -338,6 +416,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Ignore network errors during logout
     } finally {
       clearTokens();
+      try {
+        window.sessionStorage.removeItem(ACADEMIC_SCOPE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      setAcademicScopeOnly(false);
       setUser(null);
       setAuthModal(null);
     }
@@ -349,8 +433,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
+        academicScopeOnly,
         refreshUser,
         login,
+        loginAcademicRecord,
         register,
         verifyOtp,
         resendOtp,
@@ -365,6 +451,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         closeAuthModal,
       }}
     >
+      <Suspense fallback={null}>
+        <AcademicScopeGuard active={Boolean(academicScopeOnly && user)} />
+      </Suspense>
       {children}
     </AuthContext.Provider>
   );

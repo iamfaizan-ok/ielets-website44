@@ -15,6 +15,7 @@ from django.contrib.auth.models import update_last_login
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Avg
 from django.utils import timezone
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -489,116 +490,145 @@ class ResendOTPView(APIView):
         )
 
 
+def _perform_student_login(request, *, scope: str | None = None) -> Response:
+    raw_data = request.data.copy() if isinstance(request.data, dict) else {}
+    identifier = str(raw_data.get("identifier") or "").strip()
+    if identifier and not any(raw_data.get(k) for k in ("student_code", "email", "username")):
+        if identifier.isdigit() and len(identifier) == 4:
+            raw_data["student_code"] = identifier
+        elif "@" in identifier:
+            raw_data["email"] = identifier
+        else:
+            raw_data["username"] = identifier
+
+    serializer = LoginSerializer(data=raw_data)
+    serializer.is_valid(raise_exception=True)
+
+    student_code = str(serializer.validated_data.get("student_code", "")).strip()
+    email = str(serializer.validated_data.get("email", "")).strip().lower()
+    username = str(serializer.validated_data.get("username", "")).strip()
+    password = serializer.validated_data["password"]
+
+    lock_key = None
+    fail_count = 0
+    ip = get_client_ip(request) or "unknown"
+    ua = (request.META.get("HTTP_USER_AGENT") or "")[:120]
+    ident_key = student_code or email or username
+    if ident_key:
+        lock_key = f"accounts:login_fail:{ident_key}:{ip}"
+        fail_count = int(cache.get(lock_key) or 0)
+        if fail_count >= 5:
+            logger.warning("Login locked (ident=%s ip=%s ua=%r)", ident_key, ip, ua)
+            return Response(
+                {"detail": "Too many failed login attempts. Please wait 10 seconds and try again."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        if not verify_turnstile_if_required(request, fail_count):
+            return Response(
+                {"detail": "Verification challenge required.", "captcha_required": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+    if student_code:
+        lookup_user = User.objects.filter(student_code=student_code).first()
+    elif email:
+        lookup_user = User.objects.filter(email__iexact=email).first()
+    elif username:
+        lookup_user = User.objects.filter(username=username).first()
+    else:
+        return Response(
+            {"detail": "Please enter your email or 4-digit roll ID and password."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if lookup_user is None:
+        make_password(password)
+        if lock_key:
+            increment_lockout_counter(lock_key, timeout=10)
+        return Response(
+            {"detail": "Invalid credentials."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    if lookup_user.account_status == User.AccountStatus.GRADUATED and scope != "academic_record_only":
+        return Response(
+            {
+                "detail": (
+                    "Your course is complete and your student account is archived. "
+                    "Please contact administration for assistance."
+                ),
+                "account_archived": True,
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    if not lookup_user.check_password(password) or not lookup_user.is_active:
+        if lock_key:
+            increment_lockout_counter(lock_key, timeout=10)
+        logger.warning("Failed login attempt (ip=%s ua=%r)", ip, ua)
+        return Response(
+            {"detail": "Invalid credentials."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    if lock_key:
+        cache.delete(lock_key)
+
+    user = lookup_user
+    if not user.is_verified:
+        return Response(
+            {
+                "detail": "Email not verified. Please verify your 4-digit code.",
+                "needs_verification": True,
+                "email": user.email,
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    if not user.is_approved and not (user.is_staff or user.is_superuser):
+        return Response(
+            {
+                "detail": "Your account is pending admin approval. You will receive an email once an administrator approves your account.",
+                "approval_pending": True,
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    user_data = UserProfileSerializer(user).data
+    log_user_activity(user, UserActivityLog.Action.LOGIN, request)
+    refresh = _issue_single_session_tokens(user, also_update_last_login=True)
+    if scope:
+        refresh["scope"] = scope
+        refresh.access_token["scope"] = scope
+    access_token = str(refresh.access_token)
+    payload = {
+        "access": access_token,
+        "refresh": str(refresh),
+        "user": user_data,
+    }
+    if scope:
+        payload["scope"] = scope
+    return Response(payload, status=status.HTTP_200_OK)
+
+
 class AuditedTokenObtainPairView(APIView):
-    """Secure login supporting email or username with single-query lookup + rate limiting."""
+    """Secure login supporting email, 4-digit ID, or username with rate limiting."""
 
     permission_classes = [AllowAny]
     throttle_classes = [AuthIPRateThrottle]
 
     def post(self, request):
-        serializer = LoginSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        return _perform_student_login(request)
 
-        student_code = str(serializer.validated_data.get("student_code", "")).strip()
-        email = str(serializer.validated_data.get("email", "")).strip().lower()
-        username = str(serializer.validated_data.get("username", "")).strip()
-        password = serializer.validated_data["password"]
 
-        lock_key = None
-        fail_count = 0
-        ip = get_client_ip(request) or "unknown"
-        ua = (request.META.get("HTTP_USER_AGENT") or "")[:120]
-        if student_code:
-            lock_key = f"accounts:login_fail:code:{student_code}:{ip}"
-            fail_count = int(cache.get(lock_key) or 0)
-            if fail_count >= 5:
-                logger.warning("Login locked (student_code=%s ip=%s ua=%r)", student_code, ip, ua)
-                return Response(
-                    {"detail": "Too many failed login attempts. Please wait 10 seconds and try again."},
-                    status=status.HTTP_429_TOO_MANY_REQUESTS,
-                )
-            if not verify_turnstile_if_required(request, fail_count):
-                return Response(
-                    {"detail": "Verification challenge required.", "captcha_required": True},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-            lookup_user = User.objects.filter(student_code=student_code).first()
-        elif email:
-            lookup_user = User.objects.filter(email__iexact=email).first()
-        elif username:
-            lookup_user = User.objects.filter(username=username).first()
-        else:
-            return Response(
-                {"detail": "Please enter your 4-digit ID and password."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+class AcademicRecordLoginView(APIView):
+    """Academic-record-only student login (issues JWT scoped strictly to academic records)."""
 
-        if lookup_user is None:
-            # Constant-time hash work prevents timing-based user enumeration without a 2nd DB query
-            make_password(password)
-            if lock_key:
-                increment_lockout_counter(lock_key, timeout=10)
-            return Response(
-                {"detail": "Invalid 4-digit ID or password."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthIPRateThrottle]
 
-        if lookup_user.account_status == User.AccountStatus.GRADUATED:
-            return Response(
-                {
-                    "detail": (
-                        "Your course is complete and your student account is archived. "
-                        "Please contact administration for assistance."
-                    ),
-                    "account_archived": True,
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
-
-        if not lookup_user.check_password(password) or not lookup_user.is_active:
-            if lock_key:
-                increment_lockout_counter(lock_key, timeout=10)
-            logger.warning("Failed login attempt (ip=%s ua=%r)", ip, ua)
-            return Response(
-                {"detail": "Invalid 4-digit ID or password."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-
-        if lock_key:
-            cache.delete(lock_key)
-
-        user = lookup_user
-        if not user.is_verified:
-            return Response(
-                {
-                    "detail": "Email not verified. Please verify your 4-digit code.",
-                    "needs_verification": True,
-                    "email": user.email,
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
-
-        if not user.is_approved and not (user.is_staff or user.is_superuser):
-            return Response(
-                {
-                    "detail": "Your account is pending admin approval. You will receive an email once an administrator approves your account.",
-                    "approval_pending": True,
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
-
-        user_data = UserProfileSerializer(user).data
-        log_user_activity(user, UserActivityLog.Action.LOGIN, request)
-        refresh = _issue_single_session_tokens(user, also_update_last_login=True)
-        access_token = str(refresh.access_token)
-        return Response(
-            {
-                "access": access_token,
-                "refresh": str(refresh),
-                "user": user_data,
-            },
-            status=status.HTTP_200_OK,
-        )
+    def post(self, request):
+        return _perform_student_login(request, scope="academic_record_only")
 
 
 class PasswordResetRequestView(APIView):
@@ -947,13 +977,17 @@ class StudentAcademicView(APIView):
         from admin_bac.all_students.models import AdminStudent
         from admin_bac.attendance.models import AttendanceRecord
         from admin_bac.finance.models import FeePayment
+        from evaluations.models import TestAttempt
 
         user = request.user
         full_name = f"{user.first_name} {user.last_name}".strip() or user.username
 
         admin_student = None
         if getattr(user, "student_code", None):
-            admin_student = AdminStudent.objects.filter(student_id=user.student_code).first()
+            admin_student = (
+                AdminStudent.objects.filter(student_id=user.student_code).first()
+                or AdminStudent.objects.filter(archived_student_id=user.student_code).first()
+            )
 
         if admin_student is None:
             finance_payload = {
@@ -1027,15 +1061,55 @@ class StudentAcademicView(APIView):
                 ],
             }
 
+        attempts_qs = TestAttempt.objects.filter(user=user).order_by("-created_at")
+        total_attempts = attempts_qs.count()
+        completed_qs = attempts_qs.filter(status=TestAttempt.Status.COMPLETED)
+        completed_attempts = completed_qs.count()
+        avg_band_val = completed_qs.aggregate(avg=Avg("band_score"))["avg"]
+        average_band = round(float(avg_band_val), 1) if avg_band_val is not None else None
+        recent_attempts = [
+            {
+                "id": a.id,
+                "module": a.module,
+                "title": a.title,
+                "status": a.status,
+                "band_score": float(a.band_score) if a.band_score is not None else None,
+                "created_at": a.created_at.isoformat(),
+            }
+            for a in attempts_qs[:10]
+        ]
+
         return Response(
             {
                 "student": {
                     "name": admin_student.name if admin_student else full_name,
                     "student_code": user.student_code or "",
                     "email": user.email,
+                    "course": admin_student.course if admin_student else None,
+                    "shift": admin_student.shift if admin_student else None,
+                    "status": (
+                        admin_student.get_status_display()
+                        if admin_student
+                        else (
+                            "Graduated"
+                            if user.account_status == User.AccountStatus.GRADUATED
+                            else "Active"
+                        )
+                    ),
+                    "start_date": (
+                        admin_student.start_date.isoformat()
+                        if admin_student and admin_student.start_date
+                        else None
+                    ),
                 },
                 "finance": finance_payload,
                 "attendance": attendance_payload,
+                "mock_progress": {
+                    "total_attempts": total_attempts,
+                    "completed_attempts": completed_attempts,
+                    "average_band": average_band,
+                    "recent_attempts": recent_attempts,
+                },
             }
         )
 
@@ -1045,6 +1119,7 @@ __all__ = [
     "VerifyOTPView",
     "ResendOTPView",
     "AuditedTokenObtainPairView",
+    "AcademicRecordLoginView",
     "PasswordResetRequestView",
     "PasswordResetConfirmView",
     "GoogleAuthView",

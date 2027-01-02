@@ -9,7 +9,7 @@ import { HeroOrbitalEmblem } from "./HeroOrbitalEmblem";
 const FEATURE_ICONS = [Award, BookOpen, Clock];
 
 export function Hero() {
-  const { user, openAuthModal } = useAuth();
+  const { user, academicScopeOnly, openAuthModal } = useAuth();
 
   function scrollToModules() {
     document
@@ -36,22 +36,32 @@ export function Hero() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={scrollToModules}
+              academicScopeOnly ? (
+                <Link
+                  href="/academic-record"
                   className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
                 >
-                  Start Daily Practice
+                  Open Academic Record
                   <ArrowRight className="h-[18px] w-[18px]" />
-                </button>
-                <Link
-                  href="/performance"
-                  className="inline-flex h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
-                >
-                  My Progress
                 </Link>
-              </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={scrollToModules}
+                    className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-forest/80 bg-forest/90 px-6 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-forest"
+                  >
+                    Start Daily Practice
+                    <ArrowRight className="h-[18px] w-[18px]" />
+                  </button>
+                  <Link
+                    href="/performance"
+                    className="inline-flex h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
+                  >
+                    My Progress
+                  </Link>
+                </>
+              )
             ) : (
               <>
                 <button
@@ -63,10 +73,10 @@ export function Hero() {
                   <ArrowRight className="h-[18px] w-[18px]" />
                 </button>
                 <Link
-                  href="#modules"
+                  href="/academic-record/login"
                   className="inline-flex h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-forest/40 hover:bg-cream-dark"
                 >
-                  Explore our modules
+                  Check your academic record
                 </Link>
               </>
             )}

@@ -517,22 +517,26 @@ class StudentAcademicSelfReportTests(TestCase):
 
         self.assertEqual(self.client.get("/api/accounts/student-academic/").status_code, 401)
 
-        enroll1 = AdminStudent.objects.create(
-            name="Ali Raza",
+        enroll1, _ = AdminStudent.objects.update_or_create(
             student_id=self.student1.student_code,
-            course="IELTS",
-            standard_fee=60000,
-            start_date=date(2026, 12, 11),
+            defaults={
+                "name": "Ali Raza",
+                "course": "IELTS",
+                "standard_fee": 60000,
+                "start_date": date(2026, 12, 11),
+            },
         )
         FeePayment.objects.create(student=enroll1, amount=25000, note="1st installment")
         AttendanceRecord.objects.create(student=enroll1, date=date(2026, 12, 10), is_present=True)
         AttendanceRecord.objects.create(student=enroll1, date=date(2026, 12, 11), is_present=False)
 
-        enroll2 = AdminStudent.objects.create(
-            name="Sara Khan",
+        enroll2, _ = AdminStudent.objects.update_or_create(
             student_id=self.student2.student_code,
-            course="PTE",
-            standard_fee=45000,
+            defaults={
+                "name": "Sara Khan",
+                "course": "PTE",
+                "standard_fee": 45000,
+            },
         )
         FeePayment.objects.create(student=enroll2, amount=45000, note="Full")
 
@@ -708,3 +712,34 @@ class StudentAcademicSelfReportTests(TestCase):
         # Second request within 60s must NOT dispatch a second email
         self.assertEqual(len(mail.outbox), 1)
         cache.clear()
+
+    def test_academic_record_login_scope_and_idor_isolation(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.student1.is_verified = True
+        self.student1.is_approved = True
+        self.student1.save(update_fields=["is_verified", "is_approved"])
+
+        login_res = self.client.post(
+            "/api/accounts/academic-record/login/",
+            {"identifier": self.student1.email, "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+        self.assertEqual(login_res.data.get("scope"), "academic_record_only")
+        token = login_res.data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+        # Allowed on academic-record endpoint & strictly scoped to student1
+        rec_res = self.client.get(
+            f"/api/accounts/academic-record/?student_id={self.student2.id}"
+        )
+        self.assertEqual(rec_res.status_code, 200)
+        self.assertEqual(rec_res.data["student"]["email"], self.student1.email)
+        self.assertIn("mock_progress", rec_res.data)
+
+        # Blocked on IELTS evaluation/practice endpoints
+        blocked_res = self.client.get("/api/evaluations/history/")
+        self.assertEqual(blocked_res.status_code, 401)
+        self.client.credentials()

@@ -46,6 +46,18 @@ class SupabaseOrSimpleJWTAuthentication(JWTAuthentication):
                 raise AuthenticationFailed(
                     "Session invalidated because your account signed in on another device or was reset."
                 )
+            if validated_token.get("scope") == "academic_record_only":
+                allowed_prefixes = (
+                    "/api/accounts/academic-record/",
+                    "/api/accounts/student-academic/",
+                    "/api/accounts/me/",
+                    "/api/accounts/logout/",
+                    "/api/accounts/token/refresh/",
+                )
+                if not any(request.path.startswith(p) for p in allowed_prefixes):
+                    raise AuthenticationFailed(
+                        "Academic-record-only session cannot access IELTS practice or test endpoints."
+                    )
             return user, validated_token
         except (InvalidToken, TokenError):
             pass
