@@ -95,9 +95,27 @@ textarea:focus-visible {
   animation: hero-orbit-counter 40s linear infinite;
 }
 
+@keyframes ecosystem-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ecosystem-marquee-track {
+  animation: ecosystem-marquee 34s linear infinite;
+}
+
+.group:hover .ecosystem-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-orbit-spin,
-  .hero-orbit-counter {
+  .hero-orbit-counter,
+  .ecosystem-marquee-track {
     animation: none;
   }
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HERO_FEATURES } from "@/data/landing";
+import { EcosystemMarquee } from "./EcosystemMarquee";
 import { HeroOrbitalEmblem } from "./HeroOrbitalEmblem";
 
 const FEATURE_ICONS = [Award, BookOpen, Clock];
@@ -106,8 +107,10 @@ export function Hero() {
         </div>
       </div>
 
+      <EcosystemMarquee />
+
       {/* 3-column value proposition strip */}
-      <div className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-3 sm:gap-6">
+      <div className="mt-4 grid gap-4 border-t border-border pt-6 sm:grid-cols-3 sm:gap-6">
         {HERO_FEATURES.map((feat, idx) => {
           const Icon = FEATURE_ICONS[idx];
           return (
